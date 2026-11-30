@@ -1290,9 +1290,18 @@ export default function Converter() {
                             Tu as déposé des images et des vidéos. Choisis un format pour chaque groupe.
                           </p>
                         )}
-                        {groupKeys.map((key) =>
+                        {groupKeys.map((key, index) =>
                           key === openGroup ? (
-                            <div key={key} {...stylex.props(styles.groupCard)}>
+                            // One rule between neighbours only: none against the panel's top, and none
+                            // at the bottom when the card is last (the "Mode rapide" row draws its own).
+                            <div
+                              key={key}
+                              {...stylex.props(
+                                styles.groupCard,
+                                (index > 0 || mixed) && styles.groupCardTop,
+                                index < groupKeys.length - 1 && styles.groupCardBottom,
+                              )}
+                            >
                               {groupSettings(key)}
                             </div>
                           ) : (
@@ -2998,10 +3007,18 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 16,
-    paddingBlock: 16,
-    borderBlockWidth: 1,
-    borderBlockStyle: "solid",
-    borderBlockColor: color.borderSubtle,
+  },
+  groupCardTop: {
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopStyle: "solid",
+    borderTopColor: color.borderSubtle,
+  },
+  groupCardBottom: {
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.borderSubtle,
   },
   folded: {
     display: "flex",
