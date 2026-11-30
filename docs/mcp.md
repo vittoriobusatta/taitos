@@ -1,104 +1,104 @@
-# Serveur MCP local
+# Local MCP server
 
-`project-x-mcp` expose les outils image et PDF de Taitos aux agents IA (Claude Desktop,
-Claude Code, Cursor…) via le [Model Context Protocol](https://modelcontextprotocol.io).
-Il est construit sur le SDK Rust officiel ([`rmcp`](https://github.com/modelcontextprotocol/rust-sdk))
-et parle MCP sur **stdio** : l'application de l'agent lance le binaire comme processus enfant.
-Il n'ouvre aucun port réseau et n'envoie rien en ligne ; les fichiers restent sur la machine.
-Pur Rust, sans Poppler ni Homebrew : il se compile tel quel sur macOS, Linux et Windows.
+`project-x-mcp` gives AI agents (Claude Desktop, Claude Code, Cursor…) the Taitos image and
+PDF tools through the [Model Context Protocol](https://modelcontextprotocol.io).
+It is built on the official Rust SDK ([`rmcp`](https://github.com/modelcontextprotocol/rust-sdk))
+and speaks MCP over **stdio**: the agent's application starts the binary as a child process.
+It opens no network port and sends nothing online; files stay on the machine.
+Pure Rust, without Poppler or Homebrew: it builds as is on macOS, Linux and Windows.
 
-## Outils
+## Tools
 
-| Outil | Rôle |
+| Tool | What it does |
 | --- | --- |
-| `convert_images` | PNG / JPEG / WebP (et HEIC/HEIF avec la feature `heic`) vers WebP, PNG ou JPEG, un fichier ou un dossier entier |
-| `create_pdf` | Un PDF à partir d'images et/ou de PDF, dans l'ordre donné (images → PDF, fusion) |
-| `compress_pdf` | Réduit un PDF (`light`, `balanced`, `strong`), avec une taille cible optionnelle en Ko |
-| `pdf_page_count` | Nombre de pages d'un PDF |
-| `organize_pdf` | Garde, retire, réordonne et pivote des pages (`"3,1-2"`), dans un nouveau PDF |
-| `split_pdf` | Un PDF par page, dans un nouveau dossier |
-| `pdf_to_images` | Exporte les pages en PNG, JPEG ou WebP, dans un nouveau dossier |
-| `preview_file` | Aperçu JPEG d'une image ou de la 1re page d'un PDF, que l'agent peut regarder |
+| `convert_images` | PNG / JPEG / WebP (and HEIC/HEIF with the `heic` feature) to WebP, PNG or JPEG, one file or a whole folder |
+| `create_pdf` | One PDF from images and/or PDFs, in the given order (images → PDF, merge) |
+| `compress_pdf` | Shrinks a PDF (`light`, `balanced`, `strong`), with an optional target size in KB |
+| `pdf_page_count` | Number of pages in a PDF |
+| `organize_pdf` | Keeps, removes, reorders and rotates pages (`"3,1-2"`), into a new PDF |
+| `split_pdf` | One PDF per page, in a new folder |
+| `pdf_to_images` | Exports the pages as PNG, JPEG or WebP, in a new folder |
+| `preview_file` | JPEG preview of an image or of the first page of a PDF, that the agent can look at |
 
-Règles communes : chemins absolus uniquement ; par défaut, la sortie est écrite à côté de
-l'entrée (`rapport-compressed.pdf`, `rapport-pages/`…) ; un fichier existant n'est jamais
-remplacé sauf si l'agent passe `overwrite: true`, et un dossier de sortie doit être nouveau.
+Common rules: absolute paths only; by default the output is written next to the input
+(`report-compressed.pdf`, `report-pages/`…); an existing file is never replaced unless the
+agent passes `overwrite: true`, and an output folder must be new.
 
-## Installation
+## Install
 
 ```bash
 cargo install --path . --features mcp --bin project-x-mcp
 ```
 
-Le binaire est alors dans `~/.cargo/bin/project-x-mcp` (`%USERPROFILE%\.cargo\bin\project-x-mcp.exe`
-sous Windows). Sans installer : `cargo build --release --features mcp --bin project-x-mcp`, puis
-utiliser `target/release/project-x-mcp`.
+The binary is then in `~/.cargo/bin/project-x-mcp` (`%USERPROFILE%\.cargo\bin\project-x-mcp.exe`
+on Windows). Without installing: `cargo build --release --features mcp --bin project-x-mcp`, then
+use `target/release/project-x-mcp`.
 
-### Limiter l'accès à certains dossiers
+### Restrict access to some folders
 
-Par défaut le serveur peut lire et écrire partout où l'utilisateur le peut. Avec `--allow`
-(répétable), il refuse tout chemin hors de ces dossiers, y compris via `..` ou un lien symbolique :
+By default the server can read and write anywhere the user can. With `--allow`
+(repeatable), it refuses any path outside these folders, including through `..` or a symbolic link:
 
 ```bash
 project-x-mcp --allow ~/Documents --allow ~/Downloads
 ```
 
-Dans les configurations ci-dessous, ajoutez ces options dans `args`. Les applications ne passent
-pas par un shell : écrivez des chemins absolus complets, sans `~`.
+In the configurations below, add these options to `args`. The applications do not go
+through a shell: write full absolute paths, without `~`.
 
 ## Claude Desktop
 
-Réglages → Développeur → Modifier la configuration, ou directement le fichier
+Settings → Developer → Edit Config, or directly the file
 `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) /
-`%APPDATA%\Claude\claude_desktop_config.json` (Windows) :
+`%APPDATA%\Claude\claude_desktop_config.json` (Windows):
 
 ```json
 {
   "mcpServers": {
     "taitos": {
-      "command": "/Users/vous/.cargo/bin/project-x-mcp",
-      "args": ["--allow", "/Users/vous/Documents"]
+      "command": "/Users/you/.cargo/bin/project-x-mcp",
+      "args": ["--allow", "/Users/you/Documents"]
     }
   }
 }
 ```
 
-Redémarrez Claude Desktop ; les outils apparaissent dans le menu des outils de la conversation.
+Restart Claude Desktop; the tools appear in the conversation's tools menu.
 
 ## Claude Code
 
 ```bash
-claude mcp add taitos -- /Users/vous/.cargo/bin/project-x-mcp --allow /Users/vous/Documents
+claude mcp add taitos -- /Users/you/.cargo/bin/project-x-mcp --allow /Users/you/Documents
 ```
 
-Ajoutez `--scope user` pour l'avoir dans tous les projets, ou `--scope project` pour l'écrire
-dans `.mcp.json` et le partager avec le dépôt. Vérifiez avec `claude mcp list` ou `/mcp`.
+Add `--scope user` to have it in every project, or `--scope project` to write it
+to `.mcp.json` and share it with the repository. Check with `claude mcp list` or `/mcp`.
 
 ## Cursor
 
-Dans `~/.cursor/mcp.json` (tous les projets) ou `.cursor/mcp.json` (ce projet) :
+In `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
 
 ```json
 {
   "mcpServers": {
     "taitos": {
-      "command": "/Users/vous/.cargo/bin/project-x-mcp",
-      "args": ["--allow", "/Users/vous/Documents"]
+      "command": "/Users/you/.cargo/bin/project-x-mcp",
+      "args": ["--allow", "/Users/you/Documents"]
     }
   }
 }
 ```
 
-Puis activez le serveur dans Cursor Settings → MCP.
+Then enable the server in Cursor Settings → MCP.
 
-## Tester
+## Test
 
 ```bash
 cargo test --features mcp --test mcp
 ```
 
-Les tests pilotent le serveur comme le ferait un client : messages JSON-RPC sur le transport
-stdio (poignée de main, `tools/list`, `tools/call`). Pour l'essayer à la main :
+The tests drive the server the way a client would: JSON-RPC messages over the stdio
+transport (handshake, `tools/list`, `tools/call`). To try it by hand:
 `npx @modelcontextprotocol/inspector target/debug/project-x-mcp`.
 
-Le serveur écrit ses diagnostics sur stderr uniquement : stdout est réservé aux messages MCP.
+The server writes its diagnostics to stderr only: stdout is reserved for MCP messages.

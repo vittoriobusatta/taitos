@@ -48,8 +48,8 @@ const staging = join(work, "staging");
 const PLATFORMS = {
   "darwin-arm64": { kind: "mac", target: "macarm64", label: "macOS (Apple Silicon)", where: "Taitos.app/Contents/Resources/ffmpeg/" },
   "darwin-x64": { kind: "mac", target: "mac64", label: "macOS (Intel)", where: "Taitos.app/Contents/Resources/ffmpeg/" },
-  "win32-x64": { kind: "win", arch: "amd64", label: "Windows (x64)", where: "le dossier ffmpeg\\ de l’application" },
-  "win32-arm64": { kind: "win", arch: "arm64", label: "Windows (ARM64)", where: "le dossier ffmpeg\\ de l’application" },
+  "win32-x64": { kind: "win", arch: "amd64", label: "Windows (x64)", where: "the application's ffmpeg\\ folder" },
+  "win32-arm64": { kind: "win", arch: "arm64", label: "Windows (ARM64)", where: "the application's ffmpeg\\ folder" },
 };
 
 const args = process.argv.slice(2);
@@ -319,16 +319,16 @@ async function macComponents() {
   return {
     components,
     version: MAC_FFMPEG_VERSION,
-    from: `partir du fork ${MAC_FORK.repo.replace(/\.git$/, "")} au commit ${MAC_FORK.commit}`,
-    notIncluded: `Non inclus, car fournis par macOS : iconv, libxml2, OpenCL. Non inclus, car
-désactivés dans la variante LGPL : x264, x265, fdk-aac, fftw, chromaprint.${PLATFORM.target === "mac64" ? "\nNe10 n’est construit que pour Apple Silicon." : ""}`,
-    rebuild: `1. Extraire \`${forkArchive}\`.
-2. Appliquer les correctifs du fork : \`QUILT_PATCHES=debian/patches quilt push -a\`
-   (c’est ce que fait node-av avant de construire).
-3. Lancer \`builder/buildmac.sh ${PLATFORM.target === "macarm64" ? "arm64" : "x86_64"} lgpl\`. Les scripts
-   \`builder/images/macos/*.sh\` puis \`builder/scripts.d/*.sh\` téléchargent
-   chaque bibliothèque à la révision indiquée ci-dessus ; les archives de
-   \`libraries/\` en sont des copies, pour ne dépendre d’aucun site.`,
+    from: `the fork ${MAC_FORK.repo.replace(/\.git$/, "")} at commit ${MAC_FORK.commit}`,
+    notIncluded: `Not included, because macOS provides them: iconv, libxml2, OpenCL. Not included,
+because they are disabled in the LGPL variant: x264, x265, fdk-aac, fftw, chromaprint.${PLATFORM.target === "mac64" ? "\nNe10 is only built for Apple Silicon." : ""}`,
+    rebuild: `1. Extract \`${forkArchive}\`.
+2. Apply the fork's patches: \`QUILT_PATCHES=debian/patches quilt push -a\`
+   (this is what node-av does before building).
+3. Run \`builder/buildmac.sh ${PLATFORM.target === "macarm64" ? "arm64" : "x86_64"} lgpl\`. The scripts
+   \`builder/images/macos/*.sh\` then \`builder/scripts.d/*.sh\` download
+   each library at the revision given above; the archives in
+   \`libraries/\` are copies of them, so as not to depend on any website.`,
   };
 }
 
@@ -413,19 +413,19 @@ async function winComponents() {
   return {
     components,
     version,
-    from: `partir de ${jellyfinRepo.replace(/\.git$/, "")} au commit ${jellyfinCommit}, avec MSVC, par les
-scripts de ${MSVC.repo.replace(/\.git$/, "")} (release ${MSVC.release}, variante
-lgpl, archive \`ffmpeg-lgpl-${PLATFORM.arch}-static.zip\`)`,
-    notIncluded: `Non inclus, car désactivés dans la variante LGPL : ${Object.values(MSVC_NOT_IN_LGPL).join(", ")}.
-Les bibliothèques système de Windows et l’environnement d’exécution de MSVC
-(liés en tant que composants du système) ne sont pas inclus non plus.`,
-    rebuild: `1. Extraire \`${scriptsArchive}\` (scripts et correctifs de \`patches/\`).
-2. Extraire à côté, sous leur nom de dossier, \`ffmpeg-*.tar.gz\` (dossier
-   \`FFmpeg\`) et les archives de \`libraries/\` : c’est ce que \`fetch-sources.sh\`
-   télécharge, aux révisions indiquées ci-dessus.
-3. Dans un « Developer Command Prompt » de Visual Studio, avec MSYS2, lancer
-   \`build.sh\` comme le fait \`.github/workflows/build.yml\` de ce dépôt, avec
-   \`FF_VARIANT=lgpl\` et l’architecture ${PLATFORM.arch}.`,
+    from: `${jellyfinRepo.replace(/\.git$/, "")} at commit ${jellyfinCommit}, with MSVC, by the
+scripts of ${MSVC.repo.replace(/\.git$/, "")} (release ${MSVC.release}, lgpl
+variant, archive \`ffmpeg-lgpl-${PLATFORM.arch}-static.zip\`)`,
+    notIncluded: `Not included, because they are disabled in the LGPL variant: ${Object.values(MSVC_NOT_IN_LGPL).join(", ")}.
+The Windows system libraries and the MSVC runtime (linked as system
+components) are not included either.`,
+    rebuild: `1. Extract \`${scriptsArchive}\` (scripts and the patches in \`patches/\`).
+2. Next to it, extract \`ffmpeg-*.tar.gz\` (as folder \`FFmpeg\`) and the
+   archives in \`libraries/\`, each under its folder name: this is what
+   \`fetch-sources.sh\` downloads, at the revisions given above.
+3. In a Visual Studio "Developer Command Prompt", with MSYS2, run
+   \`build.sh\` as \`.github/workflows/build.yml\` in that repository does, with
+   \`FF_VARIANT=lgpl\` and the ${PLATFORM.arch} architecture.`,
   };
 }
 
@@ -442,34 +442,34 @@ async function main() {
   // Manifest.
   const rows = components.map((c) => `| ${c.name} | \`${c.archive}\` | ${c.origin} | ${c.revision} |`).join("\n");
   const subs = components.filter((c) => c.submodules?.length)
-    .map((c) => `- ${c.name} : ${c.submodules.map((s) => `\`${s.path}\` @ ${s.commit}`).join(", ")}`).join("\n");
-  writeFileSync(join(staging, "SOURCES.md"), `# Source de FFmpeg dans Taitos (${PLATFORM.label})
+    .map((c) => `- ${c.name}: ${c.submodules.map((s) => `\`${s.path}\` @ ${s.commit}`).join(", ")}`).join("\n");
+  writeFileSync(join(staging, "SOURCES.md"), `# FFmpeg source in Taitos (${PLATFORM.label})
 
-Le programme \`ffmpeg\` placé dans ${PLATFORM.where.startsWith("le ") ? PLATFORM.where : `\`${PLATFORM.where}\``} est
-FFmpeg ${version}, sous licence GNU LGPL version 3 ou ultérieure. Cette
-archive contient son code source complet : FFmpeg et chaque bibliothèque
-compilée dedans, aux révisions exactes utilisées.
+The \`ffmpeg\` program placed in ${PLATFORM.where.startsWith("the ") ? PLATFORM.where : `\`${PLATFORM.where}\``} is
+FFmpeg ${version}, licensed under the GNU LGPL version 3 or later. This
+archive contains its complete source code: FFmpeg and each library
+built into it, at the exact revisions used.
 
-Il provient du paquet npm \`${PACKAGE}\`
-(projet node-av, https://github.com/seydx/node-av, version 7.1.0), construit à
+It comes from the npm package \`${PACKAGE}\`
+(node-av project, https://github.com/seydx/node-av, version 7.1.0), built from
 ${from}.
 
-## Contenu
+## Contents
 
-| Composant | Archive | Origine | Révision |
+| Component | Archive | Origin | Revision |
 | --- | --- | --- | --- |
 ${rows}
 
-Sous-modules inclus dans les archives :
-${subs || "(aucun)"}
+Submodules included in the archives:
+${subs || "(none)"}
 
 ${notIncluded}
 
-## Reconstruire
+## Rebuild
 
 ${rebuild}
 
-Ligne de configuration du binaire livré (\`ffmpeg -buildconf\`) :
+Configure line of the shipped binary (\`ffmpeg -buildconf\`):
 
 \`\`\`
 ${configure}
@@ -480,15 +480,15 @@ FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.
 
   // Licenses of the libraries, shipped in the app.
   const seen = new Map();
-  let notices = `# Bibliothèques incluses dans FFmpeg (${PLATFORM.label})
+  let notices = `# Libraries included in FFmpeg (${PLATFORM.label})
 
-Le programme \`ffmpeg\` de ce dossier est FFmpeg ${version},
-sous licence LGPL v3 ou ultérieure (voir \`LICENSE.md\` et \`licenses/\`). Les
-bibliothèques ci-dessous sont compilées dedans ; chacune garde sa licence,
-reproduite ici. Leur code source, à la révision exacte, est fourni avec
-l’application (voir \`NOTICE.md\`).
+The \`ffmpeg\` program in this folder is FFmpeg ${version},
+licensed under the LGPL v3 or later (see \`LICENSE.md\` and \`licenses/\`). The
+libraries below are built into it; each keeps its own license,
+reproduced here. Their source code, at the exact revision, is provided with
+the application (see \`NOTICE.md\`).
 
-Ce fichier est produit par \`scripts/ffmpeg-source.mjs --platform ${platform}\`.
+This file is generated by \`scripts/ffmpeg-source.mjs --platform ${platform}\`.
 
 `;
   for (const c of components) {
@@ -499,7 +499,7 @@ Ce fichier est produit par \`scripts/ffmpeg-source.mjs --platform ${platform}\`.
         const hash = createHash("sha256").update(text).digest("hex");
         const shown = join(label, relative(dir, file));
         if (seen.has(hash)) {
-          notices += `\n### ${shown}\n\nMême texte que ${seen.get(hash)}.\n`;
+          notices += `\n### ${shown}\n\nSame text as ${seen.get(hash)}.\n`;
           continue;
         }
         seen.set(hash, `${c.name}, \`${shown}\``);
