@@ -10,6 +10,8 @@
 #   source archive of each system. Review the draft, then publish it by hand.
 # - Run it by hand (Actions → Release → Run workflow): the same builds, kept
 #   as workflow artifacts only. Nothing is published. Useful to test a branch.
+#   With a tag filled in (v0.2.0), it builds that version again and attaches
+#   the installers to its draft: the way to redo a release whose builds failed.
 #
 # Follows the Tauri guide (https://v2.tauri.app/distribute/pipelines/github/)
 # and the tauri-action "publish to manual release" example: one job creates the
@@ -33,6 +35,11 @@ on:
         type: string
         required: true
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Leave empty to test the builds. A version tag (v0.2.0) builds that version again and attaches the installers to its draft release.
+        type: string
+        required: false
 
 # Read-only by default; only the jobs that write the release ask for more.
 permissions:
@@ -189,6 +196,12 @@ jobs:
         run: |
           file="ffmpeg-source/taitos-ffmpeg-${{ matrix.platform }}-source.tar"
           name="$(basename "$file")"
+          # A re-run replaces the archive an earlier run uploaded.
+          old="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets?per_page=100" --jq ".[] | select(.name == \"$name\") | .id")"
+          if [ -n "$old" ]; then
+            echo "Replacing the $name of an earlier run"
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/$old"
+          fi
           echo "Uploading $name ($(du -h "$file" | cut -f1))"
           curl --fail-with-body --silent --show-error --retry 3 \
             -X POST \
