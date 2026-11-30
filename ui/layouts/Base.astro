@@ -1,0 +1,23 @@
+---
+import "../styles.css";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
+    {import.meta.env.DEV && <script type="module" src="/virtual:stylex.js" is:inline></script>}
+    {import.meta.env.PROD && <link rel="stylesheet" href="/assets/stylex.css" />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

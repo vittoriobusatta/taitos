@@ -1,0 +1,5 @@
+[build]
+# Cargo uses every core by default (12 here), which overheats the Mac during
+# builds. Four parallel compiler processes keep it cool at a modest cost in time.
+# Override for one build with `cargo build -j 8` or CARGO_BUILD_JOBS=8.
+jobs = 4

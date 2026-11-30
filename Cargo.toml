@@ -1,0 +1,61 @@
+# One workspace for the library and the desktop app (src-tauri): one Cargo.lock and
+# one target/ folder, so each dependency is compiled once, with the same settings,
+# for `cargo test` and for `tauri dev` / `tauri build`.
+[workspace]
+members = ["src-tauri"]
+
+[package]
+name = "project_x"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+hayro = "0.9"
+image = "0.25.10"
+libheif-rs = { version = "3.0.0", default-features = false, features = ["v1_17", "image"], optional = true }
+lopdf = { version = "0.47.0", default-features = false }
+pdf-writer = "0.15.0"
+tempfile = "3.27.0"
+webp = { version = "0.3.1", default-features = false }
+
+# MCP server (feature "mcp"): official Rust SDK, stdio transport only.
+base64 = { version = "0.22", optional = true }
+rmcp = { version = "3.12", default-features = false, features = ["base64", "macros", "server", "transport-io"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std", "io-util"], optional = true }
+
+[features]
+# HEIC and HEIF input, decoded by libheif. The library must be installed where the
+# app is built (Homebrew, apt or vcpkg); the default build is pure Rust.
+heic = ["dep:libheif-rs"]
+# Local MCP server that lets AI agents (Claude, Cursor...) use these tools: see docs/mcp.md.
+mcp = ["dep:base64", "dep:rmcp", "dep:serde", "dep:serde_json", "dep:tokio"]
+
+[[bin]]
+name = "project-x-mcp"
+path = "src/bin/project-x-mcp.rs"
+required-features = ["mcp"]
+
+[[test]]
+name = "mcp"
+required-features = ["mcp"]
+
+# Profiles live here: Cargo ignores them in the other workspace members.
+[profile.dev]
+# Line numbers in backtraces without full debug info: less to compile, link and
+# keep on disk (Cargo build performance guide). Use `debug = true` to step in a debugger.
+debug = "line-tables-only"
+
+# Image decoding, resizing and encoding are 30 to 50 times slower unoptimized,
+# which made the preview take seconds in `tauri dev`. Optimize the dependencies
+# and the conversion library even in debug builds; the app itself stays quick to build.
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+# A workspace member, so "*" above does not cover it.
+[profile.dev.package.project_x]
+opt-level = 3

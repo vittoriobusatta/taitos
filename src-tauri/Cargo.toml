@@ -1,0 +1,24 @@
+[package]
+name = "project-x-desktop"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+
+# The Dock shows the program's name in dev: call it after the app.
+[[bin]]
+name = "Taitos"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+project_x = { path = ".." }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+
+[features]
+# HEIC and HEIF input; needs libheif where the app is built.
+heic = ["project_x/heic"]
