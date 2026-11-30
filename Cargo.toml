@@ -5,7 +5,7 @@
 members = ["src-tauri"]
 
 [package]
-name = "project_x"
+name = "taitos"
 version = "0.2.0"
 edition = "2024"
 license = "AGPL-3.0-only"
@@ -35,8 +35,8 @@ heic = ["dep:libheif-rs"]
 mcp = ["dep:base64", "dep:rmcp", "dep:serde", "dep:serde_json", "dep:tokio"]
 
 [[bin]]
-name = "project-x-mcp"
-path = "src/bin/project-x-mcp.rs"
+name = "taitos-mcp"
+path = "src/bin/taitos-mcp.rs"
 required-features = ["mcp"]
 
 [[test]]
@@ -57,7 +57,7 @@ opt-level = 3
 debug = false
 
 # A workspace member, so "*" above does not cover it.
-[profile.dev.package.project_x]
+[profile.dev.package.taitos]
 opt-level = 3
 
 # CI builds the tests with this profile (`--profile ci`, `--cargo-profile ci`):
@@ -68,7 +68,7 @@ opt-level = 3
 [profile.ci]
 inherits = "dev"
 
-[profile.ci.package.project_x]
+[profile.ci.package.taitos]
 opt-level = 0
 
 # Test helpers only, never in the app: see docs/testing.md.

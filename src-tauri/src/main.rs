@@ -7,11 +7,11 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use project_x::conversion::{
+use serde::{Deserialize, Serialize};
+use taitos::conversion::{
     self, AudioTrack, BatchProgress, Collision, CompressionLevel, ConversionOutcome, ExportOptions,
     Format, ImageOptions, Metadata, PageAction, Trim, VideoOptions, VideoOutput, VideoProgress,
 };
-use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
 /// Sent on `conversion-progress` each time one image of a batch is finished.

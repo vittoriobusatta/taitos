@@ -37,6 +37,6 @@ commit `133f85c5f3192f7b472f9bd8a6e1306fe4d76814`, built by
 
 You can replace the `ffmpeg` file in this folder with another version
 of FFmpeg, or point the application to another folder with the
-`PROJECT_X_FFMPEG_DIR` environment variable.
+`TAITOS_FFMPEG_DIR` environment variable.
 
 FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.

@@ -2,7 +2,7 @@ use std::{fs, path::Path};
 
 use lopdf::{Document, Object};
 use pdf_writer::{Content, Finish, Pdf, Rect, Ref};
-use project_x::conversion::{
+use taitos::conversion::{
     CompressionLevel, ConversionOutcome, Format, PageAction, compress_document, convert,
     organize_document, page_count, thumbnail,
 };

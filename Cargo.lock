@@ -4217,45 +4217,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "project-x-desktop"
-version = "0.2.0"
-dependencies = [
- "project_x",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tauri-plugin-process",
- "tauri-plugin-updater",
-]
-
-[[package]]
-name = "project_x"
-version = "0.2.0"
-dependencies = [
- "assert_cmd",
- "base64 0.22.1",
- "clap",
- "hayro",
- "image",
- "insta",
- "libheif-rs",
- "lopdf",
- "pdf-writer",
- "predicates",
- "proptest",
- "rmcp",
- "rstest",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "webp",
-]
-
-[[package]]
 name = "proptest"
 version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5547,6 +5508,45 @@ dependencies = [
  "pkg-config",
  "toml 1.2.3+spec-1.1.0",
  "version-compare",
+]
+
+[[package]]
+name = "taitos"
+version = "0.2.0"
+dependencies = [
+ "assert_cmd",
+ "base64 0.22.1",
+ "clap",
+ "hayro",
+ "image",
+ "insta",
+ "libheif-rs",
+ "lopdf",
+ "pdf-writer",
+ "predicates",
+ "proptest",
+ "rmcp",
+ "rstest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "webp",
+]
+
+[[package]]
+name = "taitos-desktop"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "taitos",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tauri-plugin-process",
+ "tauri-plugin-updater",
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 use std::{fs, path::PathBuf, sync::Mutex};
 
-use project_x::conversion::{ConversionOutcome, Format, convert_with_progress};
+use taitos::conversion::{ConversionOutcome, Format, convert_with_progress};
 
 #[test]
 fn batch_reports_each_image_as_it_finishes() {

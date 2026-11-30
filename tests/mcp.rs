@@ -5,9 +5,9 @@ use std::{fs, path::Path};
 
 use image::{Rgb, RgbImage};
 use pdf_writer::{Content, Finish, Pdf, Rect, Ref};
-use project_x::mcp::Server;
 use rmcp::ServiceExt;
 use serde_json::{Value, json};
+use taitos::mcp::Server;
 use tokio::io::{
     AsyncBufReadExt, AsyncWriteExt, BufReader, DuplexStream, Lines, ReadHalf, WriteHalf,
 };
@@ -427,7 +427,7 @@ async fn tool_list_matches_the_snapshot() {
     insta::assert_json_snapshot!("tools", tools);
 }
 
-/// The `project-x-mcp` program itself, over its real stdin and stdout, as an
+/// The `taitos-mcp` program itself, over its real stdin and stdout, as an
 /// agent's app starts it.
 mod binary {
     use std::{
@@ -438,7 +438,7 @@ mod binary {
     use serde_json::{Value, json};
 
     fn bin() -> &'static std::path::Path {
-        assert_cmd::cargo::cargo_bin!("project-x-mcp")
+        assert_cmd::cargo::cargo_bin!("taitos-mcp")
     }
 
     #[test]
@@ -447,7 +447,7 @@ mod binary {
             .arg("--help")
             .assert()
             .success()
-            .stderr(predicates::str::contains("Usage: project-x-mcp"));
+            .stderr(predicates::str::contains("Usage: taitos-mcp"));
         assert_cmd::Command::new(bin())
             .arg("--version")
             .assert()

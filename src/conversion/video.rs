@@ -221,7 +221,7 @@ fn executable(name: &str) -> String {
 fn tool_folders() -> Vec<PathBuf> {
     let mut folders = Vec::new();
     // An explicit choice, for tests and for trying another build.
-    if let Some(folder) = env::var_os("PROJECT_X_FFMPEG_DIR") {
+    if let Some(folder) = env::var_os("TAITOS_FFMPEG_DIR") {
         folders.push(PathBuf::from(folder));
     }
     if let Some(folder) = SHIPPED.get() {

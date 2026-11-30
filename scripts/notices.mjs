@@ -6,7 +6,7 @@
 //   node scripts/notices.mjs
 //
 // Rust: the crates linked into the app (cargo metadata, normal dependencies of
-// project-x-desktop for the system being built). Build scripts, procedural
+// taitos-desktop for the system being built). Build scripts, procedural
 // macros and test-only crates run on the build machine and are not shipped.
 //
 // Web interface: the packages whose code ends up in the page (React, Base UI,
@@ -59,7 +59,7 @@ function crates() {
   const meta = JSON.parse(r.stdout);
   const packages = new Map(meta.packages.map((p) => [p.id, p]));
   const nodes = new Map(meta.resolve.nodes.map((n) => [n.id, n]));
-  const app = meta.packages.find((p) => p.name === "project-x-desktop");
+  const app = meta.packages.find((p) => p.name === "taitos-desktop");
   const seen = new Set();
   const queue = [app.id];
   while (queue.length) {

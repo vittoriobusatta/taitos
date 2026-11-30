@@ -1,11 +1,11 @@
-//! `project-x-mcp`: the local MCP server, for AI agents. See `docs/mcp.md`.
+//! `taitos-mcp`: the local MCP server, for AI agents. See `docs/mcp.md`.
 //!
-//! Usage: `project-x-mcp [--allow FOLDER]...`. With `--allow`, the server only reads and
+//! Usage: `taitos-mcp [--allow FOLDER]...`. With `--allow`, the server only reads and
 //! writes inside those folders. MCP messages use stdout, so diagnostics go to stderr.
 
 use std::{path::PathBuf, process::ExitCode};
 
-use project_x::mcp::{Server, serve_stdio};
+use taitos::mcp::{Server, serve_stdio};
 
 fn main() -> ExitCode {
     let mut folders = Vec::new();
@@ -17,11 +17,11 @@ fn main() -> ExitCode {
                 None => return usage("--allow needs a folder."),
             },
             "-h" | "--help" => {
-                eprintln!("Usage: project-x-mcp [--allow FOLDER]...");
+                eprintln!("Usage: taitos-mcp [--allow FOLDER]...");
                 return ExitCode::SUCCESS;
             }
             "-V" | "--version" => {
-                eprintln!("project-x-mcp {}", env!("CARGO_PKG_VERSION"));
+                eprintln!("taitos-mcp {}", env!("CARGO_PKG_VERSION"));
                 return ExitCode::SUCCESS;
             }
             other => return usage(&format!("Unknown argument: {other}")),
@@ -38,13 +38,13 @@ fn main() -> ExitCode {
     match runtime.block_on(serve_stdio(server)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("project-x-mcp: {error}");
+            eprintln!("taitos-mcp: {error}");
             ExitCode::FAILURE
         }
     }
 }
 
 fn usage(message: &str) -> ExitCode {
-    eprintln!("project-x-mcp: {message}\nUsage: project-x-mcp [--allow FOLDER]...");
+    eprintln!("taitos-mcp: {message}\nUsage: taitos-mcp [--allow FOLDER]...");
     ExitCode::from(2)
 }

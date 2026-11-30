@@ -63,8 +63,8 @@ push out master's.
 | `tests/images.rs` | Image conversion through the library: every format to every format, quality, resizing, per-file settings, refused inputs, and property tests |
 | `tests/batch.rs` | Batch progress reports |
 | `tests/pdf_tools.rs` | Merging, reordering, rotating, splitting, compressing and rendering PDFs |
-| `tests/cli.rs` | The `project_x` command line, run as a real process |
-| `tests/mcp.rs` | The MCP server, over an in-memory pipe and as the real `project-x-mcp` program (needs `--features mcp`) |
+| `tests/cli.rs` | The `taitos` command line, run as a real process |
+| `tests/mcp.rs` | The MCP server, over an in-memory pipe and as the real `taitos-mcp` program (needs `--features mcp`) |
 | `tests/video.rs` | Video conversion through FFmpeg |
 | `tests/heic.rs` | HEIC photos read through FFmpeg 7 or later |
 
@@ -102,7 +102,7 @@ overwrites the snapshot; review the diff with git before committing.
 
 The video and HEIC tests use the same FFmpeg as the app: the copy fetched by
 `npm run ffmpeg` (macOS, Windows), or the system's (Linux). Set
-`PROJECT_X_FFMPEG_DIR` to the folder of another `ffmpeg` to try it.
+`TAITOS_FFMPEG_DIR` to the folder of another `ffmpeg` to try it.
 
 CI sets `TAITOS_REQUIRE_FFMPEG=1`: a missing FFmpeg then fails the tests
 instead of skipping them, so a broken CI setup cannot pass unnoticed.
