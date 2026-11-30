@@ -323,6 +323,10 @@ msgstr "12 fotogramas por segundo bastan para un movimiento fluido."
 msgid "À côté des originaux"
 msgstr "Junto a los originales"
 
+#: ui/components/UpdateBanner.tsx:166
+msgid "À la fin de la conversion"
+msgstr "Al terminar"
+
 #: ui/components/Converter.tsx:2444
 msgid "Action sur les pages"
 msgstr "Qué hacer con las páginas"
@@ -376,6 +380,13 @@ msgstr "Deteniendo…"
 #: ui/components/Converter.tsx:1385
 msgid "Arrêter"
 msgstr "Detener"
+
+#. Stops the conversion in progress, then updates
+#. Stops the conversion in progress, then updates
+#: ui/components/UpdateBanner.tsx:169
+#: ui/components/UpdateBanner.tsx:175
+msgid "Arrêter et mettre à jour"
+msgstr "Detener y actualizar"
 
 #: ui/components/Converter.tsx:688
 msgid "Aucun fichier n’a été écrit."
@@ -714,6 +725,10 @@ msgstr "Igualar el volumen"
 msgid "Elle ne gagnerait rien : l’original est gardé tel quel."
 msgstr "No ganaría nada: se conserva el original tal cual."
 
+#: ui/components/UpdateBanner.tsx:130
+msgid "Elle s’installera à la fin de la conversion."
+msgstr "Se instalará al terminar la conversión."
+
 #: ui/components/Converter.tsx:1988
 #: ui/kit/StatusIcon.tsx:36
 msgid "En attente"
@@ -935,7 +950,7 @@ msgstr "No se ha podido leer esta foto HEIC o HEIF."
 msgid "Indique les pages à retirer."
 msgstr "Indica las páginas que quieres quitar."
 
-#: ui/components/UpdateBanner.tsx:118
+#: ui/components/UpdateBanner.tsx:135
 msgid "Installation, Taitos va redémarrer…"
 msgstr "Instalando, Taitos se reiniciará…"
 
@@ -943,7 +958,7 @@ msgstr "Instalando, Taitos se reiniciará…"
 msgid "La conversion n’a pas abouti"
 msgstr "La conversión no se ha completado"
 
-#: ui/components/UpdateBanner.tsx:110
+#: ui/components/UpdateBanner.tsx:144
 msgid "La mise à jour n’a pas pu s’installer"
 msgstr "No se pudo instalar la actualización"
 
@@ -1102,11 +1117,11 @@ msgstr "Mismo formato, mucho más ligero"
 msgid "Métadonnées"
 msgstr "Metadatos"
 
-#: ui/components/UpdateBanner.tsx:136
+#: ui/components/UpdateBanner.tsx:185
 msgid "Mettre à jour"
 msgstr "Actualizar"
 
-#: ui/components/UpdateBanner.tsx:106
+#: ui/components/UpdateBanner.tsx:140
 msgid "Mise à jour"
 msgstr "Actualización"
 
@@ -1254,7 +1269,7 @@ msgstr "Más ligero"
 msgid "Plus petit, plus lent"
 msgstr "Más pequeño, más lento"
 
-#: ui/components/UpdateBanner.tsx:125
+#: ui/components/UpdateBanner.tsx:152
 msgid "Plus tard"
 msgstr "Más tarde"
 
@@ -1311,11 +1326,11 @@ msgstr "Rápido"
 msgid "Recompresse les images placées dans le PDF."
 msgstr "Vuelve a comprimir las imágenes del PDF."
 
-#: ui/components/UpdateBanner.tsx:120
+#: ui/components/UpdateBanner.tsx:136
 msgid "Réessaie, ou télécharge-la sur la page GitHub de Taitos."
 msgstr "Inténtalo de nuevo o descárgala desde la página de GitHub de Taitos."
 
-#: ui/components/UpdateBanner.tsx:136
+#: ui/components/UpdateBanner.tsx:185
 msgid "Réessayer"
 msgstr "Reintentar"
 
@@ -1503,7 +1518,7 @@ msgstr "No se ha alcanzado el tamaño máximo"
 msgid "Taille précise"
 msgstr "Tamaño exacto"
 
-#: ui/components/UpdateBanner.tsx:110
+#: ui/components/UpdateBanner.tsx:144
 msgid "Taitos {version} est disponible"
 msgstr "Taitos {version} está disponible"
 
@@ -1512,16 +1527,16 @@ msgid "Tant qu’ils ne sont pas rangés, les fichiers attendent dans l’app."
 msgstr "Mientras no los guardes, los archivos esperan en la app."
 
 #. Progress bar label
-#: ui/components/UpdateBanner.tsx:131
+#: ui/components/UpdateBanner.tsx:161
 msgid "Téléchargement de la mise à jour"
 msgstr "Descargando la actualización"
 
-#: ui/components/UpdateBanner.tsx:115
+#: ui/components/UpdateBanner.tsx:134
 msgid "Téléchargement…"
 msgstr "Descargando…"
 
 #. placeholder {0}: state.percent
-#: ui/components/UpdateBanner.tsx:116
+#: ui/components/UpdateBanner.tsx:133
 msgid "Téléchargement… {0} %"
 msgstr "Descargando… {0} %"
 
@@ -1529,7 +1544,7 @@ msgstr "Descargando… {0} %"
 msgid "Terminé"
 msgstr "Hecho"
 
-#: ui/components/UpdateBanner.tsx:121
+#: ui/components/UpdateBanner.tsx:128
 msgid "Tes réglages sont conservés."
 msgstr "Tus ajustes se conservan."
 
@@ -1613,6 +1628,10 @@ msgstr "Un GIF de {0} sería muy pesado. Los GIF están pensados para unos pocos
 #: ui/components/Converter.tsx:2355
 msgid "Un PDF par page, dans un dossier."
 msgstr "Un PDF por página, en una carpeta."
+
+#: ui/components/UpdateBanner.tsx:129
+msgid "Une conversion est en cours, et la mise à jour redémarre Taitos."
+msgstr "Hay una conversión en curso, y actualizar reinicia Taitos."
 
 #: ui/components/Converter.tsx:2123
 msgid "Une image par page"

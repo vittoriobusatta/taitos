@@ -119,10 +119,10 @@ and restarts with the [process plugin](https://v2.tauri.app/plugin/process/).
   (`plugins.updater.endpoints` in `src-tauri/tauri.conf.json`). If it names a
   newer version, a small card offers **Mettre à jour**: the app downloads the
   installer for its system, checks its signature, installs it and restarts
-  (`ui/components/UpdateBanner.tsx`); the card waits while a conversion runs,
-  since installing restarts the app. That request is the only one the app
-  makes, it sends no file, and a failed check (offline) is ignored until the
-  next launch. Development builds (`npm run dev`) never check.
+  (`ui/components/UpdateBanner.tsx`). Installing restarts the app, so during a
+  conversion the card asks first: update at the end of it, or stop it now.
+  The check is the only request the app makes; it sends no file, and a
+  failed check (offline) is ignored until the next launch. Development builds (`npm run dev`) never check.
 - **Signature**: every update is signed with a private key that only the
   release workflow has. The app holds the matching public key
   (`plugins.updater.pubkey`) and refuses any file not signed with it. This is
