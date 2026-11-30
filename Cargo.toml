@@ -63,7 +63,8 @@ opt-level = 3
 # CI builds the tests with this profile (`--profile ci`, `--cargo-profile ci`):
 # the dependencies stay optimized as in `dev`, so image and PDF work keeps its
 # speed, but this crate is compiled unoptimized. Optimizing it cost about
-# 1 min 45 s of every CI run and saved under a second of test time.
+# 1 min 45 s of every CI run; unoptimized, the PDF tests take 4 s longer, which
+# nextest hides by running them alongside the 18 s of video tests.
 [profile.ci]
 inherits = "dev"
 

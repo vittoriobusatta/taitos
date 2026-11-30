@@ -111,7 +111,7 @@ jobs:
           echo "PROJECT_X_FFMPEG_DIR=$GITHUB_WORKSPACE/src-tauri/ffmpeg" >> "$GITHUB_ENV"
 
       # The `ci` Cargo profile (Cargo.toml) compiles Taitos itself unoptimized:
-      # 15 s instead of 1 min 45 s, for the same test time.
+      # 15 s instead of 1 min 45 s, for about the same total test time.
       - name: Clippy
         run: cargo clippy --all-targets --features mcp --profile ci -- -D warnings
 

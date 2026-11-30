@@ -47,8 +47,9 @@ Changes to Markdown files, `docs/` or `LICENSE` alone run nothing.
 
 CI builds the tests with the `ci` Cargo profile (in `Cargo.toml`): the same as
 `dev`, except that Taitos itself is compiled unoptimized. That takes 15 s
-instead of 1 min 45 s and makes no difference to test time, since the heavy
-work happens in the dependencies, which stay optimized.
+instead of 1 min 45 s. The heavy work happens in the dependencies, which stay
+optimized: only the PDF tests slow down, from 5 to 9 s, and nextest runs them
+alongside the video tests (18 s), so the whole run takes about as long.
 
 Only master saves the Rust build cache; pull requests restore it. If every
 branch saved its own, they would fill the repository's 10 GB of cache and
