@@ -1,5 +1,5 @@
 /**
- * The Language and Appearance menus of the app's native menu bar.
+ * The Language and Appearance menus, and Check for Updates…, of the app's native menu bar.
  *
  * Rust builds them before the interface knows its language, with English labels;
  * the interface then writes them in its language and ticks its language, and is
@@ -14,6 +14,11 @@ import { LOCALES, LOCALE_NAMES, chooseLocale, savedLocale, systemLocale, type Lo
 
 /** Ticks the current language, and writes the menus' labels in the interface's language. */
 export function showLanguage() {
+  invoke("show_check_updates", {
+    label: t({ message: "Rechercher les mises à jour…", comment: "App menu item, after About Taitos" }),
+  }).catch(() => {
+    // Outside the app (a browser), there is no native menu.
+  });
   invoke("show_appearance", {
     title: t`Apparence`,
     labels: [

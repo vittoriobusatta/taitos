@@ -1,17 +1,22 @@
 import { t } from "@lingui/core/macro";
 import * as stylex from "@stylexjs/stylex";
+import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { useEffect, useRef, useState } from "react";
 import { Button, IconButton } from "../kit/Button";
 import { Progress } from "../kit/Progress";
+import { StatusIcon } from "../kit/StatusIcon";
 import { color, radius, shadow } from "../kit/tokens.stylex";
 
 /** Waits a moment after launch, so the check never slows the first screen. */
 const CHECK_DELAY_MS = 3000;
 /** Gives up on a slow network rather than keep a request open. */
 const CHECK_TIMEOUT_MS = 30_000;
+/** How long the answer to Check for Updates… stays when there is nothing to install. */
+const NOTICE_MS = 6000;
 
 const styles = stylex.create({
   banner: {
@@ -49,12 +54,25 @@ type State =
   | { step: "installing" }
   | { step: "failed" };
 
+/** The answer to Check for Updates… when it finds nothing to install. */
+type Notice =
+  | { kind: "checking" }
+  | { kind: "upToDate"; version: string }
+  /** Development builds never look for updates. */
+  | { kind: "dev" }
+  /** Offline, or GitHub unreachable. */
+  | { kind: "failed" };
+
 /**
  * Looks for a newer version once, shortly after launch, and offers to install it
  * in a small card in the corner. The check asks GitHub for the latest release's
  * `latest.json` (the `plugins.updater` endpoint in tauri.conf.json); no file and
  * nothing about the user is sent. Every download is checked against the public
  * key in tauri.conf.json before it is installed. Development builds never check.
+ *
+ * Check for Updates…, in the app menu (the Help menu on Windows and Linux), looks
+ * again on demand: a new version shows in the same card, and otherwise the card
+ * says the app is up to date (or why it couldn't tell) for a few seconds.
  *
  * Installing restarts the app. While `converting`, the card asks first: update
  * at the end of the conversion, or stop it and update now.
@@ -63,24 +81,60 @@ export default function UpdateBanner({ converting }: { converting: boolean }) {
   const [update, setUpdate] = useState<Update | null>(null);
   const [state, setState] = useState<State>({ step: "available" });
   const [dismissed, setDismissed] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const started = useRef(false);
+  const updateRef = useRef<Update | null>(null);
+  /** Counts the checks, so only the latest one answers. */
+  const lastCheck = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
-    const timer = window.setTimeout(async () => {
+    let mounted = true;
+
+    /** Looks for a newer version. `manual` checks, from the menu, always answer. */
+    const lookForUpdate = async (manual: boolean) => {
+      if (updateRef.current) {
+        // Already found: show it again if it was put off.
+        if (manual) setDismissed(false);
+        return;
+      }
+      const id = ++lastCheck.current;
+      const answer = (next: Notice | null) => {
+        if (manual && mounted && id === lastCheck.current) setNotice(next);
+      };
+      answer({ kind: "checking" });
       try {
-        if (await invoke<boolean>("is_dev_build")) return;
+        if (await invoke<boolean>("is_dev_build")) return answer({ kind: "dev" });
         const found = await check({ timeout: CHECK_TIMEOUT_MS });
-        if (!cancelled && found) setUpdate(found);
+        if (!mounted) return;
+        if (found) {
+          updateRef.current = found;
+          setUpdate(found);
+          setDismissed(false);
+          if (id === lastCheck.current) setNotice(null);
+        } else {
+          answer({ kind: "upToDate", version: await getVersion() });
+        }
       } catch {
         // Offline, GitHub unreachable, or outside the app (a browser): try again next launch.
+        answer({ kind: "failed" });
       }
-    }, CHECK_DELAY_MS);
+    };
+
+    const timer = window.setTimeout(() => void lookForUpdate(false), CHECK_DELAY_MS);
+    const unlisten = listen("check-updates", () => void lookForUpdate(true)).catch(() => null);
     return () => {
-      cancelled = true;
+      mounted = false;
       window.clearTimeout(timer);
+      void unlisten.then((stop) => stop?.());
     };
   }, []);
+
+  // The answer goes away by itself, except while the check runs.
+  useEffect(() => {
+    if (!notice || notice.kind === "checking") return;
+    const timer = window.setTimeout(() => setNotice(null), NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const install = async () => {
     if (!update || started.current) return;
@@ -119,6 +173,36 @@ export default function UpdateBanner({ converting }: { converting: boolean }) {
     if (state.step === "waiting") void install();
     else if (state.step === "confirm") setState({ step: "available" });
   }, [converting, state.step]);
+
+  if ((!update || dismissed) && notice) {
+    const title = {
+      checking: t`Recherche de mises à jour…`,
+      upToDate: t`Taitos est à jour`,
+      dev: t`Pas de mises à jour en développement`,
+      failed: t`Impossible de vérifier les mises à jour`,
+    }[notice.kind];
+    const current = notice.kind === "upToDate" ? notice.version : "";
+    const detail = {
+      checking: null,
+      upToDate: t`Tu as la dernière version, ${current}.`,
+      dev: t`Seule l’app installée cherche les nouvelles versions.`,
+      failed: t`Vérifie ta connexion à Internet, puis réessaie.`,
+    }[notice.kind];
+    const status =
+      notice.kind === "dev" ? null : ({ checking: "running", upToDate: "success", failed: "error" } as const)[notice.kind];
+    return (
+      <section role="status" aria-label={t`Mise à jour`} {...stylex.props(styles.banner)}>
+        <div {...stylex.props(styles.row)}>
+          {status ? <StatusIcon status={status} /> : null}
+          <div {...stylex.props(styles.text)}>
+            <p {...stylex.props(styles.title)}>{title}</p>
+            {detail ? <p {...stylex.props(styles.detail)}>{detail}</p> : null}
+          </div>
+          <IconButton icon="x" size="sm" label={t`Fermer`} xstyle={styles.close} onClick={() => setNotice(null)} />
+        </div>
+      </section>
+    );
+  }
 
   if (!update || dismissed) return null;
 

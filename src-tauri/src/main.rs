@@ -1328,12 +1328,26 @@ fn show_appearance(
     show().map_err(|error| error.to_string())
 }
 
-/// Tauri's default menu, with the FFmpeg credit in the About window and the
-/// Language and Appearance menus. On macOS they are in the app menu, the credit
-/// as credits; on other systems the credit is in the Help menu, as comments, and
+/// The menu id of Check for Updates…, which asks the interface to look for a
+/// new version (see ui/components/UpdateBanner.tsx).
+const CHECK_UPDATES_ID: &str = "check-updates";
+
+/// Check for Updates…, kept to write its label in the interface's language.
+struct CheckUpdatesItem(tauri::menu::MenuItem<tauri::Wry>);
+
+/// Writes Check for Updates… in the interface's language.
+#[tauri::command]
+fn show_check_updates(item: tauri::State<CheckUpdatesItem>, label: String) -> Result<(), String> {
+    item.0.set_text(label).map_err(|error| error.to_string())
+}
+
+/// Tauri's default menu, with the FFmpeg credit in the About window, Check for
+/// Updates… right after About, and the Language and Appearance menus. On macOS
+/// they are in the app menu, the credit as credits; on other systems About and
+/// Check for Updates… are in the Help menu, the credit as comments, and
 /// Language and Appearance are menus of their own before Help.
 fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
-    use tauri::menu::{AboutMetadata, Menu, PredefinedMenuItem};
+    use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem};
     let menu = Menu::default(app)?;
     let info = app.package_info();
     let about = PredefinedMenuItem::about(
@@ -1348,6 +1362,13 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
             ..Default::default()
         }),
     )?;
+    let check_updates = MenuItem::with_id(
+        app,
+        CHECK_UPDATES_ID,
+        "Check for Updates…",
+        true,
+        None::<&str>,
+    )?;
     let languages = language_menu(app)?;
     let appearance = appearance_menu(app)?;
     #[cfg(target_os = "macos")]
@@ -1357,7 +1378,8 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     if let Some(submenu) = submenu.as_ref().and_then(|item| item.as_submenu()) {
         submenu.remove_at(0)?;
         submenu.insert(&about, 0)?;
-        // After About and its separator.
+        submenu.insert(&check_updates, 1)?;
+        // After About, Check for Updates… and their separator.
         #[cfg(target_os = "macos")]
         submenu.insert_items(
             &[
@@ -1365,7 +1387,7 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
                 &appearance,
                 &PredefinedMenuItem::separator(app)?,
             ],
-            2,
+            3,
         )?;
     }
     #[cfg(not(target_os = "macos"))]
@@ -1375,6 +1397,7 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     }
     app.manage(LanguageMenu(languages));
     app.manage(AppearanceMenu(appearance));
+    app.manage(CheckUpdatesItem(check_updates));
     Ok(menu)
 }
 
@@ -1421,6 +1444,8 @@ fn main() {
                 let _ = app.emit("language-chosen", choice);
             } else if let Some(choice) = id.strip_prefix(APPEARANCE_ID) {
                 choose_appearance(app, choice);
+            } else if id == CHECK_UPDATES_ID {
+                let _ = app.emit("check-updates", ());
             }
         })
         .plugin(tauri_plugin_dialog::init())
@@ -1468,6 +1493,7 @@ fn main() {
             reveal_in_folder,
             run_conversion,
             show_appearance,
+            show_check_updates,
             show_language,
             staging_folder,
             thumbnail,

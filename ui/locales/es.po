@@ -23,7 +23,7 @@ msgid "{0, plural, one {# fichier converti en {label}} other {# fichiers convert
 msgstr "{0, plural, one {# archivo convertido a {label}} other {# archivos convertidos a {label}}}"
 
 #. placeholder {0}: report.converted
-#: ui/components/Converter.tsx:1282
+#: ui/components/Converter.tsx:1283
 msgid "{0, plural, one {# fichier converti} other {# fichiers convertis}}"
 msgstr "{0, plural, one {# archivo convertido} other {# archivos convertidos}}"
 
@@ -39,7 +39,7 @@ msgstr "{0, plural, one {# archivo quitado} other {# archivos quitados}}"
 
 #. placeholder {0}: groupFiles.length
 #. placeholder {0}: inputs.length
-#: ui/components/Converter.tsx:911
+#: ui/components/Converter.tsx:912
 #: ui/components/Converter.tsx:2012
 msgid "{0, plural, one {# fichier} other {# fichiers}}"
 msgstr "{0, plural, one {# archivo} other {# archivos}}"
@@ -65,12 +65,12 @@ msgid "{0, plural, one {# PDF créé, un par page} other {# PDF créés, un par 
 msgstr "{0, plural, one {# PDF creado, uno por página} other {# PDF creados, uno por página}}"
 
 #. placeholder {0}: groupVideos.length
-#: ui/components/Converter.tsx:1120
+#: ui/components/Converter.tsx:1121
 msgid "{0, plural, one {# vidéo de côté} other {# vidéos de côté}}"
 msgstr "{0, plural, one {# vídeo apartado} other {# vídeos apartados}}"
 
 #. placeholder {0}: groupVideos.length
-#: ui/components/Converter.tsx:960
+#: ui/components/Converter.tsx:961
 msgid "{0, plural, one {# vidéo} other {# vidéos}}"
 msgstr "{0, plural, one {# vídeo} other {# vídeos}}"
 
@@ -143,11 +143,11 @@ msgstr "{converted, plural, one {# vídeo convertido a WebM} other {# vídeos co
 msgid "{converted, plural, one {# WebP animé créé} other {# WebP animés créés}}"
 msgstr "{converted, plural, one {# WebP animado creado} other {# WebP animados creados}}"
 
-#: ui/components/Converter.tsx:1089
+#: ui/components/Converter.tsx:1090
 msgid "{count, plural, one {# image} other {# images}}"
 msgstr "{count, plural, one {# imagen} other {# imágenes}}"
 
-#: ui/components/Converter.tsx:1073
+#: ui/components/Converter.tsx:1074
 msgid "{count, plural, one {# vidéo} other {# vidéos}}"
 msgstr "{count, plural, one {# vídeo} other {# vídeos}}"
 
@@ -184,7 +184,7 @@ msgstr "{count} s"
 msgid "{definition} · qualité {quality}"
 msgstr "{definition} · calidad {quality}"
 
-#: ui/components/Converter.tsx:875
+#: ui/components/Converter.tsx:876
 msgid "{done} sur {total}…"
 msgstr "{done} de {total}…"
 
@@ -196,7 +196,7 @@ msgstr "{failures, plural, one {# archivo no se ha convertido} other {# archivos
 msgid "{fileCount, plural, one {Convertir # fichier en {label}} other {Convertir # fichiers en {label}}}"
 msgstr "{fileCount, plural, one {Convertir # archivo a {label}} other {Convertir # archivos a {label}}}"
 
-#: ui/components/Converter.tsx:1108
+#: ui/components/Converter.tsx:1109
 msgid "{fileGroupCount} de côté"
 msgstr "{fileGroupCount} apartados"
 
@@ -213,7 +213,7 @@ msgstr "{height}p máx. · {fps} fps"
 msgid "{hours} h {rest}"
 msgstr "{hours} h {rest} min"
 
-#: ui/components/Converter.tsx:910
+#: ui/components/Converter.tsx:911
 msgid "{imageCount, plural, one {# image} other {# images}}"
 msgstr "{imageCount, plural, one {# imagen} other {# imágenes}}"
 
@@ -249,7 +249,7 @@ msgstr "{megabytes} MB"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: ui/components/converter/ExportSettings.tsx:323
+#: ui/components/converter/ExportSettings.tsx:326
 msgid "{more, plural, one {+ # autre} other {+ # autres}}"
 msgstr "{more, plural, one {+ # más} other {+ # más}}"
 
@@ -269,7 +269,7 @@ msgstr "{pages, plural, one {# página} other {# páginas}}"
 msgid "{pages, plural, one {Exporter # page en {label}} other {Exporter # pages en {label}}}"
 msgstr "{pages, plural, one {Exportar # página a {label}} other {Exportar # páginas a {label}}}"
 
-#: ui/components/converter/ExportSettings.tsx:463
+#: ui/components/converter/ExportSettings.tsx:469
 msgid "{reduced, plural, one {# fichier sur {total} sera réduit.} other {# fichiers sur {total} seront réduits.}}"
 msgstr "{reduced, plural, one {# archivo de {total} se reducirá.} other {# archivos de {total} se reducirán.}}"
 
@@ -277,11 +277,11 @@ msgstr "{reduced, plural, one {# archivo de {total} se reducirá.} other {# arch
 msgid "{reduced, plural, one {# vidéo sur {total} sera réduite.} other {# vidéos sur {total} seront réduites.}}"
 msgstr "{reduced, plural, one {# vídeo de {total} se reducirá.} other {# vídeos de {total} se reducirán.}}"
 
-#: ui/components/converter/ExportSettings.tsx:466
+#: ui/components/converter/ExportSettings.tsx:472
 msgid "{rest, plural, one {L’autre est déjà plus petit.} other {Les # autres sont déjà plus petits.}}"
 msgstr "{rest, plural, one {El otro ya es más pequeño.} other {Los otros # ya son más pequeños.}}"
 
-#: ui/components/Converter.tsx:882
+#: ui/components/Converter.tsx:883
 msgid "{runCount, plural, one {Convertir # fichier} other {Convertir # fichiers}}"
 msgstr "{runCount, plural, one {Convertir # archivo} other {Convertir # archivos}}"
 
@@ -319,11 +319,11 @@ msgstr "{start} → {end} · de {total}"
 msgid "12 images par seconde suffisent pour un mouvement fluide."
 msgstr "12 fotogramas por segundo bastan para un movimiento fluido."
 
-#: ui/components/Converter.tsx:1292
+#: ui/components/Converter.tsx:1293
 msgid "À côté des originaux"
 msgstr "Junto a los originales"
 
-#: ui/components/UpdateBanner.tsx:166
+#: ui/components/UpdateBanner.tsx:251
 msgid "À la fin de la conversion"
 msgstr "Al terminar"
 
@@ -361,15 +361,15 @@ msgstr "Deshacer ({MOD}Z)"
 
 #. placeholder {0}: fileName(path)
 #: ui/components/converter/Preview.tsx:249
-#: ui/components/converter/VideoPreview.tsx:196
+#: ui/components/converter/VideoPreview.tsx:229
 msgid "Aperçu de {0}"
 msgstr "Vista previa de {0}"
 
-#: ui/components/converter/ExportSettings.tsx:312
+#: ui/components/converter/ExportSettings.tsx:315
 msgid "Aperçu des noms"
 msgstr "Vista previa de los nombres"
 
-#: ui/i18n/menu.ts:18
+#: ui/i18n/menu.ts:23
 msgid "Apparence"
 msgstr "Apariencia"
 
@@ -383,12 +383,12 @@ msgstr "Detener"
 
 #. Stops the conversion in progress, then updates
 #. Stops the conversion in progress, then updates
-#: ui/components/UpdateBanner.tsx:169
-#: ui/components/UpdateBanner.tsx:175
+#: ui/components/UpdateBanner.tsx:254
+#: ui/components/UpdateBanner.tsx:260
 msgid "Arrêter et mettre à jour"
 msgstr "Detener y actualizar"
 
-#: ui/components/Converter.tsx:688
+#: ui/components/Converter.tsx:689
 msgid "Aucun fichier n’a été écrit."
 msgstr "No se ha escrito ningún archivo."
 
@@ -445,7 +445,7 @@ msgstr "Este FFmpeg no puede escribir WebM."
 msgid "Ce FFmpeg ne sait pas écrire du WebP animé."
 msgstr "Este FFmpeg no puede escribir WebP animado."
 
-#: ui/components/converter/ExportSettings.tsx:453
+#: ui/components/converter/ExportSettings.tsx:459
 msgid "Ce fichier est déjà plus petit."
 msgstr "Este archivo ya es más pequeño."
 
@@ -462,11 +462,11 @@ msgstr "Este archivo ya existe: {path}"
 msgid "Ce fichier ne contient pas de vidéo."
 msgstr "Este archivo no contiene vídeo."
 
-#: ui/components/converter/ExportSettings.tsx:450
+#: ui/components/converter/ExportSettings.tsx:456
 msgid "Ce fichier sera réduit s’il est plus grand."
 msgstr "Este archivo se reducirá si es más grande."
 
-#: ui/components/converter/ExportSettings.tsx:452
+#: ui/components/converter/ExportSettings.tsx:458
 msgid "Ce fichier sera réduit."
 msgstr "Este archivo se reducirá."
 
@@ -499,7 +499,7 @@ msgstr "Este vídeo no tiene audio"
 msgid "Cette vidéo n’a pas de son."
 msgstr "Este vídeo no tiene audio."
 
-#: ui/components/converter/VideoPreview.tsx:262
+#: ui/components/converter/VideoPreview.tsx:295
 msgid "Cette vidéo ne se lit pas ici. La découpe marche quand même : choisis la partie à garder avec la bande."
 msgstr "Este vídeo no se puede reproducir aquí. El recorte funciona igual: elige la parte que quieres conservar con la tira."
 
@@ -511,25 +511,25 @@ msgstr "Cambiar"
 msgid "Chaque vidéo garde sa définition."
 msgstr "Cada vídeo conserva su resolución."
 
-#: ui/components/Converter.tsx:530
+#: ui/components/Converter.tsx:531
 #: ui/components/Converter.tsx:1473
 msgid "Choisir des fichiers"
 msgstr "Elegir archivos"
 
-#: ui/components/Converter.tsx:743
+#: ui/components/Converter.tsx:744
 msgid "Choisir où ranger les fichiers"
 msgstr "Elige dónde guardar los archivos"
 
-#: ui/components/Converter.tsx:530
+#: ui/components/Converter.tsx:531
 #: ui/components/Converter.tsx:1479
 msgid "Choisir un dossier"
 msgstr "Elegir una carpeta"
 
-#: ui/components/Converter.tsx:1293
+#: ui/components/Converter.tsx:1294
 msgid "Choisir un dossier…"
 msgstr "Elegir una carpeta…"
 
-#: ui/components/Converter.tsx:887
+#: ui/components/Converter.tsx:888
 msgid "Choisis au moins un format"
 msgstr "Elige al menos un formato"
 
@@ -549,7 +549,7 @@ msgstr "Elige un destino."
 msgid "Choisis une image, un PDF ou un dossier."
 msgstr "Elige una imagen, un PDF o una carpeta."
 
-#: ui/components/Converter.tsx:512
+#: ui/components/Converter.tsx:513
 msgid "Choisis une image, un PDF, une vidéo ou un dossier."
 msgstr "Elige una imagen, un PDF, un vídeo o una carpeta."
 
@@ -562,7 +562,7 @@ msgid "Choisis une vidéo."
 msgstr "Elige un vídeo."
 
 #. Appearance menu: light mode
-#: ui/i18n/menu.ts:21
+#: ui/i18n/menu.ts:26
 msgid "Clair"
 msgstr "Claro"
 
@@ -571,11 +571,11 @@ msgstr "Claro"
 msgid "Comme l’original"
 msgstr "Como el original"
 
-#: ui/components/converter/ConvertMenu.tsx:59
+#: ui/components/converter/ConvertMenu.tsx:60
 msgid "comme le groupe"
 msgstr "como el grupo"
 
-#: ui/components/converter/ConvertMenu.tsx:69
+#: ui/components/converter/ConvertMenu.tsx:70
 msgid "Comme le groupe"
 msgstr "Como el grupo"
 
@@ -604,7 +604,7 @@ msgstr "Convirtiendo"
 msgid "Conversion…"
 msgstr "Convirtiendo…"
 
-#: ui/components/converter/ConvertMenu.tsx:56
+#: ui/components/converter/ConvertMenu.tsx:57
 msgid "Convertir en"
 msgstr "Convertir a"
 
@@ -612,7 +612,7 @@ msgstr "Convertir a"
 msgid "Convertir en {label}"
 msgstr "Convertir a {label}"
 
-#: ui/components/converter/ExportSettings.tsx:472
+#: ui/components/converter/ExportSettings.tsx:478
 msgid "Côté le plus long"
 msgstr "Lado más largo"
 
@@ -626,7 +626,7 @@ msgid "Dans"
 msgstr "En"
 
 #. placeholder {0}: fileName(sideFolder)
-#: ui/components/Converter.tsx:1292
+#: ui/components/Converter.tsx:1293
 msgid "Dans {0}"
 msgstr "En {0}"
 
@@ -634,8 +634,8 @@ msgstr "En {0}"
 msgid "Dans l’ordre où tu les écris."
 msgstr "En el orden en que las escribas."
 
-#: ui/components/Converter.tsx:1112
-#: ui/components/Converter.tsx:1124
+#: ui/components/Converter.tsx:1113
+#: ui/components/Converter.tsx:1125
 msgid "Dans la liste, sans conversion"
 msgstr "En la lista, sin convertir"
 
@@ -705,7 +705,7 @@ msgstr "Escribe los rangos en orden ascendente, por ejemplo 2-5."
 msgid "Effacer et recommencer"
 msgstr "Borrar y empezar de nuevo"
 
-#: ui/components/converter/ExportSettings.tsx:411
+#: ui/components/converter/ExportSettings.tsx:414
 msgid "Effort"
 msgstr "Esfuerzo"
 
@@ -713,7 +713,7 @@ msgstr "Esfuerzo"
 msgid "effort {effort}"
 msgstr "esfuerzo {effort}"
 
-#: ui/components/converter/ExportSettings.tsx:410
+#: ui/components/converter/ExportSettings.tsx:413
 msgid "Effort d’encodage"
 msgstr "Esfuerzo de codificación"
 
@@ -725,7 +725,7 @@ msgstr "Igualar el volumen"
 msgid "Elle ne gagnerait rien : l’original est gardé tel quel."
 msgstr "No ganaría nada: se conserva el original tal cual."
 
-#: ui/components/UpdateBanner.tsx:130
+#: ui/components/UpdateBanner.tsx:215
 msgid "Elle s’installera à la fin de la conversion."
 msgstr "Se instalará al terminar la conversión."
 
@@ -739,8 +739,8 @@ msgstr "En espera"
 msgid "En cours"
 msgstr "En curso"
 
-#: ui/components/Converter.tsx:868
-#: ui/components/Converter.tsx:875
+#: ui/components/Converter.tsx:869
+#: ui/components/Converter.tsx:876
 msgid "En cours…"
 msgstr "En curso…"
 
@@ -753,11 +753,11 @@ msgstr "Codificando la vista previa"
 msgid "Enregistrer le PDF"
 msgstr "Guardar el PDF"
 
-#: ui/components/Converter.tsx:735
+#: ui/components/Converter.tsx:736
 msgid "Enregistrer le résultat"
 msgstr "Guardar el resultado"
 
-#: ui/components/Converter.tsx:1293
+#: ui/components/Converter.tsx:1294
 msgid "Enregistrer sous…"
 msgstr "Guardar como…"
 
@@ -805,7 +805,11 @@ msgstr "Exportar las páginas a {label}"
 msgid "Extraire"
 msgstr "Extraer"
 
-#: ui/components/Converter.tsx:1307
+#: ui/components/UpdateBanner.tsx:202
+msgid "Fermer"
+msgstr "Cerrar"
+
+#: ui/components/Converter.tsx:1308
 msgid "FFmpeg est introuvable"
 msgstr "No se encuentra FFmpeg"
 
@@ -826,7 +830,7 @@ msgstr "No se encuentra FFmpeg en este ordenador."
 msgid "Fichier"
 msgstr "Archivo"
 
-#: ui/components/converter/VideoPreview.tsx:251
+#: ui/components/converter/VideoPreview.tsx:284
 msgid "Fichier créé"
 msgstr "Archivo creado"
 
@@ -834,7 +838,7 @@ msgstr "Archivo creado"
 msgid "Fichiers"
 msgstr "Archivos"
 
-#: ui/components/Converter.tsx:906
+#: ui/components/Converter.tsx:907
 msgid "Fichiers en"
 msgstr "Archivos a"
 
@@ -855,7 +859,7 @@ msgstr "Conserva al menos una página."
 msgid "Garde la piste son en M4A"
 msgstr "Conserva la pista de audio en M4A"
 
-#: ui/components/converter/VideoPreview.tsx:210
+#: ui/components/converter/VideoPreview.tsx:243
 msgid "gardée telle quelle"
 msgstr "se conserva tal cual"
 
@@ -864,7 +868,7 @@ msgstr "se conserva tal cual"
 msgid "Garder"
 msgstr "Conservar"
 
-#: ui/components/converter/VideoPreview.tsx:316
+#: ui/components/converter/VideoPreview.tsx:349
 msgid "Garder {SHORT_GIF} s"
 msgstr "Conservar {SHORT_GIF} s"
 
@@ -899,8 +903,8 @@ msgstr "Omitir"
 msgid "Image"
 msgstr "Imagen"
 
-#: ui/components/Converter.tsx:903
-#: ui/components/Converter.tsx:1087
+#: ui/components/Converter.tsx:904
+#: ui/components/Converter.tsx:1088
 msgid "Image en"
 msgstr "Imagen a"
 
@@ -913,8 +917,8 @@ msgstr "Imagen a {label}"
 msgid "Images {0}"
 msgstr "Imágenes {0}"
 
-#: ui/components/Converter.tsx:902
-#: ui/components/Converter.tsx:1087
+#: ui/components/Converter.tsx:903
+#: ui/components/Converter.tsx:1088
 msgid "Images en"
 msgstr "Imágenes a"
 
@@ -929,7 +933,7 @@ msgstr "Imágenes a {label}"
 msgid "Images par seconde"
 msgstr "Fotogramas por segundo"
 
-#: ui/components/Converter.tsx:533
+#: ui/components/Converter.tsx:534
 msgid "Images, PDF et vidéos"
 msgstr "Imágenes, PDF y vídeos"
 
@@ -945,12 +949,16 @@ msgstr "No se ha podido escribir esta imagen en WebP."
 msgid "Impossible de lire cette photo HEIC ou HEIF."
 msgstr "No se ha podido leer esta foto HEIC o HEIF."
 
+#: ui/components/UpdateBanner.tsx:182
+msgid "Impossible de vérifier les mises à jour"
+msgstr "No se pudieron buscar actualizaciones"
+
 #: ui/components/converter/model.ts:334
 #: ui/i18n/errors.ts:38
 msgid "Indique les pages à retirer."
 msgstr "Indica las páginas que quieres quitar."
 
-#: ui/components/UpdateBanner.tsx:135
+#: ui/components/UpdateBanner.tsx:220
 msgid "Installation, Taitos va redémarrer…"
 msgstr "Instalando, Taitos se reiniciará…"
 
@@ -958,7 +966,7 @@ msgstr "Instalando, Taitos se reiniciará…"
 msgid "La conversion n’a pas abouti"
 msgstr "La conversión no se ha completado"
 
-#: ui/components/UpdateBanner.tsx:144
+#: ui/components/UpdateBanner.tsx:229
 msgid "La mise à jour n’a pas pu s’installer"
 msgstr "No se pudo instalar la actualización"
 
@@ -998,11 +1006,11 @@ msgstr "Suelta para añadir"
 msgid "Laisser de côté"
 msgstr "Dejar aparte"
 
-#: ui/i18n/menu.ts:29
+#: ui/i18n/menu.ts:34
 msgid "Langue"
 msgstr "Idioma"
 
-#: ui/i18n/menu.ts:30
+#: ui/i18n/menu.ts:35
 msgid "Langue du système"
 msgstr "Idioma del sistema"
 
@@ -1030,11 +1038,11 @@ msgstr "El sonido se conserva tal cual."
 msgid "Le son passe à 96 kb/s. Sur un téléphone, personne ne fait la différence."
 msgstr "El sonido baja a 96 kb/s. En un móvil, nadie nota la diferencia."
 
-#: ui/components/converter/VideoPreview.tsx:287
+#: ui/components/converter/VideoPreview.tsx:320
 msgid "Lecture"
 msgstr "Reproducir"
 
-#: ui/components/converter/VideoPreview.tsx:288
+#: ui/components/converter/VideoPreview.tsx:321
 msgid "Lecture (espace)"
 msgstr "Reproducir (espacio)"
 
@@ -1065,16 +1073,16 @@ msgstr "Los archivos convertidos se borrarán. Los originales no se tocan."
 msgid "Les galeries photo rangent la vidéo au bon jour."
 msgstr "Las galerías de fotos colocan el vídeo en el día correcto."
 
-#: ui/components/converter/ExportSettings.tsx:446
+#: ui/components/converter/ExportSettings.tsx:452
 msgid "Les images gardent leur taille d’origine."
 msgstr "Las imágenes conservan su tamaño original."
 
-#: ui/components/converter/ExportSettings.tsx:460
+#: ui/components/converter/ExportSettings.tsx:466
 msgid "Les images plus grandes seront réduites."
 msgstr "Las imágenes más grandes se reducirán."
 
 #. placeholder {0}: FORMAT_LABEL[imageFormat]
-#: ui/components/Converter.tsx:1193
+#: ui/components/Converter.tsx:1194
 msgid "Les images sortent en {0}"
 msgstr "Las imágenes salen en {0}"
 
@@ -1086,7 +1094,7 @@ msgstr "Los PDF protegidos con contraseña no son compatibles."
 msgid "Les photos HEIC et HEIF sont lues par FFmpeg, introuvable sur cet ordinateur."
 msgstr "Las fotos HEIC y HEIF se leen con FFmpeg, que no se encuentra en este ordenador."
 
-#: ui/components/Converter.tsx:1308
+#: ui/components/Converter.tsx:1309
 msgid "Les vidéos en ont besoin. Installe FFmpeg sur cet ordinateur, puis relance l’app."
 msgstr "Los vídeos lo necesitan. Instala FFmpeg en este ordenador y vuelve a abrir la app."
 
@@ -1095,7 +1103,7 @@ msgid "Les vidéos plus grandes seront réduites."
 msgstr "Los vídeos más grandes se reducirán."
 
 #. placeholder {0}: VIDEO_LABEL[video.choice]
-#: ui/components/Converter.tsx:1167
+#: ui/components/Converter.tsx:1168
 msgid "Les vidéos sortent en {0}"
 msgstr "Los vídeos salen en {0}"
 
@@ -1112,16 +1120,17 @@ msgstr "Máxima"
 msgid "Même format, bien plus léger"
 msgstr "Mismo formato, mucho más ligero"
 
-#: ui/components/converter/ExportSettings.tsx:552
-#: ui/components/converter/ExportSettings.tsx:554
+#: ui/components/converter/ExportSettings.tsx:558
+#: ui/components/converter/ExportSettings.tsx:560
 msgid "Métadonnées"
 msgstr "Metadatos"
 
-#: ui/components/UpdateBanner.tsx:185
+#: ui/components/UpdateBanner.tsx:270
 msgid "Mettre à jour"
 msgstr "Actualizar"
 
-#: ui/components/UpdateBanner.tsx:140
+#: ui/components/UpdateBanner.tsx:195
+#: ui/components/UpdateBanner.tsx:225
 msgid "Mise à jour"
 msgstr "Actualización"
 
@@ -1138,11 +1147,11 @@ msgstr "MB"
 msgid "mode rapide"
 msgstr "modo rápido"
 
-#: ui/components/Converter.tsx:1345
+#: ui/components/Converter.tsx:1343
 msgid "Mode rapide"
 msgstr "Modo rápido"
 
-#: ui/components/converter/ExportSettings.tsx:218
+#: ui/components/converter/ExportSettings.tsx:221
 msgid "Modifié"
 msgstr "Modificado"
 
@@ -1155,7 +1164,7 @@ msgstr "Subir {0}"
 msgid "Nom"
 msgstr "Nombre"
 
-#: ui/components/converter/ExportSettings.tsx:303
+#: ui/components/converter/ExportSettings.tsx:306
 msgid "Nom des fichiers"
 msgstr "Nombre de los archivos"
 
@@ -1164,7 +1173,7 @@ msgstr "Nombre de los archivos"
 msgid "Nouvelle conversion"
 msgstr "Nueva conversión"
 
-#: ui/components/converter/ExportSettings.tsx:166
+#: ui/components/converter/ExportSettings.tsx:168
 msgid "Options avancées"
 msgstr "Opciones avanzadas"
 
@@ -1177,7 +1186,7 @@ msgstr "Organizar las páginas"
 #. Image size: the one it already has
 #. The image before conversion
 #: ui/components/converter/export.ts:76
-#: ui/components/converter/ExportSettings.tsx:496
+#: ui/components/converter/ExportSettings.tsx:502
 #: ui/components/converter/Preview.tsx:341
 msgid "Original"
 msgstr "Original"
@@ -1229,15 +1238,19 @@ msgstr "Páginas exportadas a {label}"
 
 #. placeholder {0}: clockLabel(range.start)
 #. placeholder {1}: clockLabel(range.end)
-#: ui/components/converter/VideoPreview.tsx:339
+#: ui/components/converter/VideoPreview.tsx:372
 msgid "Partie gardée : {0} à {1}"
 msgstr "Parte conservada: de {0} a {1}"
 
-#: ui/components/converter/VideoPreview.tsx:287
+#: ui/components/UpdateBanner.tsx:181
+msgid "Pas de mises à jour en développement"
+msgstr "Sin actualizaciones en desarrollo"
+
+#: ui/components/converter/VideoPreview.tsx:320
 msgid "Pause"
 msgstr "Pausa"
 
-#: ui/components/converter/VideoPreview.tsx:288
+#: ui/components/converter/VideoPreview.tsx:321
 msgid "Pause (espace)"
 msgstr "Pausa (espacio)"
 
@@ -1256,7 +1269,7 @@ msgstr "Fotos, PDF o vídeos. El formato se elige después, según lo que hayas 
 msgid "Piste son"
 msgstr "Pista de audio"
 
-#: ui/components/converter/ExportSettings.tsx:421
+#: ui/components/converter/ExportSettings.tsx:426
 msgid "Pixels identiques. Bien pour du texte net."
 msgstr "Píxeles idénticos. Ideal para texto nítido."
 
@@ -1265,11 +1278,11 @@ msgstr "Píxeles idénticos. Ideal para texto nítido."
 msgid "Plus léger"
 msgstr "Más ligero"
 
-#: ui/components/converter/ExportSettings.tsx:414
+#: ui/components/converter/ExportSettings.tsx:417
 msgid "Plus petit, plus lent"
 msgstr "Más pequeño, más lento"
 
-#: ui/components/UpdateBanner.tsx:152
+#: ui/components/UpdateBanner.tsx:237
 msgid "Plus tard"
 msgstr "Más tarde"
 
@@ -1288,8 +1301,8 @@ msgstr "Casi ninguna pérdida visible."
 #: ui/components/Converter.tsx:2384
 #: ui/components/Converter.tsx:2386
 #: ui/components/converter/ExportSettings.tsx:129
-#: ui/components/converter/ExportSettings.tsx:398
-#: ui/components/converter/ExportSettings.tsx:400
+#: ui/components/converter/ExportSettings.tsx:401
+#: ui/components/converter/ExportSettings.tsx:403
 #: ui/components/converter/VideoSettings.tsx:134
 #: ui/components/converter/VideoSettings.tsx:135
 msgid "Qualité"
@@ -1301,11 +1314,11 @@ msgstr "Calidad"
 msgid "qualité {quality}"
 msgstr "calidad {quality}"
 
-#: ui/components/Converter.tsx:1096
+#: ui/components/Converter.tsx:1097
 msgid "Qualité, dimensions et nom suivent les réglages des autres images."
 msgstr "La calidad, las dimensiones y el nombre siguen los ajustes de las demás imágenes."
 
-#: ui/components/Converter.tsx:905
+#: ui/components/Converter.tsx:906
 #: ui/components/Converter.tsx:2255
 msgid "Que faire de ce PDF ?"
 msgstr "¿Qué hacer con este PDF?"
@@ -1318,19 +1331,28 @@ msgstr "¿Qué hacer con estos vídeos?"
 msgid "Que faire de cette vidéo ?"
 msgstr "¿Qué hacer con este vídeo?"
 
-#: ui/components/converter/ExportSettings.tsx:413
+#: ui/components/converter/ExportSettings.tsx:416
 msgid "Rapide"
 msgstr "Rápido"
+
+#: ui/components/UpdateBanner.tsx:179
+msgid "Recherche de mises à jour…"
+msgstr "Buscando actualizaciones…"
+
+#. App menu item, after About Taitos
+#: ui/i18n/menu.ts:18
+msgid "Rechercher les mises à jour…"
+msgstr "Buscar actualizaciones…"
 
 #: ui/components/Converter.tsx:2399
 msgid "Recompresse les images placées dans le PDF."
 msgstr "Vuelve a comprimir las imágenes del PDF."
 
-#: ui/components/UpdateBanner.tsx:136
+#: ui/components/UpdateBanner.tsx:221
 msgid "Réessaie, ou télécharge-la sur la page GitHub de Taitos."
 msgstr "Inténtalo de nuevo o descárgala desde la página de GitHub de Taitos."
 
-#: ui/components/UpdateBanner.tsx:185
+#: ui/components/UpdateBanner.tsx:270
 msgid "Réessayer"
 msgstr "Reintentar"
 
@@ -1338,7 +1360,7 @@ msgstr "Reintentar"
 msgid "Réglage personnalisé"
 msgstr "Ajuste personalizado"
 
-#: ui/components/Converter.tsx:1277
+#: ui/components/Converter.tsx:1278
 #: ui/components/Converter.tsx:1741
 msgid "Réglages"
 msgstr "Ajustes"
@@ -1401,7 +1423,7 @@ msgstr "Escribe un tamaño objetivo de al menos {minimum} MB."
 msgid "sans perte"
 msgstr "sin pérdida"
 
-#: ui/components/converter/ExportSettings.tsx:420
+#: ui/components/converter/ExportSettings.tsx:425
 msgid "Sans perte"
 msgstr "Sin pérdida"
 
@@ -1448,15 +1470,19 @@ msgstr "Separar"
 msgid "Séparer les pages"
 msgstr "Separar las páginas"
 
-#: ui/components/converter/ExportSettings.tsx:539
-#: ui/components/converter/ExportSettings.tsx:541
+#: ui/components/UpdateBanner.tsx:188
+msgid "Seule l’app installée cherche les nouvelles versions."
+msgstr "Solo la app instalada busca nuevas versiones."
+
+#: ui/components/converter/ExportSettings.tsx:545
+#: ui/components/converter/ExportSettings.tsx:547
 #: ui/components/converter/VideoSettings.tsx:274
 #: ui/components/converter/VideoSettings.tsx:276
 msgid "Si le fichier existe déjà"
 msgstr "Si el archivo ya existe"
 
 #. Appearance menu: dark mode
-#: ui/i18n/menu.ts:22
+#: ui/i18n/menu.ts:27
 msgid "Sombre"
 msgstr "Oscuro"
 
@@ -1493,7 +1519,7 @@ msgid "Supprimer"
 msgstr "Eliminar"
 
 #. Appearance menu: follow the system's light or dark mode
-#: ui/i18n/menu.ts:20
+#: ui/i18n/menu.ts:25
 msgid "Système"
 msgstr "Sistema"
 
@@ -1514,29 +1540,33 @@ msgstr "Tamaño máximo (opcional)"
 msgid "Taille maximale non atteinte"
 msgstr "No se ha alcanzado el tamaño máximo"
 
-#: ui/components/converter/ExportSettings.tsx:494
+#: ui/components/converter/ExportSettings.tsx:500
 msgid "Taille précise"
 msgstr "Tamaño exacto"
 
-#: ui/components/UpdateBanner.tsx:144
+#: ui/components/UpdateBanner.tsx:229
 msgid "Taitos {version} est disponible"
 msgstr "Taitos {version} está disponible"
+
+#: ui/components/UpdateBanner.tsx:180
+msgid "Taitos est à jour"
+msgstr "Taitos está actualizado"
 
 #: ui/components/Converter.tsx:2637
 msgid "Tant qu’ils ne sont pas rangés, les fichiers attendent dans l’app."
 msgstr "Mientras no los guardes, los archivos esperan en la app."
 
 #. Progress bar label
-#: ui/components/UpdateBanner.tsx:161
+#: ui/components/UpdateBanner.tsx:246
 msgid "Téléchargement de la mise à jour"
 msgstr "Descargando la actualización"
 
-#: ui/components/UpdateBanner.tsx:134
+#: ui/components/UpdateBanner.tsx:219
 msgid "Téléchargement…"
 msgstr "Descargando…"
 
 #. placeholder {0}: state.percent
-#: ui/components/UpdateBanner.tsx:133
+#: ui/components/UpdateBanner.tsx:218
 msgid "Téléchargement… {0} %"
 msgstr "Descargando… {0} %"
 
@@ -1544,7 +1574,7 @@ msgstr "Descargando… {0} %"
 msgid "Terminé"
 msgstr "Hecho"
 
-#: ui/components/UpdateBanner.tsx:128
+#: ui/components/UpdateBanner.tsx:213
 msgid "Tes réglages sont conservés."
 msgstr "Tus ajustes se conservan."
 
@@ -1557,7 +1587,7 @@ msgid "Total mesuré"
 msgstr "Total medido"
 
 #: ui/components/converter/Preview.tsx:253
-#: ui/components/converter/VideoPreview.tsx:200
+#: ui/components/converter/VideoPreview.tsx:233
 msgid "Tous les fichiers"
 msgstr "Todos los archivos"
 
@@ -1571,8 +1601,8 @@ msgstr "Borrar todo"
 
 #. Image metadata
 #: ui/components/converter/export.ts:98
-#: ui/components/converter/VideoPreview.tsx:319
-#: ui/components/converter/VideoPreview.tsx:332
+#: ui/components/converter/VideoPreview.tsx:352
+#: ui/components/converter/VideoPreview.tsx:365
 msgid "Tout garder"
 msgstr "Conservar todo"
 
@@ -1585,7 +1615,7 @@ msgstr "Todo se queda en tu ordenador. No se envía nada a internet."
 msgid "Tout retirer"
 msgstr "Quitar todo"
 
-#: ui/components/converter/ExportSettings.tsx:462
+#: ui/components/converter/ExportSettings.tsx:468
 msgid "Toutes les images sont déjà plus petites : elles gardent leur taille."
 msgstr "Todas las imágenes ya son más pequeñas: conservan su tamaño."
 
@@ -1602,9 +1632,13 @@ msgstr "Todas las páginas, o 3, 1-2"
 msgid "Toutes les vidéos sont déjà plus petites : elles gardent leur taille."
 msgstr "Todos los vídeos ya son más pequeños: conservan su tamaño."
 
-#: ui/components/Converter.tsx:1315
+#: ui/components/Converter.tsx:1316
 msgid "Tu as déposé des images et des vidéos. Choisis un format pour chaque groupe."
 msgstr "Has soltado imágenes y vídeos. Elige un formato para cada grupo."
+
+#: ui/components/UpdateBanner.tsx:187
+msgid "Tu as la dernière version, {current}."
+msgstr "Tienes la última versión, {current}."
 
 #: ui/components/converter/VideoSettings.tsx:207
 msgid "Un {name} est fait pour quelques secondes : coupe la vidéo depuis son aperçu pour l’alléger."
@@ -1616,12 +1650,12 @@ msgstr "Un {name} más pequeño pesa mucho menos y se comparte en cualquier siti
 
 #. placeholder {0}: clockLabel(keptSeconds)
 #. placeholder {1}: sizeLabel(estimate)
-#: ui/components/converter/VideoPreview.tsx:304
+#: ui/components/converter/VideoPreview.tsx:337
 msgid "Un GIF de {0} pèserait ≈ {1}. Les GIF sont faits pour quelques secondes."
 msgstr "Un GIF de {0} pesaría ≈ {1}. Los GIF están pensados para unos pocos segundos."
 
 #. placeholder {0}: clockLabel(keptSeconds)
-#: ui/components/converter/VideoPreview.tsx:305
+#: ui/components/converter/VideoPreview.tsx:338
 msgid "Un GIF de {0} serait très lourd. Les GIF sont faits pour quelques secondes."
 msgstr "Un GIF de {0} sería muy pesado. Los GIF están pensados para unos pocos segundos."
 
@@ -1629,7 +1663,7 @@ msgstr "Un GIF de {0} sería muy pesado. Los GIF están pensados para unos pocos
 msgid "Un PDF par page, dans un dossier."
 msgstr "Un PDF por página, en una carpeta."
 
-#: ui/components/UpdateBanner.tsx:129
+#: ui/components/UpdateBanner.tsx:214
 msgid "Une conversion est en cours, et la mise à jour redémarre Taitos."
 msgstr "Hay una conversión en curso, y actualizar reinicia Taitos."
 
@@ -1645,9 +1679,13 @@ msgstr "Útil para vídeos grabados en momentos distintos."
 msgid "Utile pour un formulaire qui limite la taille des pièces jointes."
 msgstr "Útil para un formulario que limita el tamaño de los adjuntos."
 
-#: ui/components/Converter.tsx:1346
+#: ui/components/Converter.tsx:1344
 msgid "Utilise tous les cœurs et convertit plus de fichiers à la fois."
 msgstr "Usa todos los núcleos y convierte más archivos a la vez."
+
+#: ui/components/UpdateBanner.tsx:189
+msgid "Vérifie ta connexion à Internet, puis réessaie."
+msgstr "Comprueba tu conexión a internet e inténtalo de nuevo."
 
 #: ui/components/DevBadge.tsx:41
 msgid "Version de développement"
@@ -1660,7 +1698,7 @@ msgstr "Versión de desarrollo"
 msgid "Vidéo"
 msgstr "Vídeo"
 
-#: ui/components/Converter.tsx:872
+#: ui/components/Converter.tsx:873
 msgid "Vidéo {current} sur {total}…"
 msgstr "Vídeo {current} de {total}…"
 
@@ -1669,8 +1707,8 @@ msgstr "Vídeo {current} de {total}…"
 msgid "Vidéo allégée"
 msgstr "Vídeo aligerado"
 
-#: ui/components/Converter.tsx:959
-#: ui/components/Converter.tsx:1072
+#: ui/components/Converter.tsx:960
+#: ui/components/Converter.tsx:1073
 msgid "Vidéo en"
 msgstr "Vídeo a"
 
@@ -1678,7 +1716,7 @@ msgstr "Vídeo a"
 msgid "Vidéo en {label}"
 msgstr "Vídeo a {label}"
 
-#: ui/components/converter/VideoPreview.tsx:389
+#: ui/components/converter/VideoPreview.tsx:422
 msgid "Vidéos"
 msgstr "Vídeos"
 
@@ -1686,8 +1724,8 @@ msgstr "Vídeos"
 msgid "Vidéos allégées"
 msgstr "Vídeos aligerados"
 
-#: ui/components/Converter.tsx:959
-#: ui/components/Converter.tsx:1072
+#: ui/components/Converter.tsx:960
+#: ui/components/Converter.tsx:1073
 msgid "Vidéos en"
 msgstr "Vídeos a"
 
