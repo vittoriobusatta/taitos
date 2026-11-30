@@ -9,8 +9,8 @@ The installers are built on GitHub by
 | --- | --- | --- |
 | macOS, Apple Silicon | `macos-latest` | `.dmg`, `.app.tar.gz` |
 | macOS, Intel | `macos-15-intel` | `.dmg`, `.app.tar.gz` |
-| Windows x64 | `windows-latest` | `-setup.exe` (NSIS), `.msi` |
-| Linux x64 | `ubuntu-22.04` | `.AppImage`, `.deb`, `.rpm` |
+| Windows x64 | `windows-latest` | `-setup.exe` (NSIS) |
+| Linux x64 | `ubuntu-22.04` | `.AppImage` |
 
 Each build fetches the FFmpeg for its own system (`scripts/fetch-ffmpeg.mjs
 --platform …`, which also puts that build's library licenses from
@@ -26,6 +26,15 @@ each build in `scripts/ffmpeg-source.mjs`. Before the builds, the workflow runs
 and the licenses of the libraries in that build
 (`src-tauri/ffmpeg-notices/<system>.md`), which the build then puts in the app.
 Only the Apple Silicon file is kept in git, for local builds.
+
+The source archives do not go on each version's release: they go on one
+pre-release, [`ffmpeg-sources`](https://github.com/vittoriobusatta/taitos/releases/tag/ffmpeg-sources),
+which the workflow creates the first time, as
+`taitos-ffmpeg-<version>-<system>-source.tar` (the version pinned in
+`scripts/fetch-ffmpeg.mjs`). Each FFmpeg version is uploaded once and kept, so
+every app version can still find the source of the FFmpeg it ships. Being a
+pre-release, it is never the "latest" release the updater reads. Each version's
+notes link to it, and so does `src-tauri/ffmpeg/NOTICE.md` in the app.
 
 ## Publish a version
 
@@ -55,9 +64,8 @@ Nobody edits a version number or pushes a tag by hand.
    creates a **draft** GitHub release with the notes, then calls
    [`release.yml`](../.github/workflows/release.yml), which checks that the tag
    matches the versions, adds the download table to the draft, builds the four
-   systems in parallel and attaches the installers, plus the FFmpeg source
-   archive of each system that ships FFmpeg (`taitos-ffmpeg-<system>-source.tar`,
-   a few hundred MB each) for the LGPL. A last job adds `latest.json`, the file
+   systems in parallel and attaches the installers (the FFmpeg source archives go
+   to the `ffmpeg-sources` release, see above). A last job adds `latest.json`, the file
    installed apps read to find the new version (see
    [Automatic updates](#automatic-updates)).
 3. On the [Releases](https://github.com/vittoriobusatta/taitos/releases) page,
@@ -141,8 +149,7 @@ and restarts with the [process plugin](https://v2.tauri.app/plugin/process/).
   `bundle.createUpdaterArtifacts`, so the Tauri CLI signs the updater files
   with the `TAURI_SIGNING_PRIVATE_KEY` secret and tauri-action attaches each
   one with its `.sig` to the draft: `.app.tar.gz` on macOS, `-setup.exe` and
-  `.msi` on Windows, `.AppImage`, `.deb` and `.rpm` on
-  Linux. Local builds leave it off, so they need no key. Then the
+  the `.AppImage` on Linux. Local builds leave it off, so they need no key. Then the
   `updater-manifest` job writes `latest.json` from those signatures, in the
   [static JSON format](https://v2.tauri.app/plugin/updater/#static-json-file),
   and attaches it to the draft. It fails if a system is missing.
@@ -157,9 +164,14 @@ downloads the file, adds its system and uploads it again, and two builds that
 finish together can drop each other's entry. The job uses the same platform
 keys as tauri-action: `darwin-aarch64`, `darwin-x86_64`, `windows-x86_64` (the
 NSIS installer), `linux-x86_64` (the AppImage), and the same keys with the kind
-of installer (`-app`, `-nsis`, `-msi`, `-appimage`, `-deb`, `-rpm`), which the
-updater prefers so that an app installed from the `.msi` updates with the
-`.msi`.
+of installer (`-app`, `-nsis`, `-appimage`).
+
+Each release carries one installer per system and nothing else: two `.dmg`, the
+`-setup.exe` and the `.AppImage`, the files the updater downloads (the macOS
+`.app.tar.gz`; on Windows and Linux the installer itself), their `.sig` and
+`latest.json`. The builds pass `--bundles` (`app,dmg`, `nsis`, `appimage`), so
+no `.msi`, `.deb` or `.rpm` is made. Version 0.2.0 still offered those; an app
+installed from them updates with the `-setup.exe` or the `.AppImage`.
 
 Version 0.1.0 has no updater: people who installed it get the next version by
 hand, once.

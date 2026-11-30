@@ -12,8 +12,8 @@
 // SHA-512 the registry gave for it: a download that differs is refused. They are
 // kept out of git (about 50 MB on macOS, 110 MB on Windows).
 //
-// Linux has no copy: the app uses the FFmpeg of the system, which the .deb
-// declares as a dependency (see src-tauri/tauri.linux.conf.json).
+// Linux has no copy: the app uses the FFmpeg of the system (a dependency of
+// a local .deb build, see src-tauri/tauri.linux.conf.json).
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
