@@ -54,6 +54,37 @@ export interface VideoPreviewProps {
   onClose: () => void;
 }
 
+/**
+ * The largest box of the video's shape that fits in `stage`, in pixels.
+ *
+ * A phone filmed upright stores its frames lying down, with a rotation to apply.
+ * WebKit misplaces such a video when `object-fit` has room to letterbox it: the
+ * picture lands off centre and gets cut. A box of exactly the video's shape
+ * leaves `object-fit` nothing to do. `width` and `height` are as displayed.
+ */
+function useFit(stage: HTMLElement | null, width: number, height: number) {
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
+  useEffect(() => {
+    if (!stage) return;
+    const measure = () => {
+      const style = getComputedStyle(stage);
+      const room = (size: number, start: string, end: string) =>
+        Math.max(0, size - parseFloat(start) - parseFloat(end));
+      setBox({
+        width: room(stage.clientWidth, style.paddingLeft, style.paddingRight),
+        height: room(stage.clientHeight, style.paddingTop, style.paddingBottom),
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [stage]);
+  if (!box || !width || !height || !box.width || !box.height) return null;
+  const scale = Math.min(box.width / width, box.height / height);
+  return { width: Math.floor(width * scale), height: Math.floor(height * scale) };
+}
+
 /** One video, played, with the strip that chooses the part to keep. */
 export function VideoPreview({
   videos,
@@ -82,6 +113,8 @@ export function VideoPreview({
   const [poster, setPoster] = useState<string | null>(null);
   const [frames, setFrames] = useState<string[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const fit = useFit(stage, info?.width ?? 0, info?.height ?? 0);
 
   useEffect(() => {
     let disposed = false;
@@ -233,7 +266,7 @@ export function VideoPreview({
       </header>
 
       {resultSource ? (
-        <div {...stylex.props(styles.stage)}>
+        <div ref={setStage} {...stylex.props(styles.stage)}>
           {resultKind === "image" ? (
             <img key={result} src={resultSource} alt="" onError={() => setBroken(result)} {...stylex.props(styles.picture)} />
           ) : resultKind === "sound" ? (
@@ -245,14 +278,14 @@ export function VideoPreview({
               controls
               playsInline
               onError={() => setBroken(result)}
-              {...stylex.props(styles.picture)}
+              {...stylex.props(styles.video, fit && styles.fitted(fit.width, fit.height))}
             />
           )}
           <span {...stylex.props(styles.madeTag)}>{t`Fichier créé`}</span>
         </div>
       ) : (
       <>
-      <div {...stylex.props(styles.stage)}>
+      <div ref={setStage} {...stylex.props(styles.stage)}>
         {animated && source ? (
           <img key={path} src={source} alt="" {...stylex.props(styles.picture)} />
         ) : unplayable ? (
@@ -276,7 +309,7 @@ export function VideoPreview({
             onTimeUpdate={onTime}
             onLoadedMetadata={() => seek(range.start)}
             onError={() => setUnplayable(true)}
-            {...stylex.props(styles.video)}
+            {...stylex.props(styles.video, styles.playable, fit && styles.fitted(fit.width, fit.height))}
           />
         )}
         <div {...stylex.props(styles.overlay)}>
@@ -498,8 +531,10 @@ const styles = stylex.create({
     height: "100%",
     objectFit: "contain",
     display: "block",
-    cursor: "pointer",
   },
+  playable: { cursor: "pointer" },
+  /** Exactly the video's shape: see `useFit`. */
+  fitted: (width: number, height: number) => ({ width, height }),
   /** A picture shown as it is: a GIF, the file made. */
   picture: {
     maxWidth: "100%",

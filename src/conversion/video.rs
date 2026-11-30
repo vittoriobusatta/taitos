@@ -2148,6 +2148,103 @@ Input #0, mp3, from 'song.mp3':
 
     /// A GIF goes in like a video: odd sizes, no sound, its own rhythm.
     #[test]
+    fn a_video_filmed_upright_stays_upright() {
+        let Ok(tools) = tools() else {
+            eprintln!("FFmpeg not found: video test skipped.");
+            return;
+        };
+        let folder = tempfile::tempdir().unwrap();
+        let make = |args: &[&str], path: &Path| {
+            let done = command(&tools.ffmpeg)
+                .args(["-hide_banner", "-loglevel", "error", "-y"])
+                .args(args)
+                .arg(path)
+                .status()
+                .unwrap();
+            assert!(done.success(), "sample {path:?}");
+        };
+        // Like a phone: frames stored lying down, with a rotation to show them upright.
+        let lying = folder.path().join("lying.mp4");
+        make(
+            &[
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc2=size=640x360:rate=30",
+                "-t",
+                "1",
+                "-pix_fmt",
+                "yuv420p",
+            ],
+            &lying,
+        );
+        let source = folder.path().join("IMG_0001.mov");
+        make(
+            &[
+                "-display_rotation",
+                "90",
+                "-i",
+                lying.to_str().unwrap(),
+                "-c",
+                "copy",
+            ],
+            &source,
+        );
+        let info = video_info(&source).unwrap();
+        assert_eq!((info.width, info.height), (360, 640));
+        // The strip under the preview: frames shown upright too.
+        for frame in video_frames(&source, 2, 64).unwrap() {
+            let frame = image::load_from_memory(&frame).unwrap();
+            assert_eq!(frame.height(), 64);
+            assert!(frame.width() < frame.height(), "{}", frame.width());
+        }
+
+        let mut outputs = vec![VideoOutput::Mp4, VideoOutput::Lighter, VideoOutput::Gif];
+        if tools.has("libvpx-vp9") {
+            outputs.push(VideoOutput::Webm);
+        }
+        if tools.has("libwebp_anim") || tools.has("libwebp") {
+            outputs.push(VideoOutput::AnimatedWebp);
+        }
+        for (index, output) in outputs.into_iter().enumerate() {
+            for max_height in [0, 240] {
+                let out = folder.path().join(format!("{index}-{max_height}"));
+                let report = convert_videos(
+                    std::slice::from_ref(&source),
+                    &VideoOptions {
+                        max_height,
+                        ..options(output)
+                    },
+                    Some(out.clone()),
+                    &AtomicBool::new(false),
+                    &|_| {},
+                )
+                .unwrap();
+                assert_eq!(report.batch.converted, 1, "{:?}", report.batch.failures);
+                let written = fs::read_dir(&out).unwrap().next().unwrap().unwrap().path();
+                let (width, height) = if output == VideoOutput::AnimatedWebp {
+                    // FFmpeg does not read animated WebP: the canvas size is in the VP8X chunk.
+                    let bytes = fs::read(&written).unwrap();
+                    let side = |at: usize| {
+                        1 + u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], 0])
+                    };
+                    (side(24), side(27))
+                } else {
+                    let made = video_info(&written).unwrap();
+                    (made.width, made.height)
+                };
+                assert!(
+                    height > width,
+                    "{output:?} at {max_height}: {width}x{height}"
+                );
+                if max_height > 0 {
+                    assert_eq!(width, 240, "{output:?}: the shortest side is the width");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn a_gif_becomes_a_video_or_an_animated_webp() {
         let Ok(tools) = tools() else {
             eprintln!("FFmpeg not found: video test skipped.");
