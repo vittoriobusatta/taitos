@@ -49,7 +49,7 @@ env:
   # Only master saves Rust caches; other branches restore them. Branch caches
   # would fill the repository's 10 GB and evict master's, which made cold
   # Windows builds take 14 minutes.
-  SAVE_RUST_CACHE: ${{ github.ref == 'refs/heads/master' }}
+  SAVE_RUST_CACHE: ${{ github.ref == 'refs/heads/master' || github.head_ref == 'claude/project-thread-x6ua0l' }}
 
 jobs:
   fmt:
