@@ -122,6 +122,10 @@ const MSVC = {
 // Fetched by fetch-sources.sh for every variant, but not enabled in lgpl
 // (VARIANT_DROP in build-ffmpeg.sh).
 const MSVC_NOT_IN_LGPL = { x264: "x264 (GPL)", x265_git: "x265 (GPL)", "fdk-aac": "fdk-aac" };
+// Directories the build uses only part of: the archive keeps that part. The
+// AMF repository is over 1 GB of drivers and samples; the build copies its
+// headers only (build.sh, "AMD AMF").
+const MSVC_PARTS = { AMF: ["LICENSE.txt", "amf/public/include"] };
 // Names for the directories of sources.sh.
 const MSVC_NAMES = {
   AMF: "AMD AMF headers", "Vulkan-Shim-Loader": "Vulkan shim loader", "vulkan-headers": "Vulkan headers",
@@ -397,7 +401,8 @@ async function winComponents() {
     const name = dir === "FFmpeg" ? `FFmpeg ${version}` : MSVC_NAMES[dir] || dir;
     const archive = dir === "FFmpeg" ? `ffmpeg-${version}-${commit.slice(0, 7)}.tar.gz` : `libraries/${dir}-${commit.slice(0, 12)}.tar.gz`;
     console.log(`Source FFmpeg : ${name} ${commit.slice(0, 12)}`);
-    tarInto(tree, dir, join(staging, archive));
+    if (MSVC_PARTS[dir]) run("tar", ["-czf", join(staging, archive), "-C", tree, ...MSVC_PARTS[dir].map((p) => `${dir}/${p}`)]);
+    else tarInto(tree, dir, join(staging, archive));
     const subs = submodulePaths(path);
     components.push({
       dir, name, origin: repo, revision: rev === commit ? commit : `${rev} (${commit})`, archive,
