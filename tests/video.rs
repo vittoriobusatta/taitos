@@ -13,7 +13,7 @@ use std::{
 
 use taitos::conversion::{
     AudioTrack, Collision, VideoOptions, VideoOutput, VideoProgress, convert_videos, ffmpeg_path,
-    thumbnail, video_available, video_info,
+    thumbnail, video_available, video_info, webm_available,
 };
 
 fn skipped() -> bool {
@@ -162,6 +162,10 @@ fn every_output_kind_writes_its_file() {
         (VideoOutput::Gif, "clip.gif"),
         (VideoOutput::Audio, "clip.m4a"),
     ] {
+        if kind == VideoOutput::Webm && !webm_available() {
+            eprintln!("libvpx-vp9 does not run here: WebM skipped.");
+            continue;
+        }
         let options = VideoOptions {
             output: kind,
             audio: AudioTrack::Light,
@@ -176,7 +180,9 @@ fn every_output_kind_writes_its_file() {
         );
         assert!(output.join(name).is_file(), "{name} is written");
     }
-    assert_eq!(video_info(&output.join("clip.webm")).unwrap().codec, "vp9");
+    if webm_available() {
+        assert_eq!(video_info(&output.join("clip.webm")).unwrap().codec, "vp9");
+    }
     assert!(!video_info(&output.join("clip.gif")).unwrap().has_audio);
 }
 
@@ -327,6 +333,9 @@ fn never_heavier_than_the_source() {
         (VideoOutput::Mp4, 100, true),
     ];
     for (index, (output, quality, normalize)) in cases.into_iter().enumerate() {
+        if output == VideoOutput::Webm && !webm_available() {
+            continue;
+        }
         let out = folder.path().join(format!("{index}-{output:?}"));
         let options = VideoOptions {
             output,
