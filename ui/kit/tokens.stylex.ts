@@ -48,13 +48,19 @@ export const color = stylex.defineVars({
   kbdOnPrimary: { default: "rgba(255, 255, 255, 0.14)", [DARK]: "rgba(0, 0, 0, 0.08)" },
   kbdOnPrimaryEdge: { default: "rgba(255, 255, 255, 0.22)", [DARK]: "rgba(0, 0, 0, 0.14)" },
 
-  /** Hairlines and soft edges drawn with shadows: black on light, white on dark. */
-  line: { default: "rgba(0, 0, 0, 0.08)", [DARK]: "rgba(255, 255, 255, 0.09)" },
-  lineStrong: { default: "rgba(0, 0, 0, 0.11)", [DARK]: "rgba(255, 255, 255, 0.12)" },
-  lineHover: { default: "rgba(0, 0, 0, 0.14)", [DARK]: "rgba(255, 255, 255, 0.16)" },
-  lineEdge: { default: "rgba(0, 0, 0, 0.07)", [DARK]: "rgba(0, 0, 0, 0.35)" },
-  /** A transparent wash over the surface, for ghost buttons. */
+  /** Edges of raised controls (buttons, keycaps): a ring, and a darker bottom edge. Black on light, white on dark. */
+  edge: { default: "rgba(0, 0, 0, 0.1)", [DARK]: "rgba(255, 255, 255, 0.11)" },
+  edgeStrong: { default: "rgba(0, 0, 0, 0.11)", [DARK]: "rgba(255, 255, 255, 0.12)" },
+  edgePressed: { default: "rgba(0, 0, 0, 0.13)", [DARK]: "rgba(255, 255, 255, 0.14)" },
+  edgeHover: { default: "rgba(0, 0, 0, 0.14)", [DARK]: "rgba(255, 255, 255, 0.16)" },
+  /** The bottom edge under a control; stays a shadow in dark. */
+  edgeBottom: { default: "rgba(0, 0, 0, 0.07)", [DARK]: "rgba(0, 0, 0, 0.35)" },
+  edgeBottomHover: { default: "rgba(0, 0, 0, 0.09)", [DARK]: "rgba(0, 0, 0, 0.4)" },
+  edgeBottomSoft: { default: "rgba(0, 0, 0, 0.06)", [DARK]: "rgba(0, 0, 0, 0.35)" },
+  edgeKey: { default: "rgba(0, 0, 0, 0.12)", [DARK]: "rgba(0, 0, 0, 0.4)" },
+  /** A transparent wash over the surface, for ghost and icon buttons. */
   wash: { default: "rgba(0, 0, 0, 0.045)", [DARK]: "rgba(255, 255, 255, 0.06)" },
+  washIcon: { default: "rgba(0, 0, 0, 0.05)", [DARK]: "rgba(255, 255, 255, 0.07)" },
   washStrong: { default: "rgba(0, 0, 0, 0.07)", [DARK]: "rgba(255, 255, 255, 0.09)" },
   /** Covers the window while files are dragged over it. */
   scrim: { default: "rgba(255, 255, 255, 0.82)", [DARK]: "rgba(17, 17, 17, 0.82)" },
