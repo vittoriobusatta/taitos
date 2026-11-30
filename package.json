@@ -7,6 +7,7 @@
   "scripts": {
     "build": "astro build",
     "tauri": "tauri",
+    "dev": "tauri dev --config src-tauri/tauri.dev.conf.json",
     "desktop:build": "node scripts/fetch-ffmpeg.mjs && node scripts/notices.mjs && tauri build",
     "ffmpeg": "node scripts/fetch-ffmpeg.mjs",
     "ffmpeg:source": "node scripts/ffmpeg-source.mjs",

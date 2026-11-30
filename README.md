@@ -71,7 +71,7 @@ On Linux the app uses the system FFmpeg (`ffmpeg` package).
 Other useful commands:
 
 ```bash
-npx tauri dev                  # run the app in development
+npm run dev                    # run the app in development, as "Taitos Dev" with its own settings
 cargo test                     # run the tests
 cargo run --release --bin project_x -- photo.png --format webp --quality 80   # use the CLI
 cargo run --release --bin project_x -- --help  # every CLI option
