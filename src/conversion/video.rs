@@ -1672,9 +1672,22 @@ fn run_ffmpeg(
         return Err(CANCELLED.into());
     }
     if !status.success() {
-        return Err(read_error(&errors).into());
+        return Err(failure(&errors, status).into());
     }
     Ok(())
+}
+
+/// Why an encoding failed: FFmpeg's last word, or how it stopped when it said nothing
+/// (a crash on Windows ends it without a line, with a code like 0xC0000005).
+fn failure(stderr: &str, status: std::process::ExitStatus) -> String {
+    if stderr.trim().is_empty() {
+        match status.code() {
+            Some(code) => format!("FFmpeg stopped without a word (exit code {code:#X})."),
+            None => format!("FFmpeg stopped without a word ({status})."),
+        }
+    } else {
+        read_error(stderr)
+    }
 }
 
 const CANCELLED: &str = "Stopped.";
@@ -2220,7 +2233,11 @@ Input #0, mp3, from 'song.mp3':
                     &|_| {},
                 )
                 .unwrap();
-                assert_eq!(report.batch.converted, 1, "{:?}", report.batch.failures);
+                assert_eq!(
+                    report.batch.converted, 1,
+                    "{output:?} at {max_height}: {:?}",
+                    report.batch.failures
+                );
                 let written = fs::read_dir(&out).unwrap().next().unwrap().unwrap().path();
                 let (width, height) = if output == VideoOutput::AnimatedWebp {
                     // FFmpeg does not read animated WebP: the canvas size is in the VP8X chunk.
