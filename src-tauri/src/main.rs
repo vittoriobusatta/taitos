@@ -315,7 +315,7 @@ fn checked_staging(app: &AppHandle, staging: &Path) -> Result<(), String> {
     let root = staging_root(app)?;
     let inside = staging.parent() == Some(root.as_path())
         && !staging.components().any(|part| matches!(part, std::path::Component::ParentDir));
-    if inside { Ok(()) } else { Err("Ce dossier temporaire est inconnu.".into()) }
+    if inside { Ok(()) } else { Err("Unknown staging folder.".into()) }
 }
 
 /// `photo.webp`, then `photo (2).webp`, `photo (3).webp`… whichever is free.
@@ -571,9 +571,9 @@ async fn run_conversion(
         };
         if request.pages.is_some() || request.pdf_compression.is_some() {
             let [input] = request.inputs.as_slice() else {
-                return Err("Sélectionne un seul PDF.".into());
+                return Err("Select a single PDF.".into());
             };
-            let output = request.output.ok_or("Choisis une destination.")?;
+            let output = request.output.ok_or("Choose a destination.")?;
             if let Some(pages) = request.pages {
                 let action = match pages.action {
                     PdfPageAction::Keep => PageAction::Keep,
@@ -617,7 +617,7 @@ async fn run_conversion(
                     }),
                 });
             }
-            return Err("Sélectionne une opération PDF.".into());
+            return Err("Select a PDF operation.".into());
         }
 
         let format = Format::from(request.format);
@@ -934,17 +934,14 @@ struct VideoConversionReport {
 /// Set by `cancel_conversion`, read by the video batch that is running.
 static CANCEL: AtomicBool = AtomicBool::new(false);
 
-/// The reasons a video can fail, in the language of the app.
+/// The reasons a video can fail, as one stable English sentence each: the
+/// interface translates them (see ui/i18n/errors.ts). FFmpeg's own messages
+/// are reduced to the few people can act on.
 fn video_error(error: &str) -> String {
     match error {
-        "FFmpeg is not installed: videos need it." => "FFmpeg est introuvable sur cet ordinateur.".into(),
-        "This video has no sound." => "Cette vidéo n’a pas de son.".into(),
-        "This file has no video track." => "Ce fichier ne contient pas de vidéo.".into(),
-        "No videos found." => "Aucune vidéo dans ce dossier.".into(),
-        "This FFmpeg has no H.264 encoder." => "Ce FFmpeg ne sait pas écrire du MP4.".into(),
-        error if error.contains("libvpx-vp9") => "Ce FFmpeg ne sait pas écrire du WebM.".into(),
+        error if error.contains("libvpx-vp9") => "This FFmpeg cannot write WebM.".into(),
         error if error.contains("Invalid data found") || error.contains("moov atom not found") => {
-            "Ce fichier est illisible ou abîmé.".into()
+            "This file is unreadable or damaged.".into()
         }
         error => error.to_string(),
     }
@@ -1066,32 +1063,64 @@ macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-win32-arm64-source.tar" }; 
 macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-win32-x64-source.tar" }; }
 
 /// What the About window says about FFmpeg, the separate program the app runs.
-/// Each system ships its own build, with its own source archive.
+/// Each system ships its own build, with its own source archive. In English:
+/// the native menu is built before the interface knows its language.
 #[cfg(target_os = "macos")]
 const FFMPEG_CREDIT: &str = concat!(
-    "Utilise FFmpeg sous licence LGPL v3 — sources : github.com/seydx/jellyfin-ffmpeg (d26763e), ",
-    "fournies aussi avec l’application (",
+    "Uses FFmpeg under the LGPL v3. Source: github.com/seydx/jellyfin-ffmpeg (d26763e), ",
+    "also provided with the app (",
     ffmpeg_archive!(),
-    ", page Releases de github.com/vittoriobusatta/taitos). Licences : ffmpeg/NOTICE.md, ",
-    "ffmpeg/THIRD-PARTY-NOTICES.md et licenses/THIRD-PARTY-NOTICES.md, dans les ressources de ",
-    "l’application."
+    ", on the Releases page of github.com/vittoriobusatta/taitos). Licenses: ffmpeg/NOTICE.md, ",
+    "ffmpeg/THIRD-PARTY-NOTICES.md and licenses/THIRD-PARTY-NOTICES.md, in the app's resources."
 );
 #[cfg(target_os = "windows")]
 const FFMPEG_CREDIT: &str = concat!(
-    "Utilise FFmpeg sous licence LGPL v3 — sources : github.com/seydx/jellyfin-ffmpeg (133f85c), ",
-    "construit par github.com/seydx/ffmpeg-msvc-prebuilt, fournies aussi avec l’application (",
+    "Uses FFmpeg under the LGPL v3. Source: github.com/seydx/jellyfin-ffmpeg (133f85c), ",
+    "built by github.com/seydx/ffmpeg-msvc-prebuilt, also provided with the app (",
     ffmpeg_archive!(),
-    ", page Releases de github.com/vittoriobusatta/taitos). Licences : ffmpeg/NOTICE.md, ",
-    "ffmpeg/THIRD-PARTY-NOTICES.md et licenses/THIRD-PARTY-NOTICES.md, dans les ressources de ",
-    "l’application."
+    ", on the Releases page of github.com/vittoriobusatta/taitos). Licenses: ffmpeg/NOTICE.md, ",
+    "ffmpeg/THIRD-PARTY-NOTICES.md and licenses/THIRD-PARTY-NOTICES.md, in the app's resources."
 );
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-const FFMPEG_CREDIT: &str = "Utilise le FFmpeg du système pour la vidéo. Licences des \
-composants de l’application : licenses/THIRD-PARTY-NOTICES.md, dans ses ressources.";
+const FFMPEG_CREDIT: &str = "Uses the system's FFmpeg for video. Licenses of the app's \
+components: licenses/THIRD-PARTY-NOTICES.md, in its resources.";
 
-/// Tauri's default menu, with the FFmpeg credit in the About window: in the app
-/// menu on macOS (as credits), in the Help menu elsewhere (as comments). Both
-/// hold the About item first.
+/// The languages of the interface, each in its own words, as in `ui/i18n`.
+const LANGUAGES: [(&str, &str); 5] = [
+    ("fr", "Français"),
+    ("en", "English"),
+    ("es", "Español"),
+    ("de", "Deutsch"),
+    ("pt-BR", "Português (Brasil)"),
+];
+/// The menu ids of the language choices: `language:fr`, `language:system`…
+const LANGUAGE_ID: &str = "language:";
+
+/// The Language menu, kept to show the interface's choice in it.
+struct LanguageMenu(tauri::menu::Submenu<tauri::Wry>);
+
+/// The Language menu: the system's language, then each language of the app. Its
+/// labels are in English until the interface, once it knows its language,
+/// writes them in it (see `show_language`).
+fn language_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Submenu<tauri::Wry>> {
+    use tauri::menu::{CheckMenuItem, PredefinedMenuItem, Submenu};
+    let submenu = Submenu::with_id(app, "language", "Language", true)?;
+    let choice = |code: &str, name: &str| {
+        let id = format!("{LANGUAGE_ID}{code}");
+        CheckMenuItem::with_id(app, id, name, true, false, None::<&str>)
+    };
+    submenu.append(&choice("system", "System language")?)?;
+    submenu.append(&PredefinedMenuItem::separator(app)?)?;
+    for (code, name) in LANGUAGES {
+        submenu.append(&choice(code, name)?)?;
+    }
+    Ok(submenu)
+}
+
+/// Tauri's default menu, with the FFmpeg credit in the About window and a
+/// Language menu. On macOS both are in the app menu, the credit as credits; on
+/// other systems the credit is in the Help menu, as comments, and Language is a
+/// menu of its own before Help.
 fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{AboutMetadata, Menu, PredefinedMenuItem};
     let menu = Menu::default(app)?;
@@ -1108,6 +1137,7 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
             ..Default::default()
         }),
     )?;
+    let languages = language_menu(app)?;
     #[cfg(target_os = "macos")]
     let submenu = menu.items()?.into_iter().next();
     #[cfg(not(target_os = "macos"))]
@@ -1115,13 +1145,51 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     if let Some(submenu) = submenu.as_ref().and_then(|item| item.as_submenu()) {
         submenu.remove_at(0)?;
         submenu.insert(&about, 0)?;
+        // After About and its separator.
+        #[cfg(target_os = "macos")]
+        submenu.insert_items(&[&languages, &PredefinedMenuItem::separator(app)?], 2)?;
     }
+    #[cfg(not(target_os = "macos"))]
+    menu.insert(&languages, menu.items()?.len().saturating_sub(1))?;
+    app.manage(LanguageMenu(languages));
     Ok(menu)
+}
+
+/// Shows the interface's language in the Language menu, in that language:
+/// `choice` is a language code, or `system` when the app follows the system.
+#[tauri::command]
+fn show_language(
+    menu: tauri::State<LanguageMenu>,
+    choice: String,
+    title: String,
+    system: String,
+) -> Result<(), String> {
+    let show = || -> tauri::Result<()> {
+        menu.0.set_text(&title)?;
+        for item in menu.0.items()? {
+            let Some(check) = item.as_check_menuitem() else {
+                continue;
+            };
+            let id = check.id().as_ref().trim_start_matches(LANGUAGE_ID);
+            if id == "system" {
+                check.set_text(&system)?;
+            }
+            check.set_checked(id == choice)?;
+        }
+        Ok(())
+    };
+    show().map_err(|error| error.to_string())
 }
 
 fn main() {
     tauri::Builder::default()
         .menu(app_menu)
+        // The interface switches language, then shows it in the menu again.
+        .on_menu_event(|app, event| {
+            if let Some(choice) = event.id().as_ref().strip_prefix(LANGUAGE_ID) {
+                let _ = app.emit("language-chosen", choice);
+            }
+        })
         .plugin(tauri_plugin_dialog::init())
         .register_asynchronous_uri_scheme_protocol("media", |context, request, responder| {
             let app = context.app_handle().clone();
@@ -1150,6 +1218,7 @@ fn main() {
             prefetch_preview,
             reveal_in_folder,
             run_conversion,
+            show_language,
             staging_folder,
             thumbnail,
             video_frames,

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import * as stylex from "@stylexjs/stylex";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
@@ -192,11 +193,11 @@ export function VideoPreview({
 
   if (!info) return null;
   return (
-    <section {...stylex.props(styles.root)} aria-label={`Aperçu de ${fileName(path)}`}>
+    <section {...stylex.props(styles.root)} aria-label={t`Aperçu de ${fileName(path)}`}>
       <header {...stylex.props(styles.head)}>
         <button type="button" onClick={onClose} {...stylex.props(styles.back)}>
           <Icon name="arrowLeft" size={14} />
-          Tous les fichiers
+          {t`Tous les fichiers`}
         </button>
         <b {...stylex.props(styles.name)} title={path}>
           {fileName(path)}
@@ -206,7 +207,7 @@ export function VideoPreview({
           <span>
             {sizeLabel(info.size)} →{" "}
             {kept ? (
-              <b {...stylex.props(styles.strong)}>gardée telle quelle</b>
+              <b {...stylex.props(styles.strong)}>{t`gardée telle quelle`}</b>
             ) : written != null ? (
               <>
                 <b {...stylex.props(styles.strong)}>{sizeLabel(written)}</b>{" "}
@@ -247,7 +248,7 @@ export function VideoPreview({
               {...stylex.props(styles.picture)}
             />
           )}
-          <span {...stylex.props(styles.madeTag)}>Fichier créé</span>
+          <span {...stylex.props(styles.madeTag)}>{t`Fichier créé`}</span>
         </div>
       ) : (
       <>
@@ -258,7 +259,7 @@ export function VideoPreview({
           <div {...stylex.props(styles.still)}>
             {poster ? <img src={poster} alt="" {...stylex.props(styles.stillImage)} /> : null}
             <p {...stylex.props(styles.stillText)}>
-              Cette vidéo ne se lit pas ici. La découpe marche quand même : choisis la partie à garder avec la bande.
+              {t`Cette vidéo ne se lit pas ici. La découpe marche quand même : choisis la partie à garder avec la bande.`}
             </p>
           </div>
         ) : (
@@ -283,8 +284,8 @@ export function VideoPreview({
             type="button"
             onClick={toggle}
             disabled={unplayable || animated}
-            aria-label={playing ? "Pause" : "Lecture"}
-            title={playing ? "Pause (espace)" : "Lecture (espace)"}
+            aria-label={playing ? t`Pause` : t`Lecture`}
+            title={playing ? t`Pause (espace)` : t`Lecture (espace)`}
             {...stylex.props(styles.play)}
           >
             <Icon name={playing ? "pause" : "play"} size={12} />
@@ -299,9 +300,9 @@ export function VideoPreview({
         {longGif ? (
           <div {...stylex.props(styles.advice)} role="status">
             <span {...stylex.props(styles.adviceText)}>
-              Un GIF de {clockLabel(keptSeconds)}
-              {estimate != null ? ` pèserait ≈ ${sizeLabel(estimate)}` : " serait très lourd"}. Les GIF sont faits pour
-              quelques secondes.
+              {estimate != null
+                ? t`Un GIF de ${clockLabel(keptSeconds)} pèserait ≈ ${sizeLabel(estimate)}. Les GIF sont faits pour quelques secondes.`
+                : t`Un GIF de ${clockLabel(keptSeconds)} serait très lourd. Les GIF sont faits pour quelques secondes.`}
             </span>
             <Button
               variant="primary"
@@ -312,10 +313,10 @@ export function VideoPreview({
                 seek(start);
               }}
             >
-              Garder {SHORT_GIF} s
+              {t`Garder ${SHORT_GIF} s`}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setDismissed((value) => new Set(value).add(path))}>
-              Tout garder
+              {t`Tout garder`}
             </Button>
           </div>
         ) : null}
@@ -328,14 +329,14 @@ export function VideoPreview({
           </span>
           {trimmed ? (
             <button type="button" onClick={() => onTrim(path, null)} {...stylex.props(styles.reset)}>
-              Tout garder
+              {t`Tout garder`}
             </button>
           ) : null}
         </div>
         <div
           ref={strip}
           role="group"
-          aria-label={`Partie gardée : ${clockLabel(range.start)} à ${clockLabel(range.end)}`}
+          aria-label={t`Partie gardée : ${clockLabel(range.start)} à ${clockLabel(range.end)}`}
           onPointerDown={(event) => {
             const target = event.target as HTMLElement;
             grab.current = target.dataset.handle === "start" ? "start" : target.dataset.handle === "end" ? "end" : "time";
@@ -385,7 +386,7 @@ export function VideoPreview({
 
       {videos.length > 1 ? (
         <footer {...stylex.props(styles.foot)}>
-          <div {...stylex.props(styles.thumbs)} aria-label="Vidéos">
+          <div {...stylex.props(styles.thumbs)} aria-label={t`Vidéos`}>
             {videos.map((item) => (
               <Thumb key={item.path} path={item.path} current={item.path === path} onClick={() => onSelect(item.path)} />
             ))}

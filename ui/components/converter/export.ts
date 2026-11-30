@@ -5,6 +5,9 @@
  * Kept free of value imports from `model.ts`, which imports this file.
  */
 
+import { t } from "@lingui/core/macro";
+import { frenchTokens } from "../../i18n";
+
 export type Metadata = "strip" | "date" | "all";
 export type Collision = "rename" | "replace" | "skip";
 export type ImageFormat = "webp" | "jpg" | "png";
@@ -26,34 +29,86 @@ export interface ExportFile {
   collision: Collision;
 }
 
-export const DEFAULT_IMAGE: ExportImage = { quality: 75, lossless: false, effort: 4, maxSide: 0, metadata: "strip" };
-export const DEFAULT_FILE: ExportFile = { namePattern: "{nom}", collision: "rename" };
+/**
+ * The placeholders of a name pattern. Rust reads both spellings: French ones
+ * for the French interface, English ones for the others.
+ */
+const FRENCH_TOKENS = ["{nom}", "{n}", "{date}", "{largeur}", "{qualité}"];
+const ENGLISH_TOKENS = ["{name}", "{n}", "{date}", "{width}", "{quality}"];
+export const nameTokens = () => (frenchTokens() ? FRENCH_TOKENS : ENGLISH_TOKENS);
+/** The pattern that keeps each file's own name. */
+export const nameToken = () => nameTokens()[0];
 
+export const DEFAULT_IMAGE: ExportImage = { quality: 75, lossless: false, effort: 4, maxSide: 0, metadata: "strip" };
+export const DEFAULT_FILE: ExportFile = {
+  // Read when the settings are first made, in the language the interface speaks.
+  get namePattern() {
+    return nameToken();
+  },
+  collision: "rename",
+};
+
+// Labels are getters: they are read in the language the interface speaks at that moment.
 export const QUALITY_CHIPS = [
-  { label: "Légère", quality: 55 },
-  { label: "Équilibrée", quality: 75 },
-  { label: "Maximale", quality: 90 },
+  {
+    get label() {
+      return t({ message: "Légère", comment: "Quality preset" });
+    },
+    quality: 55,
+  },
+  {
+    get label() {
+      return t({ message: "Équilibrée", comment: "Quality preset" });
+    },
+    quality: 75,
+  },
+  {
+    get label() {
+      return t({ message: "Maximale", comment: "Quality preset" });
+    },
+    quality: 90,
+  },
 ] as const;
 
 export const SIZE_CHIPS = [
-  { label: "Original", side: 0 },
+  {
+    get label() {
+      return t({ message: "Original", comment: "Image size: the one it already has" });
+    },
+    side: 0,
+  },
   { label: "Full HD", side: 1920 },
   { label: "Web", side: 1280 },
-  { label: "Vignette", side: 640 },
+  {
+    get label() {
+      return t({ message: "Vignette", comment: "Image size: a small thumbnail, 640 px" });
+    },
+    side: 640,
+  },
 ] as const;
 
-export const NAME_TOKENS = ["{nom}", "{n}", "{date}", "{largeur}", "{qualité}"] as const;
-
 export const METADATA_LABEL: Record<Metadata, string> = {
-  strip: "Tout retirer",
-  date: "Garder date et orientation",
-  all: "Tout garder",
+  get strip() {
+    return t({ message: "Tout retirer", comment: "Image metadata" });
+  },
+  get date() {
+    return t({ message: "Garder date et orientation", comment: "Image metadata" });
+  },
+  get all() {
+    return t({ message: "Tout garder", comment: "Image metadata" });
+  },
 };
 
 export const COLLISION_LABEL: Record<Collision, string> = {
-  rename: "Renommer",
-  replace: "Remplacer",
-  skip: "Ignorer",
+  get rename() {
+    return t({ message: "Renommer", comment: "When the output file already exists" });
+  },
+  get replace() {
+    return t({ message: "Remplacer", comment: "When the output file already exists" });
+  },
+  get skip() {
+    return t({ message: "Ignorer", comment: "When the output file already exists" });
+  },
 };
 
 /** One image of the selection, folders opened, as `image_info` describes it. */
@@ -194,15 +249,18 @@ export function renderName(pattern: string, parts: NameParts) {
   const name = pattern.replace(/\{([^{}]*)\}/g, (token, key: string) => {
     switch (key) {
       case "nom":
+      case "name":
         return parts.stem;
       case "n":
         return String(parts.index).padStart(digits, "0");
       case "date":
         return parts.date;
       case "largeur":
+      case "width":
         return String(parts.width);
       case "qualité":
       case "qualite":
+      case "quality":
         return parts.quality;
       default:
         return token;
@@ -223,7 +281,7 @@ export function previewNames(format: ImageFormat, context: ExportContext, count 
   return context.images.slice(0, count).map((info, index) => {
     const image = context.image;
     const width = info.width && info.height ? outputSize(image, info.width, info.height).width : 0;
-    const name = renderName(context.file.namePattern || "{nom}", {
+    const name = renderName(context.file.namePattern || nameToken(), {
       stem: stemOf(info.path),
       index: index + 1,
       total,
@@ -249,7 +307,7 @@ export const imageRequest = (image: ExportImage) => ({
 export function exportRequest(context: ExportContext) {
   return {
     image: imageRequest(context.image),
-    name_pattern: context.file.namePattern.trim() || "{nom}",
+    name_pattern: context.file.namePattern.trim() || nameToken(),
     collision: context.file.collision,
     export_date: todayIso(),
     eco: context.eco,

@@ -5,7 +5,8 @@
  * Kept free of value imports from `model.ts`, which imports this file.
  */
 
-import { renderName, todayIso, type Collision } from "./export";
+import { plural, t } from "@lingui/core/macro";
+import { nameToken, renderName, todayIso, type Collision } from "./export";
 
 /** `webp` is an animated WebP: a GIF, ten to thirty times lighter. */
 export type VideoChoice = "mp4" | "lighter" | "webm" | "gif" | "webp" | "audio";
@@ -54,7 +55,10 @@ export const DEFAULT_VIDEO: VideoSettings = {
   audio: "keep",
   normalize: false,
   keepDate: true,
-  namePattern: "{nom}",
+  // Read when the settings are first made, in the language the interface speaks.
+  get namePattern() {
+    return nameToken();
+  },
   collision: "rename",
 };
 
@@ -69,39 +73,85 @@ export const VIDEO_CHOICES: VideoChoice[] = ["mp4", "lighter", "webm", "gif", "w
 /** A looping picture without sound: the GIF and the animated WebP share their settings. */
 export const isAnimated = (choice: VideoChoice) => choice === "gif" || choice === "webp";
 
+// Labels are getters: they are read in the language the interface speaks at that moment.
 export const VIDEO_LABEL: Record<VideoChoice, string> = {
   mp4: "MP4",
-  lighter: "Vidéo allégée",
+  get lighter() {
+    return t`Vidéo allégée`;
+  },
   webm: "WebM",
-  gif: "GIF animé",
-  webp: "WebP animé",
-  audio: "Son seul",
+  get gif() {
+    return t`GIF animé`;
+  },
+  get webp() {
+    return t`WebP animé`;
+  },
+  get audio() {
+    return t`Son seul`;
+  },
 };
 
 export const VIDEO_HINT: Record<VideoChoice, string> = {
-  mp4: "Se lit partout, téléphone comme ordinateur",
-  lighter: "Même format, bien plus léger",
-  webm: "Le plus léger pour un site web, plus lent à créer",
-  gif: "Sans son, lourd au-delà de 10 secondes",
-  webp: "Comme un GIF, bien plus léger",
-  audio: "Garde la piste son en M4A",
+  get mp4() {
+    return t`Se lit partout, téléphone comme ordinateur`;
+  },
+  get lighter() {
+    return t`Même format, bien plus léger`;
+  },
+  get webm() {
+    return t`Le plus léger pour un site web, plus lent à créer`;
+  },
+  get gif() {
+    return t`Sans son, lourd au-delà de 10 secondes`;
+  },
+  get webp() {
+    return t`Comme un GIF, bien plus léger`;
+  },
+  get audio() {
+    return t`Garde la piste son en M4A`;
+  },
 };
 
 export const VIDEO_QUALITY_CHIPS = [
-  { label: "Légère", quality: 45 },
-  { label: "Équilibrée", quality: 70 },
-  { label: "Maximale", quality: 90 },
+  {
+    get label() {
+      return t({ message: "Légère", comment: "Quality preset" });
+    },
+    quality: 45,
+  },
+  {
+    get label() {
+      return t({ message: "Équilibrée", comment: "Quality preset" });
+    },
+    quality: 70,
+  },
+  {
+    get label() {
+      return t({ message: "Maximale", comment: "Quality preset" });
+    },
+    quality: 90,
+  },
 ] as const;
 
 export const DEFINITION_CHIPS = [
-  { label: "Originale", height: 0 },
+  {
+    get label() {
+      return t({ message: "Originale", comment: "Video definition: the one the video already has" });
+    },
+    height: 0,
+  },
   { label: "1080p", height: 1080 },
   { label: "720p", height: 720 },
   { label: "480p", height: 480 },
 ] as const;
 
 export const FPS_OPTIONS = [
-  { value: "0", label: "Comme l’original" },
+  {
+    value: "0",
+    get label() {
+      return t({ message: "Comme l’original", comment: "Frames per second: the same as the source video" });
+    },
+  },
   { value: "30", label: "30" },
   { value: "24", label: "24" },
 ] as const;
@@ -120,9 +170,24 @@ export const GIF_FPS_OPTIONS = [
 ] as const;
 
 export const AUDIO_OPTIONS: { value: AudioTrack; label: string }[] = [
-  { value: "keep", label: "Garder" },
-  { value: "light", label: "Plus léger" },
-  { value: "remove", label: "Retirer" },
+  {
+    value: "keep",
+    get label() {
+      return t({ message: "Garder", comment: "Sound track: keep it as it is" });
+    },
+  },
+  {
+    value: "light",
+    get label() {
+      return t({ message: "Plus léger", comment: "Sound track: make it lighter" });
+    },
+  },
+  {
+    value: "remove",
+    get label() {
+      return t({ message: "Retirer", comment: "Sound track: remove it" });
+    },
+  },
 ];
 
 /** Which controls a choice offers. */
@@ -146,10 +211,15 @@ export function clockLabel(seconds: number) {
 
 /** How long a job takes, in words: `40 s`, `5 min`, `1 h 20`. */
 export function durationLabel(seconds: number) {
-  if (seconds < 55) return `${Math.max(5, Math.round(seconds / 5) * 5)} s`;
+  if (seconds < 55) {
+    const count = Math.max(5, Math.round(seconds / 5) * 5);
+    return t({ message: `${count} s`, comment: "A duration in seconds" });
+  }
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
+  if (minutes < 60) return t({ message: `${minutes} min`, comment: "A duration in minutes" });
+  const hours = Math.floor(minutes / 60);
+  const rest = String(minutes % 60).padStart(2, "0");
+  return t({ message: `${hours} h ${rest}`, comment: "A duration in hours and minutes: 1 h 20" });
 }
 
 const shortSide = (info: VideoInfo) => Math.min(info.width, info.height);
@@ -185,7 +255,10 @@ export function trimmedInfo(info: VideoInfo, trim: Trim | undefined): VideoInfo 
 
 /** `0:23 → 0:46 · sur 1:32` */
 export function trimLabel(trim: Trim, duration: number) {
-  return `${clockLabel(trim.start)} → ${clockLabel(trim.end)} · sur ${clockLabel(duration)}`;
+  const start = clockLabel(trim.start);
+  const end = clockLabel(trim.end);
+  const total = clockLabel(duration);
+  return t({ message: `${start} → ${end} · sur ${total}`, comment: "The part of a video kept, out of its whole length" });
 }
 
 // ---------------------------------------------------------------- estimates
@@ -385,8 +458,6 @@ export interface VideoPlan {
   doneTitle: (converted: number) => string;
 }
 
-const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`;
-
 function extensionFor(choice: VideoChoice, path: string) {
   switch (choice) {
     case "mp4":
@@ -437,29 +508,32 @@ export function videoPlanOf(
       : null;
 
   let problem = "";
-  if (count === 0) problem = "Choisis une vidéo.";
-  else if (!supported) problem = "FFmpeg est introuvable : les vidéos en ont besoin.";
+  if (count === 0) problem = t`Choisis une vidéo.`;
+  else if (!supported) problem = t`FFmpeg est introuvable : les vidéos en ont besoin.`;
   else if (choice === "audio" && known && inputs.every((input) => !byPath.get(input.path)!.hasAudio)) {
-    problem = count > 1 ? "Ces vidéos n’ont pas de son." : "Cette vidéo n’a pas de son.";
+    problem = count > 1 ? t`Ces vidéos n’ont pas de son.` : t`Cette vidéo n’a pas de son.`;
   }
 
-  const many = count > 1;
   const cta = {
-    mp4: many ? `Convertir ${count} vidéos en MP4` : "Convertir en MP4",
-    lighter: many ? `Alléger ${count} vidéos` : "Alléger la vidéo",
-    webm: many ? `Convertir ${count} vidéos en WebM` : "Convertir en WebM",
-    gif: many ? `Convertir ${count} vidéos en GIF` : "Convertir en GIF",
-    webp: many ? `Convertir ${count} vidéos en WebP animé` : "Convertir en WebP animé",
-    audio: many ? `Extraire le son de ${count} vidéos` : "Extraire le son",
-  }[choice];
+    mp4: () => plural(count, { one: "Convertir en MP4", other: "Convertir # vidéos en MP4" }),
+    lighter: () => plural(count, { one: "Alléger la vidéo", other: "Alléger # vidéos" }),
+    webm: () => plural(count, { one: "Convertir en WebM", other: "Convertir # vidéos en WebM" }),
+    gif: () => plural(count, { one: "Convertir en GIF", other: "Convertir # vidéos en GIF" }),
+    webp: () => plural(count, { one: "Convertir en WebP animé", other: "Convertir # vidéos en WebP animé" }),
+    audio: () => plural(count, { one: "Extraire le son", other: "Extraire le son de # vidéos" }),
+  }[choice]();
 
-  const definition = settings.maxHeight ? `${settings.maxHeight}p max` : "définition d’origine";
+  const maxHeight = settings.maxHeight;
+  const definition = maxHeight ? t`${maxHeight}p max` : t`définition d’origine`;
+  const quality = settings.quality;
+  const height = gifHeight(settings);
+  const fps = gifFps(settings);
   const summary =
     choice === "audio"
       ? "M4A · 128 kb/s"
       : isAnimated(choice)
-        ? `${gifHeight(settings)}p max · ${gifFps(settings)} images/s`
-        : `${definition} · qualité ${settings.quality}`;
+        ? t`${height}p max · ${fps} images/s`
+        : t`${definition} · qualité ${quality}`;
 
   const request = (output: string | null) => ({
     inputs: inputs.map((input) => input.path),
@@ -474,20 +548,20 @@ export function videoPlanOf(
     normalize: features.normalize && settings.normalize,
     keep_date: settings.keepDate,
     eco,
-    name_pattern: settings.namePattern.trim() || "{nom}",
+    name_pattern: settings.namePattern.trim() || nameToken(),
     collision: settings.collision,
     export_date: todayIso(),
   });
 
   const doneTitle = (converted: number) =>
     ({
-      mp4: `${plural(converted, "vidéo convertie", "vidéos converties")} en MP4`,
-      lighter: plural(converted, "vidéo allégée", "vidéos allégées"),
-      webm: `${plural(converted, "vidéo convertie", "vidéos converties")} en WebM`,
-      gif: plural(converted, "GIF créé", "GIF créés"),
-      webp: plural(converted, "WebP animé créé", "WebP animés créés"),
-      audio: plural(converted, "piste son extraite", "pistes son extraites"),
-    })[choice];
+      mp4: () => plural(converted, { one: "# vidéo convertie en MP4", other: "# vidéos converties en MP4" }),
+      lighter: () => plural(converted, { one: "# vidéo allégée", other: "# vidéos allégées" }),
+      webm: () => plural(converted, { one: "# vidéo convertie en WebM", other: "# vidéos converties en WebM" }),
+      gif: () => plural(converted, { one: "# GIF créé", other: "# GIF créés" }),
+      webp: () => plural(converted, { one: "# WebP animé créé", other: "# WebP animés créés" }),
+      audio: () => plural(converted, { one: "# piste son extraite", other: "# pistes son extraites" }),
+    })[choice]();
 
   return {
     count,
@@ -512,7 +586,7 @@ export function previewVideoNames(inputs: VideoInput[], settings: VideoSettings,
   const date = todayIso();
   return inputs.slice(0, count).map((input, index) => {
     const info = byPath.get(input.path);
-    const name = renderName(settings.namePattern || "{nom}", {
+    const name = renderName(settings.namePattern || nameToken(), {
       stem: stemOf(input.path),
       index: index + 1,
       total: inputs.length,

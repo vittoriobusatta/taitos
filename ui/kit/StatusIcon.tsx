@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import * as stylex from "@stylexjs/stylex";
 import { Icon } from "./Icon";
 import { Spinner } from "./Spinner";
@@ -31,14 +32,14 @@ const styles = stylex.create({
 
 export type Status = "pending" | "running" | "success" | "error";
 
-const LABELS: Record<Status, string> = {
-  pending: "En attente",
-  running: "En cours",
-  success: "Terminé",
-  error: "Échec",
+const LABELS: Record<Status, () => string> = {
+  pending: () => t`En attente`,
+  running: () => t`En cours`,
+  success: () => t`Terminé`,
+  error: () => t`Échec`,
 };
 
-export function StatusIcon({ status, label = LABELS[status] }: { status: Status; label?: string }) {
+export function StatusIcon({ status, label = LABELS[status]() }: { status: Status; label?: string }) {
   switch (status) {
     case "pending":
       return <span role="img" aria-label={label} {...stylex.props(styles.pending)} />;
