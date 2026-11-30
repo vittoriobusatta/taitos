@@ -98,10 +98,19 @@ A tag with a hyphen (`v0.2.0-beta.1`) makes a pre-release.
 
 ### When a build fails
 
-Fix it and use **Re-run failed jobs** on the run: the draft is reused. To start
-over from a fixed commit, delete the draft, then move the tag and push it by hand
-(`git tag -f v0.2.0 <commit> && git push -f origin v0.2.0`): `release.yml` starts
-from the tag and creates a new draft.
+If the failure is in the code or the runner, fix it and use **Re-run failed
+jobs** on the run: the draft is reused.
+
+If the fix is in the workflows themselves, a re-run is no use: it runs the
+workflow files of the original commit. Merge the fix, then go to **Actions →
+Release → Run workflow** on `master` and fill in the tag (`v0.2.0`). The run
+builds the code of that tag with the fixed workflows, attaches the installers
+to the existing draft (replacing the files of the failed run) and writes
+`latest.json`.
+
+To start over from a fixed commit instead, delete the draft, then move the tag
+and push it by hand (`git tag -f v0.2.0 <commit> && git push -f origin v0.2.0`):
+`release.yml` starts from the tag and creates a new draft.
 
 ## Test without publishing
 
