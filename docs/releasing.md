@@ -57,9 +57,12 @@ Nobody edits a version number or pushes a tag by hand.
    matches the versions, adds the download table to the draft, builds the four
    systems in parallel and attaches the installers, plus the FFmpeg source
    archive of each system that ships FFmpeg (`taitos-ffmpeg-<system>-source.tar`,
-   a few hundred MB each) for the LGPL.
+   a few hundred MB each) for the LGPL. A last job adds `latest.json`, the file
+   installed apps read to find the new version (see
+   [Automatic updates](#automatic-updates)).
 3. On the [Releases](https://github.com/vittoriobusatta/taitos/releases) page,
-   check the draft (notes, files), then **Publish release**.
+   check the draft (notes, files, `latest.json`), then **Publish release**.
+   Installed apps offer the update from that moment.
 
 The build is called from the release-please workflow rather than started by the
 tag, because tags and releases created with the workflow's `GITHUB_TOKEN` never
@@ -104,6 +107,92 @@ from the tag and creates a new draft.
 
 **Actions → Release → Run workflow** on any branch runs the same builds and keeps
 the installers as workflow artifacts on the run page. Nothing is published.
+
+## Automatic updates
+
+The app updates itself with the official
+[updater plugin](https://v2.tauri.app/plugin/updater/) (`tauri-plugin-updater`),
+and restarts with the [process plugin](https://v2.tauri.app/plugin/process/).
+
+- **In the app**: a few seconds after launch, Taitos downloads
+  `https://github.com/vittoriobusatta/taitos/releases/latest/download/latest.json`
+  (`plugins.updater.endpoints` in `src-tauri/tauri.conf.json`). If it names a
+  newer version, a small card offers **Mettre à jour**: the app downloads the
+  installer for its system, checks its signature, installs it and restarts
+  (`ui/components/UpdateBanner.tsx`). That request is the only one the app
+  makes, it sends no file, and a failed check (offline) is ignored until the
+  next launch. Development builds (`npm run dev`) never check.
+- **Signature**: every update is signed with a private key that only the
+  release workflow has. The app holds the matching public key
+  (`plugins.updater.pubkey`) and refuses any file not signed with it. This is
+  separate from Apple and Windows code signing, and free.
+- **In the release workflow**: the builds pass `--config
+  src-tauri/tauri.updater.conf.json`, which turns on
+  `bundle.createUpdaterArtifacts`, so the Tauri CLI signs the updater files
+  with the `TAURI_SIGNING_PRIVATE_KEY` secret and tauri-action attaches each
+  one with its `.sig` to the draft: `.app.tar.gz` on macOS, `-setup.exe` and
+  `.msi` on Windows, `.AppImage`, `.deb` and `.rpm` on
+  Linux. Local builds leave it off, so they need no key. Then the
+  `updater-manifest` job writes `latest.json` from those signatures, in the
+  [static JSON format](https://v2.tauri.app/plugin/updater/#static-json-file),
+  and attaches it to the draft. It fails if a system is missing.
+- **Drafts are safe**: GitHub's `releases/latest/download/` address only serves
+  the latest *published* release, never a draft or a pre-release. Installed
+  apps see a new version only once you click **Publish release**, and pre-releases
+  (`v0.3.0-beta.1`) are never offered.
+
+`latest.json` is written by its own job rather than by tauri-action
+(`uploadUpdaterJson: false`): with the default, each of the four parallel builds
+downloads the file, adds its system and uploads it again, and two builds that
+finish together can drop each other's entry. The job uses the same platform
+keys as tauri-action: `darwin-aarch64`, `darwin-x86_64`, `windows-x86_64` (the
+NSIS installer), `linux-x86_64` (the AppImage), and the same keys with the kind
+of installer (`-app`, `-nsis`, `-msi`, `-appimage`, `-deb`, `-rpm`), which the
+updater prefers so that an app installed from the `.msi` updates with the
+`.msi`.
+
+Version 0.1.0 has no updater: people who installed it get the next version by
+hand, once.
+
+### Updater signing key (one-time setup)
+
+Run these on your own computer, in the repository. Never commit the private key
+or paste it anywhere else.
+
+1. Generate the key pair, with a password:
+
+   ```bash
+   npm run tauri signer generate -- -w ~/.tauri/taitos.key
+   ```
+
+   It writes the private key to `~/.tauri/taitos.key` and the public key to
+   `~/.tauri/taitos.key.pub`.
+2. Put the public key in `src-tauri/tauri.conf.json`, as the value of
+   `plugins.updater.pubkey` (the content of `taitos.key.pub`, one line, not its
+   path), and commit it. The public key is not a secret.
+3. Add two repository secrets (**Settings → Secrets and variables → Actions →
+   New repository secret**), or with the GitHub CLI:
+
+   ```bash
+   gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/taitos.key
+   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD   # then type the password
+   ```
+
+4. Keep a copy of `taitos.key` and its password in a password manager. **If the
+   key is lost, installed apps can never be updated again**: they would have to
+   be reinstalled by hand with a new public key.
+
+The release workflow stops with an error if the secret is missing or the public
+key is still the placeholder.
+
+To build signed updater files locally (to test the updater), set the two
+variables first (`.env` files do not work), then build with the same config:
+
+```bash
+export TAURI_SIGNING_PRIVATE_KEY="$(cat ~/.tauri/taitos.key)"
+export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="…"
+npm run desktop:build -- --config src-tauri/tauri.updater.conf.json
+```
 
 ## Code signing (not set up yet)
 

@@ -935,9 +935,17 @@ msgstr "Impossible de lire cette photo HEIC ou HEIF."
 msgid "Indique les pages à retirer."
 msgstr "Indique les pages à retirer."
 
+#: ui/components/UpdateBanner.tsx:114
+msgid "Installation, Taitos va redémarrer…"
+msgstr "Installation, Taitos va redémarrer…"
+
 #: ui/components/Converter.tsx:1370
 msgid "La conversion n’a pas abouti"
 msgstr "La conversion n’a pas abouti"
+
+#: ui/components/UpdateBanner.tsx:106
+msgid "La mise à jour n’a pas pu s’installer"
+msgstr "La mise à jour n’a pas pu s’installer"
 
 #: ui/i18n/errors.ts:45
 msgid "La page {page} est indiquée deux fois."
@@ -1094,6 +1102,14 @@ msgstr "Même format, bien plus léger"
 msgid "Métadonnées"
 msgstr "Métadonnées"
 
+#: ui/components/UpdateBanner.tsx:132
+msgid "Mettre à jour"
+msgstr "Mettre à jour"
+
+#: ui/components/UpdateBanner.tsx:102
+msgid "Mise à jour"
+msgstr "Mise à jour"
+
 #: ui/components/converter/Preview.tsx:332
 msgid "Mise à jour de l’aperçu"
 msgstr "Mise à jour de l’aperçu"
@@ -1238,6 +1254,10 @@ msgstr "Plus léger"
 msgid "Plus petit, plus lent"
 msgstr "Plus petit, plus lent"
 
+#: ui/components/UpdateBanner.tsx:121
+msgid "Plus tard"
+msgstr "Plus tard"
+
 #: ui/components/converter/model.ts:44
 msgid "Pour envoyer par message. De petits défauts se voient en zoomant."
 msgstr "Pour envoyer par message. De petits défauts se voient en zoomant."
@@ -1290,6 +1310,10 @@ msgstr "Rapide"
 #: ui/components/Converter.tsx:2393
 msgid "Recompresse les images placées dans le PDF."
 msgstr "Recompresse les images placées dans le PDF."
+
+#: ui/components/UpdateBanner.tsx:132
+msgid "Réessayer"
+msgstr "Réessayer"
 
 #: ui/components/converter/ExportSettings.tsx:145
 msgid "Réglage personnalisé"
@@ -1475,13 +1499,35 @@ msgstr "Taille maximale non atteinte"
 msgid "Taille précise"
 msgstr "Taille précise"
 
+#: ui/components/UpdateBanner.tsx:106
+msgid "Taitos {version} est disponible"
+msgstr "Taitos {version} est disponible"
+
 #: ui/components/Converter.tsx:2631
 msgid "Tant qu’ils ne sont pas rangés, les fichiers attendent dans l’app."
 msgstr "Tant qu’ils ne sont pas rangés, les fichiers attendent dans l’app."
 
+#. Progress bar label
+#: ui/components/UpdateBanner.tsx:127
+msgid "Téléchargement de la mise à jour"
+msgstr "Téléchargement de la mise à jour"
+
+#: ui/components/UpdateBanner.tsx:111
+msgid "Téléchargement…"
+msgstr "Téléchargement…"
+
+#. placeholder {0}: state.percent
+#: ui/components/UpdateBanner.tsx:112
+msgid "Téléchargement… {0} %"
+msgstr "Téléchargement… {0} %"
+
 #: ui/kit/StatusIcon.tsx:38
 msgid "Terminé"
 msgstr "Terminé"
+
+#: ui/components/UpdateBanner.tsx:117
+msgid "Tes réglages sont conservés."
+msgstr "Tes réglages sont conservés."
 
 #: ui/components/Converter.tsx:1357
 msgid "Total estimé"
@@ -1579,6 +1625,10 @@ msgstr "Utile pour un formulaire qui limite la taille des pièces jointes."
 #: ui/components/Converter.tsx:1340
 msgid "Utilise tous les cœurs et convertit plus de fichiers à la fois."
 msgstr "Utilise tous les cœurs et convertit plus de fichiers à la fois."
+
+#: ui/components/UpdateBanner.tsx:116
+msgid "Vérifie ta connexion, puis réessaie."
+msgstr "Vérifie ta connexion, puis réessaie."
 
 #: ui/components/DevBadge.tsx:41
 msgid "Version de développement"
