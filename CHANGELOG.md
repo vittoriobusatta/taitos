@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/vittoriobusatta/taitos/compare/v0.3.0...v0.4.0) (2026-11-30)
+
+
+### Features
+
+* Check for Updates… menu item and hourly update check ([#23](https://github.com/vittoriobusatta/taitos/issues/23)) ([0927722](https://github.com/vittoriobusatta/taitos/commit/092772230423d3f3530728bf6c838e2b68e4cc0e))
+
 ## [0.3.0](https://github.com/vittoriobusatta/taitos/compare/v0.2.0...v0.3.0) (2026-11-30)
 
 
