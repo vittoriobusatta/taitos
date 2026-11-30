@@ -1181,6 +1181,13 @@ fn show_language(
     show().map_err(|error| error.to_string())
 }
 
+/// Whether this is a development build (`tauri dev`), so the interface can tell
+/// it apart from the installed app.
+#[tauri::command]
+fn is_dev_build() -> bool {
+    cfg!(debug_assertions)
+}
+
 fn main() {
     tauri::Builder::default()
         .menu(app_menu)
@@ -1197,6 +1204,12 @@ fn main() {
             std::thread::spawn(move || responder.respond(media_response(&app, &request)));
         })
         .setup(|app| {
+            // A development build says so in its title, next to the installed app.
+            if cfg!(debug_assertions)
+                && let Some(window) = app.get_webview_window("main")
+            {
+                let _ = window.set_title("Taitos (dev)");
+            }
             sweep_staging(app.handle());
             // The FFmpeg shipped with the app (see scripts/fetch-ffmpeg.mjs), the only
             // one used on macOS and Windows.
@@ -1211,6 +1224,7 @@ fn main() {
             describe_inputs,
             discard_staged,
             image_info,
+            is_dev_build,
             pdf_page_count,
             place_outputs,
             preview,

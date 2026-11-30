@@ -1,0 +1,5 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Taitos Dev",
+  "identifier": "local.taitos.desktop.dev"
+}

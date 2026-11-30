@@ -1561,6 +1561,10 @@ msgstr "Utile pour un formulaire qui limite la taille des pièces jointes."
 msgid "Utilise tous les cœurs et convertit plus de fichiers à la fois."
 msgstr "Utilise tous les cœurs et convertit plus de fichiers à la fois."
 
+#: ui/components/DevBadge.tsx:41
+msgid "Version de développement"
+msgstr "Version de développement"
+
 #. A video in another format (MKV, AVI)
 #. Settings tab
 #: ui/components/converter/VideoSettings.tsx:38
