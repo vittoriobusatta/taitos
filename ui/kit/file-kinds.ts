@@ -65,7 +65,7 @@ export const FILE_KINDS: Record<FileKind, FileKindInfo> = {
   gif: { label: "GIF", icon: "loop", fg: "#a21caf", bg: "#fbe8fe", solid: "#d946ef" },
   audio: {
     get label() {
-      return t({ message: "Son", comment: "A sound file" });
+      return t({ message: "Son", context: "file kind", comment: "A sound file" });
     },
     icon: "wave",
     fg: "#475569",

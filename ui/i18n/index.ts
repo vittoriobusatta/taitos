@@ -57,9 +57,14 @@ export function savedLocale(): Locale | null {
 
 export const initialLocale = (): Locale => savedLocale() ?? systemLocale();
 
+/** The latest language asked for: a catalog that arrives after a newer request is ignored. */
+let latestRequest = 0;
+
 /** Loads a language's catalog and switches the whole interface to it. */
 export async function activate(locale: Locale) {
+  const request = ++latestRequest;
   const { messages } = await import(`../locales/${locale}.po`);
+  if (request !== latestRequest) return;
   i18n.loadAndActivate({ locale, messages });
   document.documentElement.lang = locale;
 }

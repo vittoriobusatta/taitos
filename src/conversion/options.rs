@@ -106,9 +106,9 @@ pub struct ExportOptions {
     pub image: ImageOptions,
     /// Settings of the files that have their own, by input path.
     pub overrides: HashMap<PathBuf, ImageOptions>,
-    /// Output name without the extension, used for batches. Tokens: `{nom}`
-    /// (input name), `{n}` (position, 01, 02…), `{date}`, `{largeur}` (output
-    /// width) and `{qualité}`.
+    /// Output name without the extension, used for batches. Tokens: `{nom}` or
+    /// `{name}` (input name), `{n}` (position, 01, 02…), `{date}`, `{largeur}`
+    /// or `{width}` (output width) and `{qualité}` or `{quality}`.
     pub name_pattern: String,
     pub collision: Collision,
     /// What `{date}` becomes, as `YYYY-MM-DD`; today (UTC) when empty.
@@ -223,7 +223,7 @@ pub fn render_name(pattern: &str, parts: &NameParts) -> String {
 }
 
 fn uses_width(pattern: &str) -> bool {
-    pattern.contains("{largeur}")
+    pattern.contains("{largeur}") || pattern.contains("{width}")
 }
 
 /// Moves the temporary `file` to `folder/name.extension` following `collision`.
@@ -972,6 +972,8 @@ mod tests {
             render_name("{name}-{n}-{width}-{quality}", &parts("photo", 2, 3)),
             render_name("{nom}-{n}-{largeur}-{qualité}", &parts("photo", 2, 3)),
         );
+        assert!(uses_width("{nom}-{largeur}") && uses_width("{name}-{width}"));
+        assert!(!uses_width("{name}-{n}"));
         // A stem that looks like a token is not expanded again.
         assert_eq!(render_name("{nom}-x", &parts("{n}", 1, 1)), "{n}-x");
         assert_eq!(render_name("{inconnu}-{nom", &parts("a", 1, 1)), "{inconnu}-{nom");

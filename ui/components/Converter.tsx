@@ -180,11 +180,14 @@ function mergeReports(parts: Report[]): Outcome {
   };
 }
 
+/** No message to show. */
+const NO_MESSAGE = () => "";
+
 const sizeOf = (inputs: Input[]) => inputs.reduce((sum, input) => sum + input.size, 0);
 
 export default function Converter() {
   // Every label is read again when the language changes.
-  useLingui();
+  const { i18n } = useLingui();
   const [inputs, setInputs] = useState<Input[]>([]);
   const [wanted, setWanted] = useState<Choice | null>(null);
   const [preset, setPreset] = useState<Preset>("balanced");
@@ -200,7 +203,10 @@ export default function Converter() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [report, setReport] = useState<Outcome | null>(null);
   const [progress, setProgress] = useState<BatchProgress | null>(null);
-  const [error, setError] = useState("");
+  // Messages are kept as functions, so they are said again in a newly chosen language.
+  const [errorOf, setErrorOf] = useState<() => string>(() => NO_MESSAGE);
+  const error = errorOf();
+  const setError = (message: () => string) => setErrorOf(() => message);
   const [dragging, setDragging] = useState(false);
   const [exportImage, setExportImage] = useState<ExportImage>(DEFAULT_IMAGE);
   const [exportFile, setExportFile] = useState<ExportFile>(DEFAULT_FILE);
@@ -240,7 +246,9 @@ export default function Converter() {
   const [advance, setAdvance] = useState<Map<string, Advance>>(NO_ADVANCE);
   const [stopping, setStopping] = useState(false);
   /** What a stopped run leaves behind, said once under the settings. */
-  const [stopped, setStopped] = useState("");
+  const [stoppedOf, setStoppedOf] = useState<() => string>(() => NO_MESSAGE);
+  const stopped = stoppedOf();
+  const setStopped = (message: () => string) => setStoppedOf(() => message);
 
   // Videos have their own choices and settings; everything else keeps the scenarios it had.
   const videoInputs = useMemo(() => inputs.filter(isVideo), [inputs]);
@@ -440,8 +448,8 @@ export default function Converter() {
     setReport(null);
     setProgress(null);
     setAdvance(NO_ADVANCE);
-    setStopped("");
-    setError("");
+    setStopped(NO_MESSAGE);
+    setError(NO_MESSAGE);
     setPhase("ready");
   }
 
@@ -495,7 +503,7 @@ export default function Converter() {
         (input) => input.directory || EXTENSIONS.includes(fileName(input.path).split(".").at(-1)?.toLowerCase() ?? ""),
       );
       if (valid.length === 0) {
-        setError(t`Choisis une image, un PDF, une vidéo ou un dossier.`);
+        setError(() => t`Choisis une image, un PDF, une vidéo ou un dossier.`);
         return;
       }
       // After a finished conversion, a new drop starts a new conversion.
@@ -506,7 +514,7 @@ export default function Converter() {
       ]);
       resetRun();
     } catch (cause) {
-      setError(errorMessage(cause));
+      setError(() => errorMessage(cause));
     }
   }
 
@@ -520,14 +528,14 @@ export default function Converter() {
       });
       if (selected) await addPaths(Array.isArray(selected) ? selected : [selected]);
     } catch (cause) {
-      setError(errorMessage(cause));
+      setError(() => errorMessage(cause));
     }
   }
 
   function remove(path: string) {
     setInputs((current) => current.filter((input) => input.path !== path));
     setOverride(null);
-    setError("");
+    setError(NO_MESSAGE);
   }
 
   /** Moves a file among the files: the videos keep their place in the list. */
@@ -550,7 +558,7 @@ export default function Converter() {
     setWanted(next);
     setImageOwn((current) => Object.fromEntries(Object.entries(current).filter(([, format]) => format !== next)));
     setOverride(null);
-    setError("");
+    setError(NO_MESSAGE);
   }
 
   function changePageAction(next: PageAction) {
@@ -564,8 +572,8 @@ export default function Converter() {
   async function run() {
     if (!canRun) return;
     setPhase("running");
-    setError("");
-    setStopped("");
+    setError(NO_MESSAGE);
+    setStopped(NO_MESSAGE);
     setStopping(false);
     setAdvance(NO_ADVANCE);
     const imageRuns = [...(filesOn ? [plan] : []), ...imageGroups.map((item) => item.plan)];
@@ -578,7 +586,7 @@ export default function Converter() {
     try {
       staging = await invoke<string>("staging_folder");
     } catch (cause) {
-      setError(errorMessage(cause));
+      setError(() => errorMessage(cause));
       setProgress(null);
       setPhase("ready");
       return;
@@ -594,7 +602,8 @@ export default function Converter() {
         const files = new Map(current?.files);
         files.set(payload.path, {
           size: payload.size,
-          error: payload.error ? errorMessage(payload.error) : null,
+          // Raw: translated when shown, in the language of the moment.
+          error: payload.error ?? null,
           kept: payload.kept ?? false,
           output: payload.output ?? null,
         });
@@ -670,7 +679,7 @@ export default function Converter() {
       if (cancelled && written === 0) {
         void invoke("discard_staged", { staging }).catch(() => {});
         setStaged(null);
-        setStopped(t`Aucun fichier n’a été écrit.`);
+        setStopped(() => t`Aucun fichier n’a été écrit.`);
         setProgress(null);
         setAdvance(NO_ADVANCE);
         setPhase("ready");
@@ -681,7 +690,7 @@ export default function Converter() {
     } catch (cause) {
       void invoke("discard_staged", { staging }).catch(() => {});
       setStaged(null);
-      setError(errorMessage(cause));
+      setError(() => errorMessage(cause));
       setProgress(null);
       setAdvance(NO_ADVANCE);
       setPhase("ready");
@@ -711,7 +720,7 @@ export default function Converter() {
   /** Puts the run's files next to the originals, or where the user picks. */
   async function place(where: "side" | "pick") {
     if (!staged || placing || !report) return;
-    setError("");
+    setError(NO_MESSAGE);
     try {
       let folder = sideFolder;
       let renameTo: string | null = null;
@@ -734,7 +743,7 @@ export default function Converter() {
       setPlaced({ folder, paths });
       setStaged(null);
     } catch (cause) {
-      setError(errorMessage(cause));
+      setError(() => errorMessage(cause));
     } finally {
       setPlacing(false);
     }
@@ -750,7 +759,7 @@ export default function Converter() {
     try {
       await invoke("reveal_in_folder", { path });
     } catch (cause) {
-      setError(errorMessage(cause));
+      setError(() => errorMessage(cause));
     }
   }
 
@@ -810,7 +819,7 @@ export default function Converter() {
       byInput.set(owner, [...(byInput.get(owner) ?? []), errorMessage(reason)]);
     }
     return byInput;
-  }, [report, inputs]);
+  }, [report, inputs, i18n.locale]);
 
   // ---- what the footer says
 
@@ -1755,7 +1764,7 @@ function FileList({
     const rowEstimates = rowOn && rowPlan.kind !== "merge" && rowPlan.kind !== "organize";
     const kind = fileKindOf(input.path, input.directory);
     const result = input.directory ? undefined : results.get(input.path);
-    const reasons = failures.get(input.path) ?? (result?.error ? [result.error] : undefined);
+    const reasons = failures.get(input.path) ?? (result?.error ? [errorMessage(result.error)] : undefined);
     const estimate = rowEstimates ? rowPlan.estimateFor(input) : null;
     // The real size once the file is written, the estimate before.
     const measured = result?.size != null;
@@ -1870,7 +1879,7 @@ function FileList({
     const kind = fileKindOf(input.path);
     const info = infoOf.get(input.path);
     const result = results.get(input.path);
-    const reasons = failures.get(input.path) ?? (result?.error ? [result.error] : undefined);
+    const reasons = failures.get(input.path) ?? (result?.error ? [errorMessage(result.error)] : undefined);
     const measured = result?.size != null;
     const shown = measured ? result.size : result || phase === "done" ? null : rowPlan.estimateFor(input);
     const finishedRow = rowOn && (phase === "done" || (running && result !== undefined));

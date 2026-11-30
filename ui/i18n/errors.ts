@@ -26,7 +26,7 @@ const RULES: Rule[] = [
 
   // Images.
   [/^No PNG, JPEG, WebP, HEIC or HEIF images found\.$/, () => t`Aucune image PNG, JPEG, WebP, HEIC ou HEIF trouvée.`],
-  [/Could not decode the HEIC or HEIF image/, () => t`Impossible de lire cette photo HEIC ou HEIF.`],
+  [/^Could not decode the HEIC or HEIF image/, () => t`Impossible de lire cette photo HEIC ou HEIF.`],
   [/^Could not (encode WebP|set up the WebP encoder)/, () => t`Impossible d’écrire cette image en WebP.`],
 
   // PDF.
@@ -58,15 +58,24 @@ const RULES: Rule[] = [
   [/^Provide at least one (input file or folder|video)\.$/, () => t`Ajoute au moins un fichier.`],
 ];
 
+function translate(reason: string): string | null {
+  for (const [pattern, message] of RULES) {
+    const match = pattern.exec(reason);
+    if (match) return message(match);
+  }
+  return null;
+}
+
 /** An error as Rust reported it, in the user's language when it is a known one. */
 export function errorMessage(error: unknown): string {
   const raw = String(error).replace(/^Error: /, "");
-  // A path in front of the reason: `/Users/…/photo.heic: Could not decode…`.
-  const prefixed = /^(.*?[\\/][^:]*?): (.+)$/.exec(raw);
-  const [prefix, reason] = prefixed ? [prefixed[1], prefixed[2]] : [null, raw];
-  for (const [pattern, message] of RULES) {
-    const match = pattern.exec(reason);
-    if (match) return prefix ? `${prefix}: ${message(match)}` : message(match);
+  // A path in front of the reason: `/Users/…/photo.heic: Could not decode…`. A
+  // file name can hold ": " too, so each split after a folder separator is tried.
+  for (let at = raw.indexOf(": "); at !== -1; at = raw.indexOf(": ", at + 2)) {
+    const prefix = raw.slice(0, at);
+    if (!/[\\/]/.test(prefix)) continue;
+    const message = translate(raw.slice(at + 2));
+    if (message !== null) return `${prefix}: ${message}`;
   }
-  return raw;
+  return translate(raw) ?? raw;
 }
