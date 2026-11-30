@@ -60,6 +60,16 @@ debug = false
 [profile.dev.package.project_x]
 opt-level = 3
 
+# CI builds the tests with this profile (`--profile ci`, `--cargo-profile ci`):
+# the dependencies stay optimized as in `dev`, so image and PDF work keeps its
+# speed, but this crate is compiled unoptimized. Optimizing it cost about
+# 1 min 45 s of every CI run and saved under a second of test time.
+[profile.ci]
+inherits = "dev"
+
+[profile.ci.package.project_x]
+opt-level = 0
+
 # Test helpers only, never in the app: see docs/testing.md.
 [dev-dependencies]
 # Runs the command-line programs as a user would.

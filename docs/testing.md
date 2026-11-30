@@ -27,6 +27,33 @@ cargo fmt --all --check
 cargo clippy --all-targets --features mcp -- -D warnings
 ```
 
+## What CI runs, and where
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) checks formatting,
+Clippy and the tests, and runs Clippy on the desktop app.
+
+| Event | Systems |
+| --- | --- |
+| Pull request | Linux |
+| Push to master | Linux, macOS, Windows |
+| "Run workflow" in the Actions tab, on any branch | Linux, macOS, Windows |
+
+Linux catches nearly every bug and never waits for a runner, so pull requests
+run there only. For a change that may behave differently on macOS or Windows
+(file paths, FFmpeg, video encoders), start the workflow by hand on the
+branch before merging: its results show on the pull request.
+
+Changes to Markdown files, `docs/` or `LICENSE` alone run nothing.
+
+CI builds the tests with the `ci` Cargo profile (in `Cargo.toml`): the same as
+`dev`, except that Taitos itself is compiled unoptimized. That takes 15 s
+instead of 1 min 45 s and makes no difference to test time, since the heavy
+work happens in the dependencies, which stay optimized.
+
+Only master saves the Rust build cache; pull requests restore it. If every
+branch saved its own, they would fill the repository's 10 GB of cache and
+push out master's.
+
 ## What is tested where
 
 | File | What it covers |
