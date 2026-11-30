@@ -1424,12 +1424,19 @@ fn main() {
             }
         })
         .plugin(tauri_plugin_dialog::init())
+        // Relaunches the app once an update is installed (see ui/components/UpdateBanner.tsx).
+        .plugin(tauri_plugin_process::init())
         .register_asynchronous_uri_scheme_protocol("media", |context, request, responder| {
             let app = context.app_handle().clone();
             // Off the main thread: a piece of a video takes a moment to read.
             std::thread::spawn(move || responder.respond(media_response(&app, &request)));
         })
         .setup(|app| {
+            // Updates from the GitHub releases, signed with the key in tauri.conf.json
+            // (plugins.updater). See docs/releasing.md.
+            #[cfg(desktop)]
+            app.handle()
+                .plugin(tauri_plugin_updater::Builder::new().build())?;
             // A development build says so in its title, next to the installed app.
             if cfg!(debug_assertions)
                 && let Some(window) = app.get_webview_window("main")

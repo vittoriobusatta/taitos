@@ -17,7 +17,8 @@ Convert images, PDFs and videos on your own computer. Your files never leave it.
 ## Why Taitos
 
 - **Local-first.** Every conversion runs on your machine; nothing is uploaded.
-- **Private.** No account, no tracking, no network needed to convert.
+- **Private.** No account, no tracking, no network needed to convert. The only
+  request the app makes is the update check (see [Updates](#updates)).
 - **Fast.** Native Rust code, and no waiting for an upload or a download.
 - **One app** for the everyday jobs: shrink a photo, merge a PDF, turn a clip into a GIF.
 
@@ -50,6 +51,17 @@ Maintainers: see [docs/releasing.md](docs/releasing.md).
 The builds are not signed yet. On macOS, the first time, right-click the app and
 choose **Open** (or allow it in System Settings → Privacy & Security). On
 Windows, SmartScreen may warn you: choose **More info → Run anyway**.
+
+## Updates
+
+Taitos checks for a new version a few seconds after it opens, and offers to
+install it in a small card; nothing is installed without your click. The check
+downloads one small file from this repository's latest GitHub release
+(`latest.json`). No file, usage data or identifier is sent; GitHub sees an
+ordinary download (your IP address), as for any web page. Offline, it does
+nothing. Each update is signed, and the app refuses any file
+not signed with the project's key. Version 0.1.0 has no updater: install the
+next version by hand, once.
 
 ## Build from source
 
