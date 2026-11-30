@@ -1,0 +1,58 @@
+# Prepares each release from the Conventional Commits on master.
+#
+# - On every push to master, release-please opens (or updates) a pull request
+#   "chore: release x.y.z" that bumps the version in package.json,
+#   package-lock.json, src-tauri/tauri.conf.json, both Cargo.toml and
+#   Cargo.lock, and adds the new notes to CHANGELOG.md. feat: raises the minor
+#   version, fix: and perf: the patch version (a breaking change raises the
+#   minor version while the app is below 1.0).
+# - Merging that pull request runs this workflow again: release-please tags the
+#   merge commit vX.Y.Z, creates a DRAFT GitHub release with the notes, then the
+#   installers job runs release.yml, which builds every system and attaches the
+#   installers to that draft. Review the draft, then publish it by hand.
+#
+# Tags and releases created with GITHUB_TOKEN do not start other workflows, so
+# the build is called from here rather than started by the tag.
+# See docs/releasing.md.
+
+name: Release Please
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# One run at a time, in push order, so two merges never race on the same PR.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Update the release pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # tag, release, release branch
+      pull-requests: write # open and update the release pull request
+      issues: write # labels on the release pull request
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  installers:
+    name: Installers
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}

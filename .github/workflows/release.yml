@@ -1,6 +1,11 @@
 # Builds the Taitos installers for macOS, Windows and Linux.
 #
-# - Push a version tag (`git tag v0.2.0 && git push origin v0.2.0`): every
+# - Called by release-please.yml when a release pull request is merged (the
+#   usual way): release-please has already tagged the version and created a
+#   draft release with the notes; this workflow adds the download table, builds
+#   every installer and attaches it to that draft, with the FFmpeg source
+#   archive of each system. Review the draft, then publish it by hand.
+# - Push a version tag by hand (`git tag v0.2.0 && git push origin v0.2.0`): every
 #   installer is built and attached to a draft GitHub Release, with the FFmpeg
 #   source archive of each system. Review the draft, then publish it by hand.
 # - Run it by hand (Actions → Release → Run workflow): the same builds, kept
@@ -17,6 +22,12 @@ on:
   push:
     tags:
       - "v*.*.*"
+  workflow_call:
+    inputs:
+      tag:
+        description: The version tag to release, for example v0.2.0.
+        type: string
+        required: true
   workflow_dispatch:
 
 # Read-only by default; only the jobs that write the release ask for more.
@@ -25,7 +36,7 @@ permissions:
 
 # Two pushes of the same tag never build at the same time.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -37,18 +48,23 @@ env:
 jobs:
   create-release:
     name: Create the draft release
-    if: github.ref_type == 'tag'
+    # A tag pushed by hand, or the tag release-please passes in.
+    if: inputs.tag || github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     outputs:
       release_id: ${{ steps.release.outputs.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
 
       - name: Check that the tag matches the app version
         run: |
-          tag="${GITHUB_REF_NAME#v}"
+          tag="${TAG#v}"
           conf="$(jq -r .version src-tauri/tauri.conf.json)"
           npm="$(jq -r .version package.json)"
           crate="$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -n 1)"
@@ -58,18 +74,47 @@ jobs:
             exit 1
           fi
 
-      - name: Create the draft release, or reuse it on a re-run
+      - name: Create the draft release, or complete the one release-please made
         id: release
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const tag = context.ref.replace("refs/tags/", "");
+            const tag = process.env.TAG;
             const { owner, repo } = context.repo;
+            const download = [
+              "## Download",
+              "",
+              "| System | File |",
+              "| --- | --- |",
+              "| macOS, Apple Silicon (M1 and later) | `Taitos_*_aarch64.dmg` |",
+              "| macOS, Intel | `Taitos_*_x64.dmg` |",
+              "| Windows | `Taitos_*_x64-setup.exe` (or the `.msi`) |",
+              "| Linux | `.AppImage`, `.deb` or `.rpm` (video needs the system `ffmpeg` package) |",
+              "",
+              "These builds are not signed yet. On macOS, the first time, right-click the app and choose **Open** (or allow it in System Settings → Privacy & Security). On Windows, SmartScreen may warn you: choose **More info → Run anyway**.",
+              "",
+              "Each `taitos-ffmpeg-<system>-source.tar` archive is the complete source of the FFmpeg shipped in the app for that system (LGPL v3).",
+            ].join("\n");
             // Drafts are not reachable by tag, so look through the latest releases.
             const { data: releases } = await github.rest.repos.listReleases({ owner, repo, per_page: 30 });
             const existing = releases.find((r) => r.tag_name === tag);
             if (existing) {
-              if (!existing.draft) core.setFailed(`The release ${tag} is already published.`);
+              if (!existing.draft) {
+                core.setFailed(`The release ${tag} is already published.`);
+                return existing.id;
+              }
+              // The draft release-please created holds the changelog: add the
+              // download table under it (once, so re-runs change nothing).
+              const body = existing.body || "";
+              if (!body.includes("## Download")) {
+                await github.rest.repos.updateRelease({
+                  owner,
+                  repo,
+                  release_id: existing.id,
+                  name: `Taitos ${tag}`,
+                  body: body ? `${body.trim()}\n\n${download}` : download,
+                });
+              }
               return existing.id;
             }
             const { data } = await github.rest.repos.createRelease({
@@ -80,20 +125,7 @@ jobs:
               draft: true,
               prerelease: tag.includes("-"),
               generate_release_notes: true,
-              body: [
-                "## Download",
-                "",
-                "| System | File |",
-                "| --- | --- |",
-                "| macOS, Apple Silicon (M1 and later) | `Taitos_*_aarch64.dmg` |",
-                "| macOS, Intel | `Taitos_*_x64.dmg` |",
-                "| Windows | `Taitos_*_x64-setup.exe` (or the `.msi`) |",
-                "| Linux | `.AppImage`, `.deb` or `.rpm` (video needs the system `ffmpeg` package) |",
-                "",
-                "These builds are not signed yet. On macOS, the first time, right-click the app and choose **Open** (or allow it in System Settings → Privacy & Security). On Windows, SmartScreen may warn you: choose **More info → Run anyway**.",
-                "",
-                "Each `taitos-ffmpeg-<system>-source.tar` archive is the complete source of the FFmpeg shipped in the app for that system (LGPL v3).",
-              ].join("\n"),
+              body: download,
             });
             return data.id;
 
@@ -114,6 +146,8 @@ jobs:
         platform: [darwin-arm64, darwin-x64, win32-x64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -134,7 +168,7 @@ jobs:
           if-no-files-found: error
 
       - name: Keep the source archive (manual run)
-        if: github.ref_type != 'tag'
+        if: needs.create-release.outputs.release_id == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: taitos-ffmpeg-${{ matrix.platform }}-source
@@ -144,7 +178,7 @@ jobs:
           compression-level: 0
 
       - name: Upload the archive to the release
-        if: github.ref_type == 'tag'
+        if: needs.create-release.outputs.release_id != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
@@ -192,6 +226,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Install the Linux build dependencies
         if: runner.os == 'Linux'
@@ -264,4 +300,4 @@ jobs:
           releaseId: ${{ needs.create-release.outputs.release_id }}
           args: --target ${{ matrix.target }}
           retryAttempts: 1
-          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
+          uploadWorkflowArtifacts: ${{ needs.create-release.outputs.release_id == '' }}
