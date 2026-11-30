@@ -53,7 +53,8 @@ Windows, SmartScreen may warn you: choose **More info → Run anyway**.
 
 ## Updates
 
-Taitos checks for a new version a few seconds after it opens, and offers to
+Taitos checks for a new version a few seconds after it opens, then every hour
+while it stays open, and offers to
 install it in a small card; nothing is installed without your click. To look
 again, choose **Check for Updates…** in the Taitos menu (on Windows and Linux,
 in the Help menu). The check

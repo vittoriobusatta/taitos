@@ -131,7 +131,8 @@ The app updates itself with the official
 [updater plugin](https://v2.tauri.app/plugin/updater/) (`tauri-plugin-updater`),
 and restarts with the [process plugin](https://v2.tauri.app/plugin/process/).
 
-- **In the app**: a few seconds after launch, Taitos downloads
+- **In the app**: a few seconds after launch, then every hour while it stays
+  open, and on **Check for Updates…** in the menu, Taitos downloads
   `https://github.com/vittoriobusatta/taitos/releases/latest/download/latest.json`
   (`plugins.updater.endpoints` in `src-tauri/tauri.conf.json`). If it names a
   newer version, a small card offers **Mettre à jour**: the app downloads the
@@ -139,7 +140,8 @@ and restarts with the [process plugin](https://v2.tauri.app/plugin/process/).
   (`ui/components/UpdateBanner.tsx`). Installing restarts the app, so during a
   conversion the card asks first: update at the end of it, or stop it now.
   The check is the only request the app makes; it sends no file, and a
-  failed check (offline) is ignored until the next launch. Development builds (`npm run dev`) never check.
+  failed check (offline) is ignored until the next one (Check for Updates…
+  says so). Development builds (`npm run dev`) never check.
 - **Signature**: every update is signed with a private key that only the
   release workflow has. The app holds the matching public key
   (`plugins.updater.pubkey`) and refuses any file not signed with it. This is

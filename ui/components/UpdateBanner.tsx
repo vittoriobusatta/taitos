@@ -13,6 +13,8 @@ import { color, radius, shadow } from "../kit/tokens.stylex";
 
 /** Waits a moment after launch, so the check never slows the first screen. */
 const CHECK_DELAY_MS = 3000;
+/** Looks again while the app stays open, so a new version shows without a relaunch. */
+const RECHECK_MS = 60 * 60 * 1000;
 /** Gives up on a slow network rather than keep a request open. */
 const CHECK_TIMEOUT_MS = 30_000;
 /** How long the answer to Check for Updates… stays when there is nothing to install. */
@@ -64,8 +66,8 @@ type Notice =
   | { kind: "failed" };
 
 /**
- * Looks for a newer version once, shortly after launch, and offers to install it
- * in a small card in the corner. The check asks GitHub for the latest release's
+ * Looks for a newer version shortly after launch, then every hour while the app
+ * stays open, and offers to install it in a small card in the corner. The check asks GitHub for the latest release's
  * `latest.json` (the `plugins.updater` endpoint in tauri.conf.json); no file and
  * nothing about the user is sent. Every download is checked against the public
  * key in tauri.conf.json before it is installed. Development builds never check.
@@ -121,10 +123,13 @@ export default function UpdateBanner({ converting }: { converting: boolean }) {
     };
 
     const timer = window.setTimeout(() => void lookForUpdate(false), CHECK_DELAY_MS);
+    // Once a version is found, the checks stop (see the top of lookForUpdate).
+    const recheck = window.setInterval(() => void lookForUpdate(false), RECHECK_MS);
     const unlisten = listen("check-updates", () => void lookForUpdate(true)).catch(() => null);
     return () => {
       mounted = false;
       window.clearTimeout(timer);
+      window.clearInterval(recheck);
       void unlisten.then((stop) => stop?.());
     };
   }, []);
