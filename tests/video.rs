@@ -274,7 +274,8 @@ fn never_heavier_than_the_source() {
     )
     .into_owned();
     // An H.264 source squeezed hard. The LGPL FFmpeg shipped with the app has no
-    // libx264: use the system's encoder there (VideoToolbox, Media Foundation).
+    // libx264: use VideoToolbox on macOS. Windows has no encoder that honors a
+    // bitrate, so the test is skipped there (Linux runs it with libx264).
     let has = |name: &str| {
         encoders
             .lines()
@@ -284,12 +285,10 @@ fn never_heavier_than_the_source() {
         &["-c:v", "libx264", "-crf", "40"]
     } else if has("h264_videotoolbox") {
         &["-c:v", "h264_videotoolbox", "-b:v", "150k"]
-    } else if has("h264_mf") {
-        // Without a rate control, Media Foundation ignores the bitrate.
-        &["-c:v", "h264_mf", "-rate_control", "cbr", "-b:v", "150k"]
     } else {
-        assert!(!ffmpeg_required(), "no H.264 encoder in this FFmpeg");
-        eprintln!("No H.264 encoder: test skipped.");
+        // Media Foundation (Windows) ignores the bitrate, CBR or not: its file is
+        // not squeezed, so the test would prove nothing there.
+        eprintln!("No H.264 encoder that honors a bitrate: test skipped.");
         return;
     };
     let made = Command::new(ffmpeg)
@@ -313,7 +312,7 @@ fn never_heavier_than_the_source() {
     let before = std::fs::metadata(&source).unwrap().len();
     // Squeezed means under about 850 kb/s over 6 s: libx264 at CRF 40 gives about
     // 400, the VideoToolbox of CI runners about 750 for 150 asked. More, and the
-    // encoder ignored the bitrate (Media Foundation without CBR gave 1000).
+    // encoder ignored the bitrate.
     assert!(
         before < 650_000,
         "the source is {before} bytes: {squeeze:?} ignored the bitrate"
