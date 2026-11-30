@@ -571,7 +571,7 @@ const thumb = {
   width: 16,
   height: 16,
   borderRadius: radius.full,
-  backgroundColor: color.bg,
+  backgroundColor: "#ffffff",
   boxShadow: `${shadow.knob}, 0 0 0 1px rgba(0, 0, 0, 0.08)`,
 };
 

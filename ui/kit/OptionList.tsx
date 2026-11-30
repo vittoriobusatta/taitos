@@ -70,7 +70,7 @@ const styles = stylex.create({
   bubbleHead: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, fontSize: 12.5, fontWeight: 600 },
   bubbleMeta: { fontFamily: font.mono, fontSize: 11.5, fontWeight: 400, opacity: 0.65, whiteSpace: "nowrap" },
   bubbleText: { marginTop: 2, fontSize: 12.5, lineHeight: 1.4, opacity: 0.85 },
-  bubbleWarning: { opacity: 1, color: "#ffc46b" },
+  bubbleWarning: { opacity: 1, color: color.warningOnInverse },
   arrow: { width: 10, height: 10, right: -5 },
   arrowShape: {
     display: "block",

@@ -33,6 +33,7 @@ Convert images, PDFs and videos on your own computer. Your files never leave it.
 - **In your language:** French, English, Spanish, German and Portuguese
   (Brazil). See [docs/translating.md](docs/translating.md) to fix a
   translation or add a language.
+- **Light or dark:** follows the system, or pick one in the Appearance menu.
 - **Command line:** the image and PDF tools are also a CLI.
 - **MCP server:** a local [Model Context Protocol](https://modelcontextprotocol.io)
   server gives AI agents (Claude, Cursor…) the image and PDF tools. See

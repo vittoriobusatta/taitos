@@ -1219,10 +1219,119 @@ fn language_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Submenu<tauri::W
     Ok(submenu)
 }
 
-/// Tauri's default menu, with the FFmpeg credit in the About window and a
-/// Language menu. On macOS both are in the app menu, the credit as credits; on
-/// other systems the credit is in the Help menu, as comments, and Language is a
-/// menu of its own before Help.
+/// The menu ids of the appearance choices: `appearance:system`, `appearance:dark`…
+const APPEARANCE_ID: &str = "appearance:";
+/// The appearances, with their labels in English until the interface writes them in its language.
+const APPEARANCES: [(&str, &str); 3] = [("system", "System"), ("light", "Light"), ("dark", "Dark")];
+
+/// The Appearance menu, kept to tick the choice and write its labels.
+struct AppearanceMenu(tauri::menu::Submenu<tauri::Wry>);
+
+/// The Appearance menu: follow the system, or always light, or always dark.
+fn appearance_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Submenu<tauri::Wry>> {
+    use tauri::menu::{CheckMenuItem, PredefinedMenuItem, Submenu};
+    let submenu = Submenu::with_id(app, "appearance", "Appearance", true)?;
+    for (index, (choice, label)) in APPEARANCES.into_iter().enumerate() {
+        let id = format!("{APPEARANCE_ID}{choice}");
+        submenu.append(&CheckMenuItem::with_id(
+            app,
+            id,
+            label,
+            true,
+            false,
+            None::<&str>,
+        )?)?;
+        if index == 0 {
+            submenu.append(&PredefinedMenuItem::separator(app)?)?;
+        }
+    }
+    Ok(submenu)
+}
+
+/// Where the appearance chosen in the menu is kept between launches. Rust keeps
+/// it, not the interface, so the window opens in it before the page loads.
+fn appearance_file(app: &AppHandle) -> Option<PathBuf> {
+    app.path()
+        .app_config_dir()
+        .ok()
+        .map(|dir| dir.join("appearance"))
+}
+
+/// The saved appearance: `light`, `dark`, or `system` when none was chosen.
+fn saved_appearance(app: &AppHandle) -> String {
+    appearance_file(app)
+        .and_then(|file| std::fs::read_to_string(file).ok())
+        .map(|text| text.trim().to_string())
+        .filter(|choice| APPEARANCES.iter().any(|(id, _)| id == choice))
+        .unwrap_or_else(|| "system".to_string())
+}
+
+/// Puts the windows, their title bars and the interface (through
+/// `prefers-color-scheme`) in an appearance, and ticks it in the menu.
+fn apply_appearance(app: &AppHandle, choice: &str) {
+    use tauri::Theme;
+    app.set_theme(match choice {
+        "light" => Some(Theme::Light),
+        "dark" => Some(Theme::Dark),
+        _ => None,
+    });
+    let Some(menu) = app.try_state::<AppearanceMenu>() else {
+        return;
+    };
+    for item in menu.0.items().unwrap_or_default() {
+        if let Some(check) = item.as_check_menuitem() {
+            let id = check.id().as_ref().trim_start_matches(APPEARANCE_ID);
+            let _ = check.set_checked(id == choice);
+        }
+    }
+}
+
+/// Keeps and applies an appearance picked in the menu.
+fn choose_appearance(app: &AppHandle, choice: &str) {
+    if let Some(file) = appearance_file(app) {
+        if choice == "system" {
+            let _ = std::fs::remove_file(file);
+        } else if let Some(dir) = file.parent()
+            && std::fs::create_dir_all(dir).is_ok()
+        {
+            let _ = std::fs::write(file, choice);
+        }
+    }
+    apply_appearance(app, choice);
+}
+
+/// Writes the Appearance menu in the interface's language: `labels` are the
+/// labels of System, Light and Dark, in that order.
+#[tauri::command]
+fn show_appearance(
+    menu: tauri::State<AppearanceMenu>,
+    title: String,
+    labels: Vec<String>,
+) -> Result<(), String> {
+    let show = || -> tauri::Result<()> {
+        menu.0.set_text(&title)?;
+        for item in menu.0.items()? {
+            let Some(check) = item.as_check_menuitem() else {
+                continue;
+            };
+            let id = check.id().as_ref().trim_start_matches(APPEARANCE_ID);
+            if let Some(label) = APPEARANCES
+                .iter()
+                .position(|(choice, _)| *choice == id)
+                .and_then(|index| labels.get(index))
+            {
+                check.set_text(label)?;
+            }
+        }
+        Ok(())
+    };
+    show().map_err(|error| error.to_string())
+}
+
+/// Tauri's default menu, with the FFmpeg credit in the About window and the
+/// Language and Appearance menus. On macOS they are in the app menu, the credit
+/// as credits; on other systems the credit is in the Help menu, as comments, and
+/// Language and Appearance are menus of their own before Help.
 fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{AboutMetadata, Menu, PredefinedMenuItem};
     let menu = Menu::default(app)?;
@@ -1240,6 +1349,7 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
         }),
     )?;
     let languages = language_menu(app)?;
+    let appearance = appearance_menu(app)?;
     #[cfg(target_os = "macos")]
     let submenu = menu.items()?.into_iter().next();
     #[cfg(not(target_os = "macos"))]
@@ -1249,11 +1359,22 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
         submenu.insert(&about, 0)?;
         // After About and its separator.
         #[cfg(target_os = "macos")]
-        submenu.insert_items(&[&languages, &PredefinedMenuItem::separator(app)?], 2)?;
+        submenu.insert_items(
+            &[
+                &languages,
+                &appearance,
+                &PredefinedMenuItem::separator(app)?,
+            ],
+            2,
+        )?;
     }
     #[cfg(not(target_os = "macos"))]
-    menu.insert(&languages, menu.items()?.len().saturating_sub(1))?;
+    {
+        let help = menu.items()?.len().saturating_sub(1);
+        menu.insert_items(&[&languages, &appearance], help)?;
+    }
     app.manage(LanguageMenu(languages));
+    app.manage(AppearanceMenu(appearance));
     Ok(menu)
 }
 
@@ -1295,8 +1416,11 @@ fn main() {
         .menu(app_menu)
         // The interface switches language, then shows it in the menu again.
         .on_menu_event(|app, event| {
-            if let Some(choice) = event.id().as_ref().strip_prefix(LANGUAGE_ID) {
+            let id = event.id().as_ref();
+            if let Some(choice) = id.strip_prefix(LANGUAGE_ID) {
                 let _ = app.emit("language-chosen", choice);
+            } else if let Some(choice) = id.strip_prefix(APPEARANCE_ID) {
+                choose_appearance(app, choice);
             }
         })
         .plugin(tauri_plugin_dialog::init())
@@ -1312,6 +1436,8 @@ fn main() {
             {
                 let _ = window.set_title("Taitos (dev)");
             }
+            // The appearance picked in the menu, if any, before the page shows.
+            apply_appearance(app.handle(), &saved_appearance(app.handle()));
             sweep_staging(app.handle());
             // The FFmpeg shipped with the app (see scripts/fetch-ffmpeg.mjs), the only
             // one used on macOS and Windows.
@@ -1334,6 +1460,7 @@ fn main() {
             prefetch_preview,
             reveal_in_folder,
             run_conversion,
+            show_appearance,
             show_language,
             staging_folder,
             thumbnail,

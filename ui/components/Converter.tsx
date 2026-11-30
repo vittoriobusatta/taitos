@@ -39,7 +39,7 @@ import {
   type OptionItem,
   type Status,
 } from "../kit";
-import { color, fileColor, font, motion, radius } from "../kit/tokens.stylex";
+import { color, fileColor, font, motion, radius, shadow } from "../kit/tokens.stylex";
 import { currentLocale } from "../i18n";
 import { errorMessage } from "../i18n/errors";
 import {
@@ -2687,7 +2687,7 @@ const styles = stylex.create({
     objectFit: "cover",
     borderRadius: 8,
     backgroundColor: color.bgHover,
-    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06)",
+    boxShadow: shadow.thumb,
   },
   thumbBadge: {
     position: "absolute",
@@ -2714,8 +2714,8 @@ const styles = stylex.create({
     marginInlineStart: 2,
     paddingInline: 6,
     borderRadius: radius.sm,
-    backgroundColor: "#fdf3cf",
-    color: "#6b5200",
+    backgroundColor: color.trimBg,
+    color: color.trimText,
     fontSize: 12,
     whiteSpace: "nowrap",
   },
@@ -2728,7 +2728,7 @@ const styles = stylex.create({
     backgroundColor: "rgba(255, 255, 255, 0.5)",
     pointerEvents: "none",
   },
-  trimLineKept: { position: "absolute", top: 0, bottom: 0, backgroundColor: "#f2b705" },
+  trimLineKept: { position: "absolute", top: 0, bottom: 0, backgroundColor: color.trim },
   estimateCell: { display: "inline-flex", alignItems: "baseline", gap: 8, color: color.text },
   rowActions: { display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 2 },
   addMore: {
@@ -2915,7 +2915,7 @@ const styles = stylex.create({
     zIndex: 10,
     padding: 16,
     display: "flex",
-    backgroundColor: "rgba(255, 255, 255, 0.82)",
+    backgroundColor: color.scrim,
     pointerEvents: "none",
   },
   overlayZone: {
@@ -2945,13 +2945,13 @@ const styles = stylex.create({
     paddingInlineStart: 14,
     paddingInlineEnd: 6,
     borderRadius: radius.lg,
-    backgroundColor: "#262626",
-    color: color.onInverse,
+    backgroundColor: color.toast,
+    color: "#ffffff",
     fontSize: 13,
-    boxShadow: "0 0 0 1px #0f0f0f, 0 8px 24px rgba(0, 0, 0, 0.18)",
+    boxShadow: `0 0 0 1px ${color.toastRing}, 0 8px 24px rgba(0, 0, 0, 0.18)`,
   },
   toastAction: {
-    color: color.onInverse,
+    color: "#ffffff",
     backgroundColor: { default: "transparent", ":hover": "rgba(255, 255, 255, 0.1)", ":active": "rgba(255, 255, 255, 0.14)" },
   },
 
@@ -2966,7 +2966,7 @@ const styles = stylex.create({
     borderRadius: 6,
     overflow: "hidden",
     backgroundColor: "#1f1f1f",
-    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06)",
+    boxShadow: shadow.thumb,
   },
   videoThumb: { width: "100%", height: "100%", objectFit: "cover" },
   duration: {

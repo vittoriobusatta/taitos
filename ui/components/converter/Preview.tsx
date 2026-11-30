@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { Icon, Spinner } from "../../kit";
-import { color, font, radius } from "../../kit/tokens.stylex";
+import { color, font, radius, shadow } from "../../kit/tokens.stylex";
 import {
   imageRequest,
   type ExportContext,
@@ -473,8 +473,10 @@ const styles = stylex.create({
     aspectRatio: "var(--ratio)",
     overflow: "hidden",
     borderRadius: radius.md,
-    backgroundColor: "#fff",
-    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.08), 0 8px 24px -8px rgba(0, 0, 0, 0.2)",
+    backgroundColor: color.canvas,
+    backgroundImage: color.canvasPattern,
+    backgroundSize: "16px 16px",
+    boxShadow: shadow.frame,
     cursor: "ew-resize",
     touchAction: "none",
     userSelect: "none",
@@ -525,7 +527,7 @@ const styles = stylex.create({
     borderRadius: radius.full,
     backgroundColor: "#fff",
     boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.2)",
-    color: color.text,
+    color: "#171717",
   },
   tag: {
     position: "absolute",
@@ -560,8 +562,8 @@ const styles = stylex.create({
     width: 28,
     height: 28,
     borderRadius: radius.full,
-    backgroundColor: "rgba(255, 255, 255, 0.9)",
-    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.08)",
+    backgroundColor: color.bg,
+    boxShadow: shadow.ring,
     color: color.textSecondary,
     pointerEvents: "none",
   },

@@ -40,11 +40,11 @@ const styles = stylex.create({
    * the Kbd keycap. Pressing removes the edge and moves the button down 1px.
    */
   primary: {
-    backgroundColor: { default: "#262626", ":hover": "#333333", ":active": "#1c1c1c" },
-    color: color.onInverse,
+    backgroundColor: { default: color.primary, ":hover": color.primaryHover, ":active": color.primaryActive },
+    color: color.onPrimary,
     boxShadow: {
-      default: "0 0 0 1px #0f0f0f, inset 0 -2px 0 #000000, inset 0 1px 0 rgba(255, 255, 255, 0.1)",
-      ":active": "0 0 0 1px #0f0f0f, inset 0 1px 2px rgba(0, 0, 0, 0.5)",
+      default: `0 0 0 1px ${color.primaryRing}, inset 0 -2px 0 ${color.primaryEdge}, inset 0 1px 0 ${color.primaryGloss}`,
+      ":active": `0 0 0 1px ${color.primaryRing}, inset 0 1px 2px rgba(0, 0, 0, 0.5)`,
     },
     transform: { default: "none", ":active": "translateY(1px)" },
   },
@@ -52,26 +52,26 @@ const styles = stylex.create({
     backgroundColor: { default: color.bg, ":hover": color.bgHover, ":active": color.bgActive },
     color: color.text,
     boxShadow: {
-      default: "inset 0 0 0 1px rgba(0, 0, 0, 0.11), inset 0 -2px 0 rgba(0, 0, 0, 0.07), 0 1px 1px rgba(0, 0, 0, 0.04)",
-      ":hover": "inset 0 0 0 1px rgba(0, 0, 0, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.09), 0 1px 1px rgba(0, 0, 0, 0.05)",
-      ":active": "inset 0 0 0 1px rgba(0, 0, 0, 0.13), inset 0 1px 1px rgba(0, 0, 0, 0.07)",
+      default: `inset 0 0 0 1px ${color.edgeStrong}, inset 0 -2px 0 ${color.edgeBottom}, 0 1px 1px rgba(0, 0, 0, 0.04)`,
+      ":hover": `inset 0 0 0 1px ${color.edgeHover}, inset 0 -2px 0 ${color.edgeBottomHover}, 0 1px 1px rgba(0, 0, 0, 0.05)`,
+      ":active": `inset 0 0 0 1px ${color.edgePressed}, inset 0 1px 1px ${color.edgeBottom}`,
     },
     transform: { default: "none", ":active": "translateY(1px)" },
   },
   ghost: {
-    backgroundColor: { default: "transparent", ":hover": "rgba(0, 0, 0, 0.045)", ":active": "rgba(0, 0, 0, 0.07)" },
+    backgroundColor: { default: "transparent", ":hover": color.wash, ":active": color.washStrong },
     color: color.text,
     boxShadow: {
       default: "none",
-      ":hover": "inset 0 -1.5px 0 rgba(0, 0, 0, 0.06)",
-      ":active": "inset 0 1px 1px rgba(0, 0, 0, 0.06)",
+      ":hover": `inset 0 -1.5px 0 ${color.edgeBottomSoft}`,
+      ":active": `inset 0 1px 1px ${color.edgeBottomSoft}`,
     },
     transform: { default: "none", ":active": "translateY(1px)" },
   },
   /** Solid red, white text, same edge as primary. */
   danger: {
-    backgroundColor: { default: color.danger, ":hover": "#e23c42", ":active": "#c4282e" },
-    color: color.onInverse,
+    backgroundColor: { default: color.danger, ":hover": color.dangerHover, ":active": color.dangerActive },
+    color: "#ffffff",
     boxShadow: {
       default: "0 0 0 1px #a81f25, inset 0 -2px 0 #9e1d22, inset 0 1px 0 rgba(255, 255, 255, 0.16)",
       ":active": "0 0 0 1px #a81f25, inset 0 1px 2px rgba(0, 0, 0, 0.3)",
@@ -93,8 +93,8 @@ const styles = stylex.create({
 
 /** Disabled buttons lose their edge so they read as flat. */
 const disabledEdge = stylex.create({
-  primary: { boxShadow: "0 0 0 1px #0f0f0f" },
-  secondary: { boxShadow: "inset 0 0 0 1px rgba(0, 0, 0, 0.1)" },
+  primary: { boxShadow: `0 0 0 1px ${color.primaryRing}` },
+  secondary: { boxShadow: `inset 0 0 0 1px ${color.edge}` },
   ghost: { boxShadow: "none", backgroundColor: "transparent" },
   danger: { boxShadow: "0 0 0 1px #a81f25" },
 });
@@ -160,7 +160,7 @@ const iconStyles = stylex.create({
     padding: 0,
     borderWidth: 0,
     borderRadius: radius.md,
-    backgroundColor: { default: "transparent", ":hover": "rgba(0, 0, 0, 0.05)" },
+    backgroundColor: { default: "transparent", ":hover": color.washIcon },
     color: { default: color.textMuted, ":hover": color.text },
     cursor: "pointer",
     transitionProperty: "background-color, color",
