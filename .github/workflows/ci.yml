@@ -108,7 +108,7 @@ jobs:
         shell: bash
         run: |
           node scripts/fetch-ffmpeg.mjs
-          echo "PROJECT_X_FFMPEG_DIR=$GITHUB_WORKSPACE/src-tauri/ffmpeg" >> "$GITHUB_ENV"
+          echo "TAITOS_FFMPEG_DIR=$GITHUB_WORKSPACE/src-tauri/ffmpeg" >> "$GITHUB_ENV"
 
       # The `ci` Cargo profile (Cargo.toml) compiles Taitos itself unoptimized:
       # 15 s instead of 1 min 45 s, for about the same total test time.
@@ -159,4 +159,4 @@ jobs:
         run: npm run notices
 
       - name: Clippy
-        run: cargo clippy -p project-x-desktop --all-targets -- -D warnings
+        run: cargo clippy -p taitos-desktop --all-targets -- -D warnings

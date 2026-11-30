@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
-use project_x::conversion::{Collision, Format, Metadata};
+use taitos::conversion::{Collision, Format, Metadata};
 
 #[derive(Parser)]
 #[command(about = "Taitos: convert images and PDFs locally.")]

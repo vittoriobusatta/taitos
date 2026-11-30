@@ -1,6 +1,6 @@
 # Local MCP server
 
-`project-x-mcp` gives AI agents (Claude Desktop, Claude Code, Cursor…) the Taitos image and
+`taitos-mcp` gives AI agents (Claude Desktop, Claude Code, Cursor…) the Taitos image and
 PDF tools through the [Model Context Protocol](https://modelcontextprotocol.io).
 It is built on the official Rust SDK ([`rmcp`](https://github.com/modelcontextprotocol/rust-sdk))
 and speaks MCP over **stdio**: the agent's application starts the binary as a child process.
@@ -27,12 +27,16 @@ agent passes `overwrite: true`, and an output folder must be new.
 ## Install
 
 ```bash
-cargo install --path . --features mcp --bin project-x-mcp
+cargo install --path . --features mcp --bin taitos-mcp
 ```
 
-The binary is then in `~/.cargo/bin/project-x-mcp` (`%USERPROFILE%\.cargo\bin\project-x-mcp.exe`
-on Windows). Without installing: `cargo build --release --features mcp --bin project-x-mcp`, then
-use `target/release/project-x-mcp`.
+The binary is then in `~/.cargo/bin/taitos-mcp` (`%USERPROFILE%\.cargo\bin\taitos-mcp.exe`
+on Windows). Without installing: `cargo build --release --features mcp --bin taitos-mcp`, then
+use `target/release/taitos-mcp`.
+
+> **Renamed in 0.3.0.** The binary used to be called `project-x-mcp`. If an agent is already
+> set up with it, reinstall with the command above, point its `command` at `taitos-mcp`, and
+> remove the old `~/.cargo/bin/project-x-mcp` (`cargo uninstall project_x`).
 
 ### Restrict access to some folders
 
@@ -40,7 +44,7 @@ By default the server can read and write anywhere the user can. With `--allow`
 (repeatable), it refuses any path outside these folders, including through `..` or a symbolic link:
 
 ```bash
-project-x-mcp --allow ~/Documents --allow ~/Downloads
+taitos-mcp --allow ~/Documents --allow ~/Downloads
 ```
 
 In the configurations below, add these options to `args`. The applications do not go
@@ -56,7 +60,7 @@ Settings → Developer → Edit Config, or directly the file
 {
   "mcpServers": {
     "taitos": {
-      "command": "/Users/you/.cargo/bin/project-x-mcp",
+      "command": "/Users/you/.cargo/bin/taitos-mcp",
       "args": ["--allow", "/Users/you/Documents"]
     }
   }
@@ -68,7 +72,7 @@ Restart Claude Desktop; the tools appear in the conversation's tools menu.
 ## Claude Code
 
 ```bash
-claude mcp add taitos -- /Users/you/.cargo/bin/project-x-mcp --allow /Users/you/Documents
+claude mcp add taitos -- /Users/you/.cargo/bin/taitos-mcp --allow /Users/you/Documents
 ```
 
 Add `--scope user` to have it in every project, or `--scope project` to write it
@@ -82,7 +86,7 @@ In `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (this project):
 {
   "mcpServers": {
     "taitos": {
-      "command": "/Users/you/.cargo/bin/project-x-mcp",
+      "command": "/Users/you/.cargo/bin/taitos-mcp",
       "args": ["--allow", "/Users/you/Documents"]
     }
   }
@@ -99,6 +103,6 @@ cargo test --features mcp --test mcp
 
 The tests drive the server the way a client would: JSON-RPC messages over the stdio
 transport (handshake, `tools/list`, `tools/call`). To try it by hand:
-`npx @modelcontextprotocol/inspector target/debug/project-x-mcp`.
+`npx @modelcontextprotocol/inspector target/debug/taitos-mcp`.
 
 The server writes its diagnostics to stderr only: stdout is reserved for MCP messages.

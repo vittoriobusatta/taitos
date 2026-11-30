@@ -19,7 +19,7 @@
         {
           "type": "toml",
           "path": "Cargo.lock",
-          "jsonpath": "$.package[?(@.name.value == 'project_x' || @.name.value == 'project-x-desktop')].version"
+          "jsonpath": "$.package[?(@.name.value == 'taitos' || @.name.value == 'taitos-desktop')].version"
         }
       ]
     }

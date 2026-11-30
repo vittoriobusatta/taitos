@@ -1,4 +1,4 @@
-//! The `project_x` command line, run as a user would: real process, real files,
+//! The `taitos` command line, run as a user would: real process, real files,
 //! exit codes and messages checked.
 
 use std::{fs, path::Path};
@@ -8,7 +8,7 @@ use image::{Rgb, RgbImage};
 use predicates::prelude::*;
 
 fn cli() -> Command {
-    Command::new(assert_cmd::cargo::cargo_bin!("project_x"))
+    Command::new(assert_cmd::cargo::cargo_bin!("taitos"))
 }
 
 fn write_image(path: &Path, width: u32, height: u32) {
@@ -201,7 +201,7 @@ fn images_become_one_pdf_and_a_pdf_becomes_images() {
         .arg(&pdf)
         .assert()
         .success();
-    assert_eq!(project_x::conversion::page_count(&pdf).unwrap(), 2);
+    assert_eq!(taitos::conversion::page_count(&pdf).unwrap(), 2);
 
     cli().arg(&pdf).args(["--format", "png"]).assert().success();
     let pages = work.path().join("album-pages");
@@ -213,7 +213,7 @@ fn images_become_one_pdf_and_a_pdf_becomes_images() {
     cli().arg(&pdf).arg("--compress").assert().success();
     assert_eq!(fs::read(&pdf).unwrap(), before);
     assert_eq!(
-        project_x::conversion::page_count(&work.path().join("album-compressed.pdf")).unwrap(),
+        taitos::conversion::page_count(&work.path().join("album-compressed.pdf")).unwrap(),
         2
     );
 }

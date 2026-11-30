@@ -7,7 +7,7 @@
 
 use std::{path::Path, process::Command};
 
-use project_x::conversion::{ffmpeg_path, thumbnail, video_available};
+use taitos::conversion::{ffmpeg_path, thumbnail, video_available};
 
 /// The major version of the FFmpeg the library uses, when it says one:
 /// `ffmpeg version 6.1.1-3ubuntu5` or `ffmpeg version n7.1` give 6 and 7.

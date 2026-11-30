@@ -5,7 +5,7 @@ use std::process::ExitCode;
 use clap::Parser;
 
 use cli::OptionsArgs;
-use project_x::conversion::{self, Collision, ConversionOutcome, ExportOptions};
+use taitos::conversion::{self, Collision, ConversionOutcome, ExportOptions};
 
 fn main() -> ExitCode {
     let args = OptionsArgs::parse();

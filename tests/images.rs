@@ -7,12 +7,12 @@ use std::{
 };
 
 use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
-use project_x::conversion::{
+use proptest::prelude::*;
+use rstest::rstest;
+use taitos::conversion::{
     Collision, ConversionOutcome, ExportOptions, Format, ImageOptions, NameParts, convert,
     convert_with_options, fit_size, image_size, page_count, render_name,
 };
-use proptest::prelude::*;
-use rstest::rstest;
 
 /// A 64 × 48 picture with a gradient, so encoders have real work to do.
 fn sample() -> RgbImage {

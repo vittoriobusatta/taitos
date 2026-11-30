@@ -11,7 +11,7 @@ use std::{
     },
 };
 
-use project_x::conversion::{
+use taitos::conversion::{
     AudioTrack, Collision, VideoOptions, VideoOutput, VideoProgress, convert_videos, ffmpeg_path,
     thumbnail, video_available, video_info,
 };
@@ -61,7 +61,7 @@ fn run(
     inputs: &[PathBuf],
     options: &VideoOptions,
     output: &Path,
-) -> (project_x::conversion::VideoReport, Vec<VideoProgress>) {
+) -> (taitos::conversion::VideoReport, Vec<VideoProgress>) {
     let events = Mutex::new(Vec::new());
     let report = convert_videos(
         inputs,
