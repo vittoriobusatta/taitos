@@ -416,12 +416,14 @@ function ImageTab({
         </div>
       ) : null}
       {features.lossless ? (
-        <SwitchRow
-          label={t`Sans perte`}
-          description={t`Pixels identiques. Bien pour du texte net.`}
-          checked={image.lossless}
-          onCheckedChange={(next) => onChange({ lossless: next })}
-        />
+        <div {...stylex.props(styles.ruled)}>
+          <SwitchRow
+            label={t`Sans perte`}
+            description={t`Pixels identiques. Bien pour du texte net.`}
+            checked={image.lossless}
+            onCheckedChange={(next) => onChange({ lossless: next })}
+          />
+        </div>
       ) : null}
     </>
   );
@@ -636,6 +638,13 @@ const styles = stylex.create({
   },
   panel: { display: "flex", flexDirection: "column", gap: 16, minWidth: 0 },
   group: { display: "flex", flexDirection: "column", gap: 8, minWidth: 0 },
+  /** A block set apart from the sliders above it by a rule, like the "Mode rapide" row. */
+  ruled: {
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopStyle: "solid",
+    borderTopColor: color.borderSubtle,
+  },
   label: {
     display: "flex",
     alignItems: "center",
