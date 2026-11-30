@@ -327,7 +327,7 @@ impl Tools {
             .any(|line| line.split_whitespace().nth(1) == Some(encoder));
         // The Windows FFmpeg shipped with the app has a libvpx built without runtime CPU
         // detection: it uses AVX-512 everywhere, and stops with an illegal instruction
-        // (0xC000001D) on most processors. Listed is not enough: a few frames are tried.
+        // (0xC000001D) on most processors. Listed is not enough: ten frames are encoded the way a conversion does.
         listed && (encoder != "libvpx-vp9" || *self.vp9.get_or_init(|| self.encodes_vp9()))
     }
 
@@ -340,11 +340,17 @@ impl Tools {
                 "-f",
                 "lavfi",
                 "-i",
-                "testsrc2=size=64x64:rate=10",
+                "testsrc2=size=640x360:rate=30",
                 "-frames:v",
-                "3",
+                "10",
                 "-c:v",
                 "libvpx-vp9",
+                "-b:v",
+                "1000k",
+                "-crf",
+                "32",
+                "-pix_fmt",
+                "yuv420p",
                 "-row-mt",
                 "1",
                 "-deadline",
