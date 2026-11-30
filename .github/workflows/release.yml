@@ -108,7 +108,12 @@ jobs:
             ].join("\n");
             // Drafts are not reachable by tag, so look through the latest releases.
             const { data: releases } = await github.rest.repos.listReleases({ owner, repo, per_page: 30 });
-            const existing = releases.find((r) => r.tag_name === tag);
+            // Editing a draft without its tag_name detaches it from the tag
+            // (GitHub renames it untagged-…), so also recognise a draft of
+            // this version by its name, and always send the tag back.
+            const existing =
+              releases.find((r) => r.tag_name === tag) ||
+              releases.find((r) => r.draft && [tag, `Taitos ${tag}`].includes(r.name));
             if (existing) {
               if (!existing.draft) {
                 core.setFailed(`The release ${tag} is already published.`);
@@ -117,15 +122,14 @@ jobs:
               // The draft release-please created holds the changelog: add the
               // download table under it (once, so re-runs change nothing).
               const body = existing.body || "";
-              if (!body.includes("## Download")) {
-                await github.rest.repos.updateRelease({
-                  owner,
-                  repo,
-                  release_id: existing.id,
-                  name: `Taitos ${tag}`,
-                  body: body ? `${body.trim()}\n\n${download}` : download,
-                });
-              }
+              await github.rest.repos.updateRelease({
+                owner,
+                repo,
+                release_id: existing.id,
+                tag_name: tag,
+                name: `Taitos ${tag}`,
+                body: body.includes("## Download") ? body : body ? `${body.trim()}\n\n${download}` : download,
+              });
               return existing.id;
             }
             const { data } = await github.rest.repos.createRelease({
@@ -226,8 +230,12 @@ jobs:
             runner: macos-latest
             target: aarch64-apple-darwin
             ffmpeg: darwin-arm64
+          # Native Intel runner: the Apple Silicon pool (macos-latest) is
+          # often short of machines, and two jobs waiting on it at once can
+          # time out. GitHub keeps macos-15-intel until August 2027; then go
+          # back to cross-compiling on macos-latest.
           - name: macOS Intel
-            runner: macos-latest
+            runner: macos-15-intel
             target: x86_64-apple-darwin
             ffmpeg: darwin-x64
           - name: Windows x64
