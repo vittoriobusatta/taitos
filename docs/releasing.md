@@ -8,7 +8,7 @@ The installers are built on GitHub by
 | System | Built on | Installers |
 | --- | --- | --- |
 | macOS, Apple Silicon | `macos-latest` | `.dmg`, `.app.tar.gz` |
-| macOS, Intel | `macos-latest` (cross-compiled) | `.dmg`, `.app.tar.gz` |
+| macOS, Intel | `macos-15-intel` | `.dmg`, `.app.tar.gz` |
 | Windows x64 | `windows-latest` | `-setup.exe` (NSIS), `.msi` |
 | Linux x64 | `ubuntu-22.04` | `.AppImage`, `.deb`, `.rpm` |
 
