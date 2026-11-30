@@ -136,7 +136,9 @@ impl ExportOptions {
     pub(super) fn legacy(format: Format, quality: Option<u8>) -> Self {
         Self {
             image: ImageOptions {
-                quality: quality.unwrap_or(if format == Format::Jpg { 85 } else { 75 }).max(1),
+                quality: quality
+                    .unwrap_or(if format == Format::Jpg { 85 } else { 75 })
+                    .max(1),
                 // WebP without a quality was always lossless.
                 lossless: format == Format::Webp && quality.is_none(),
                 ..ImageOptions::default()
@@ -204,6 +206,23 @@ pub fn render_name(pattern: &str, parts: &NameParts) -> String {
     }
     name.push_str(rest);
 
+    let clean = file_name(&name);
+    if !clean.is_empty() {
+        return clean;
+    }
+    // The input's own name, cleaned the same way: `. .png` must not give a hidden file either.
+    let stem = file_name(parts.stem);
+    if stem.is_empty() {
+        "image".into()
+    } else {
+        stem
+    }
+}
+
+/// `name` with the characters a file name cannot hold replaced by `-`, and
+/// without spaces and dots at its ends, in any mix (`. .x` would otherwise
+/// give the hidden file `.x`).
+fn file_name(name: &str) -> String {
     let clean: String = name
         .chars()
         .map(|char| {
@@ -214,12 +233,9 @@ pub fn render_name(pattern: &str, parts: &NameParts) -> String {
             }
         })
         .collect();
-    let clean = clean.trim().trim_matches('.').trim();
-    if clean.is_empty() {
-        parts.stem.to_string()
-    } else {
-        clean.to_string()
-    }
+    clean
+        .trim_matches(|char: char| char == '.' || char.is_whitespace())
+        .to_string()
 }
 
 fn uses_width(pattern: &str) -> bool {
@@ -329,7 +345,14 @@ pub(super) fn export_image(
     let name = early.unwrap_or_else(|| name_for(bytes.width));
     let mut file = tempfile::NamedTempFile::new_in(folder)?;
     file.write_all(&bytes.data)?;
-    let written = persist(file.into_temp_path(), folder, &name, extension, export.collision, input)?;
+    let written = persist(
+        file.into_temp_path(),
+        folder,
+        &name,
+        extension,
+        export.collision,
+        input,
+    )?;
     Ok(written.map(|_| bytes.data.len() as u64))
 }
 
@@ -433,7 +456,11 @@ pub fn image_size(path: &Path) -> Option<(u32, u32)> {
             | Orientation::Rotate90FlipH
             | Orientation::Rotate270FlipH
     );
-    Some(if turned { (height, width) } else { (width, height) })
+    Some(if turned {
+        (height, width)
+    } else {
+        (width, height)
+    })
 }
 
 // ---------------------------------------------------------------- metadata
@@ -635,9 +662,12 @@ fn set_tags(encoder: &mut impl ImageEncoder, tags: &Tags) {
     }
 }
 
-fn encode_webp(image: &DynamicImage, options: &ImageOptions, tags: &Tags) -> ConversionResult<Vec<u8>> {
-    let mut config =
-        webp::WebPConfig::new().map_err(|()| "Could not set up the WebP encoder.")?;
+fn encode_webp(
+    image: &DynamicImage,
+    options: &ImageOptions,
+    tags: &Tags,
+) -> ConversionResult<Vec<u8>> {
+    let mut config = webp::WebPConfig::new().map_err(|()| "Could not set up the WebP encoder.")?;
     config.method = i32::from(options.effort.min(6));
     if options.lossless {
         config.lossless = 1;
@@ -773,11 +803,15 @@ static SOURCES: Mutex<Vec<Arc<Cached>>> = Mutex::new(Vec::new());
 const CACHED_SOURCES: usize = 4;
 
 fn locked<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    mutex
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 fn cached(path: &Path) -> ConversionResult<Arc<Cached>> {
-    let modified = std::fs::metadata(path).and_then(|meta| meta.modified()).ok();
+    let modified = std::fs::metadata(path)
+        .and_then(|meta| meta.modified())
+        .ok();
     if let Some(found) = locked(&SOURCES)
         .iter()
         .find(|entry| entry.path == path && entry.modified == modified)
@@ -840,7 +874,12 @@ pub fn preview_source(input: &Path) -> ConversionResult<Arc<Vec<u8>>> {
     }
     let view = entry.original_view();
     let mut png = Vec::new();
-    PngEncoder::new_with_quality(&mut png, png::CompressionType::Fast, png::FilterType::Adaptive).write_image(
+    PngEncoder::new_with_quality(
+        &mut png,
+        png::CompressionType::Fast,
+        png::FilterType::Adaptive,
+    )
+    .write_image(
         view.to_rgba8().as_raw(),
         view.width(),
         view.height(),
@@ -890,7 +929,10 @@ pub fn preview(input: &Path, format: Format, options: &ImageOptions) -> Conversi
     } else {
         // Bigger images hold less detail per pixel: scale a bit below linear.
         let ratio = pixels as f64 / (u64::from(view_width) * u64::from(view_height)) as f64;
-        ((output.len() as f64 * ratio.powf(0.9)) as u64 + tags.len(), false)
+        (
+            (output.len() as f64 * ratio.powf(0.9)) as u64 + tags.len(),
+            false,
+        )
     };
 
     Ok(Preview {
@@ -963,7 +1005,10 @@ mod tests {
     fn name_pattern_tokens() {
         assert_eq!(render_name("{nom}", &parts("photo", 1, 3)), "photo");
         assert_eq!(
-            render_name("{nom}-{n}-{date}-{largeur}-{qualité}", &parts("photo", 2, 3)),
+            render_name(
+                "{nom}-{n}-{date}-{largeur}-{qualité}",
+                &parts("photo", 2, 3)
+            ),
             "photo-02-2026-11-27-1920-75"
         );
         assert_eq!(render_name("img-{n}", &parts("a", 7, 150)), "img-007");
@@ -976,7 +1021,10 @@ mod tests {
         assert!(!uses_width("{name}-{n}"));
         // A stem that looks like a token is not expanded again.
         assert_eq!(render_name("{nom}-x", &parts("{n}", 1, 1)), "{n}-x");
-        assert_eq!(render_name("{inconnu}-{nom", &parts("a", 1, 1)), "{inconnu}-{nom");
+        assert_eq!(
+            render_name("{inconnu}-{nom", &parts("a", 1, 1)),
+            "{inconnu}-{nom"
+        );
         assert_eq!(render_name("a/b:c", &parts("a", 1, 1)), "a-b-c");
         assert_eq!(render_name("  ", &parts("photo", 1, 1)), "photo");
     }
@@ -995,40 +1043,89 @@ mod tests {
         std::fs::write(&input, b"source").unwrap();
         std::fs::write(folder.join("photo.webp"), b"old").unwrap();
 
-        let renamed = persist(temp_with(folder, b"new").into_temp_path(), folder, "photo", "webp", Collision::Rename, &input)
-            .unwrap()
-            .unwrap();
+        let renamed = persist(
+            temp_with(folder, b"new").into_temp_path(),
+            folder,
+            "photo",
+            "webp",
+            Collision::Rename,
+            &input,
+        )
+        .unwrap()
+        .unwrap();
         assert_eq!(renamed, folder.join("photo-2.webp"));
-        let again = persist(temp_with(folder, b"new").into_temp_path(), folder, "photo", "webp", Collision::Rename, &input)
-            .unwrap()
-            .unwrap();
+        let again = persist(
+            temp_with(folder, b"new").into_temp_path(),
+            folder,
+            "photo",
+            "webp",
+            Collision::Rename,
+            &input,
+        )
+        .unwrap()
+        .unwrap();
         assert_eq!(again, folder.join("photo-3.webp"));
 
-        let skipped =
-            persist(temp_with(folder, b"new").into_temp_path(), folder, "photo", "webp", Collision::Skip, &input).unwrap();
+        let skipped = persist(
+            temp_with(folder, b"new").into_temp_path(),
+            folder,
+            "photo",
+            "webp",
+            Collision::Skip,
+            &input,
+        )
+        .unwrap();
         assert_eq!(skipped, None);
         assert_eq!(std::fs::read(folder.join("photo.webp")).unwrap(), b"old");
 
-        assert!(persist(temp_with(folder, b"new").into_temp_path(), folder, "photo", "webp", Collision::Fail, &input).is_err());
+        assert!(
+            persist(
+                temp_with(folder, b"new").into_temp_path(),
+                folder,
+                "photo",
+                "webp",
+                Collision::Fail,
+                &input
+            )
+            .is_err()
+        );
 
-        let replaced =
-            persist(temp_with(folder, b"new").into_temp_path(), folder, "photo", "webp", Collision::Replace, &input)
-                .unwrap()
-                .unwrap();
+        let replaced = persist(
+            temp_with(folder, b"new").into_temp_path(),
+            folder,
+            "photo",
+            "webp",
+            Collision::Replace,
+            &input,
+        )
+        .unwrap()
+        .unwrap();
         assert_eq!(replaced, folder.join("photo.webp"));
         assert_eq!(std::fs::read(&replaced).unwrap(), b"new");
 
         // Replace never overwrites the input it was made from.
-        let beside = persist(temp_with(folder, b"new").into_temp_path(), folder, "input", "png", Collision::Replace, &input)
-            .unwrap()
-            .unwrap();
+        let beside = persist(
+            temp_with(folder, b"new").into_temp_path(),
+            folder,
+            "input",
+            "png",
+            Collision::Replace,
+            &input,
+        )
+        .unwrap()
+        .unwrap();
         assert_eq!(beside, folder.join("input-2.png"));
         assert_eq!(std::fs::read(&input).unwrap(), b"source");
     }
 
     fn gradient(alpha: bool) -> DynamicImage {
         let image = image::RgbaImage::from_fn(64, 40, |x, y| {
-            image::Rgba([(x * 4) as u8, (y * 6) as u8, ((x + y) * 2) as u8, if alpha { (x * 3) as u8 } else { 255 }])
+            image::Rgba([
+                (x * 4) as u8,
+                (y * 6) as u8,
+                ((x + y) * 2) as u8,
+                if alpha { (x * 3) as u8 } else { 255 },
+            ])
         });
         if alpha {
             DynamicImage::ImageRgba8(image)
@@ -1047,7 +1144,8 @@ mod tests {
                 ..ImageOptions::default()
             };
             let bytes = encode(&image, Format::Webp, &options, &Tags::default()).unwrap();
-            let decoded = image::load_from_memory_with_format(&bytes, image::ImageFormat::WebP).unwrap();
+            let decoded =
+                image::load_from_memory_with_format(&bytes, image::ImageFormat::WebP).unwrap();
             assert_eq!(decoded.to_rgba8(), image.to_rgba8());
         }
     }
@@ -1056,10 +1154,18 @@ mod tests {
     fn effort_and_quality_change_the_output() {
         let image = gradient(false);
         let size = |options: ImageOptions| {
-            encode(&image, Format::Webp, &options, &Tags::default()).unwrap().len()
+            encode(&image, Format::Webp, &options, &Tags::default())
+                .unwrap()
+                .len()
         };
-        let low = size(ImageOptions { quality: 10, ..ImageOptions::default() });
-        let high = size(ImageOptions { quality: 95, ..ImageOptions::default() });
+        let low = size(ImageOptions {
+            quality: 10,
+            ..ImageOptions::default()
+        });
+        let high = size(ImageOptions {
+            quality: 95,
+            ..ImageOptions::default()
+        });
         assert!(low < high);
     }
 
@@ -1068,7 +1174,10 @@ mod tests {
         let date = *b"2024:06:01 10:20:30";
         let exif = minimal_exif(Some(&date));
         assert_eq!(capture_date(&exif), Some(date));
-        assert_eq!(Orientation::from_exif_chunk(&exif), Some(Orientation::NoTransforms));
+        assert_eq!(
+            Orientation::from_exif_chunk(&exif),
+            Some(Orientation::NoTransforms)
+        );
         assert_eq!(capture_date(&minimal_exif(None)), None);
 
         // The metadata survives in WebP, JPEG and PNG output.
@@ -1078,7 +1187,8 @@ mod tests {
         };
         for format in [Format::Webp, Format::Jpg, Format::Png] {
             for alpha in [false, true] {
-                let bytes = encode(&gradient(alpha), format, &ImageOptions::default(), &tags).unwrap();
+                let bytes =
+                    encode(&gradient(alpha), format, &ImageOptions::default(), &tags).unwrap();
                 let mut decoder = ImageReader::new(io::Cursor::new(&bytes))
                     .with_guessed_format()
                     .unwrap()
@@ -1110,7 +1220,10 @@ mod tests {
         // Cached: the same bytes come back without encoding again.
         assert!(Arc::ptr_eq(&png, &preview_source(&path).unwrap()));
 
-        let options = ImageOptions { max_side: 1000, ..ImageOptions::default() };
+        let options = ImageOptions {
+            max_side: 1000,
+            ..ImageOptions::default()
+        };
         let after = preview(&path, Format::Webp, &options).unwrap();
         assert_eq!((after.width, after.height), (1000, 500));
         assert_eq!((after.source_width, after.source_height), (2400, 1200));

@@ -12,7 +12,9 @@ fn main() {
 /// file every time.
 fn remove_copied_ffmpeg() {
     // OUT_DIR is target/<profile>/build/<crate>-<hash>/out.
-    let Some(target) = env::var_os("OUT_DIR").and_then(|out| PathBuf::from(out).ancestors().nth(3).map(PathBuf::from)) else {
+    let Some(target) = env::var_os("OUT_DIR")
+        .and_then(|out| PathBuf::from(out).ancestors().nth(3).map(PathBuf::from))
+    else {
         return;
     };
     for name in ["ffmpeg", "ffprobe", "ffmpeg.exe", "ffprobe.exe"] {

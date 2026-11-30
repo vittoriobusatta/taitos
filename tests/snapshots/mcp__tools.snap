@@ -1,0 +1,564 @@
+---
+source: tests/mcp.rs
+expression: tools
+---
+[
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "openWorldHint": false,
+      "title": "Compress PDF"
+    },
+    "description": "Make a PDF smaller, optionally down to a target size.",
+    "inputSchema": {
+      "$defs": {
+        "Level": {
+          "enum": [
+            "light",
+            "balanced",
+            "strong"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "input": {
+          "description": "Absolute path of the PDF.",
+          "type": "string"
+        },
+        "level": {
+          "$ref": "#/$defs/Level",
+          "description": "How hard to compress: light, balanced (default) or strong."
+        },
+        "output": {
+          "description": "Output PDF file, \"<name>-compressed.pdf\" next to the input by default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overwrite": {
+          "default": false,
+          "description": "Replace the output file if it exists.",
+          "type": "boolean"
+        },
+        "target_size_kb": {
+          "description": "Size to reach, in kilobytes (1 KB = 1024 bytes). The tool compresses further until\nthe file fits, or reports that it could not.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "type": "object"
+    },
+    "name": "compress_pdf",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "after": {
+          "description": "Size of the output in bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "before": {
+          "description": "Size of the input in bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "output": {
+          "type": "string"
+        },
+        "target_reached": {
+          "description": "Whether the target size was reached, when one was given.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "output",
+        "before",
+        "after",
+        "target_reached"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "openWorldHint": false,
+      "title": "Convert images"
+    },
+    "description": "Convert images (PNG, JPEG, WebP, HEIC, HEIF) to WebP, PNG or JPEG, one file or a whole batch, on this computer.",
+    "inputSchema": {
+      "$defs": {
+        "ImageFormat": {
+          "enum": [
+            "webp",
+            "png",
+            "jpg"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "compress": {
+          "default": false,
+          "description": "Make JPEG or WebP files smaller (quality 75 unless `quality` is given).",
+          "type": "boolean"
+        },
+        "format": {
+          "$ref": "#/$defs/ImageFormat",
+          "description": "Output format."
+        },
+        "inputs": {
+          "description": "Absolute paths of PNG, JPEG, WebP, HEIC or HEIF images, or of folders of images.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "output": {
+          "description": "For one image: the output file. For several images or a folder: the output folder,\n\"converted\" next to the first input by default. Files already there are kept.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overwrite": {
+          "default": false,
+          "description": "Replace the output file of a single image if it exists.",
+          "type": "boolean"
+        },
+        "quality": {
+          "description": "JPEG and WebP quality, 0 to 100. Leave it out for the default.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "inputs",
+        "format"
+      ],
+      "type": "object"
+    },
+    "name": "convert_images",
+    "outputSchema": {
+      "$defs": {
+        "Failure": {
+          "properties": {
+            "error": {
+              "type": "string"
+            },
+            "input": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "error"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "converted": {
+          "description": "Images written.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "failures": {
+          "description": "Images that could not be converted, and why.",
+          "items": {
+            "$ref": "#/$defs/Failure"
+          },
+          "type": "array"
+        },
+        "output": {
+          "description": "The file written, or the folder of a batch.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Total size in bytes of the files written.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "output",
+        "converted",
+        "size",
+        "failures"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "openWorldHint": false,
+      "title": "Create or merge PDF"
+    },
+    "description": "Make one PDF from images and/or PDFs, in the given order: turns images into PDF pages and merges PDFs.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "compress": {
+          "default": false,
+          "description": "Make the PDF smaller (recompresses large images).",
+          "type": "boolean"
+        },
+        "inputs": {
+          "description": "Absolute paths of images and/or PDFs, in the order of the result. PDFs keep all their\npages.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "output": {
+          "description": "Output PDF file. By default, next to the first input.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overwrite": {
+          "default": false,
+          "description": "Replace the output file if it exists.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "inputs"
+      ],
+      "type": "object"
+    },
+    "name": "create_pdf",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "output": {
+          "description": "The file written.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Its size in bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "output",
+        "size"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "openWorldHint": false,
+      "title": "Organize PDF pages"
+    },
+    "description": "Reorder, remove or rotate the pages of a PDF, written to a new PDF.",
+    "inputSchema": {
+      "$defs": {
+        "PageMode": {
+          "oneOf": [
+            {
+              "const": "keep",
+              "description": "Keep only the listed pages, in the listed order.",
+              "type": "string"
+            },
+            {
+              "const": "remove",
+              "description": "Remove the listed pages and keep the others in order.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "input": {
+          "description": "Absolute path of the PDF.",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/PageMode",
+          "description": "keep (default): keep the listed pages in the listed order. remove: drop them."
+        },
+        "output": {
+          "description": "Output PDF file, \"<name>-organized.pdf\" next to the input by default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overwrite": {
+          "default": false,
+          "description": "Replace the output file if it exists.",
+          "type": "boolean"
+        },
+        "pages": {
+          "default": "",
+          "description": "Pages, such as \"3,1-2\". Empty keeps every page.",
+          "type": "string"
+        },
+        "rotate_pages": {
+          "default": "",
+          "description": "Pages to rotate, numbered as in the input. Empty rotates every page.",
+          "type": "string"
+        },
+        "rotation": {
+          "default": 0,
+          "description": "Clockwise rotation to add: 0, 90, 180 or 270 degrees.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "type": "object"
+    },
+    "name": "organize_pdf",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "output": {
+          "type": "string"
+        },
+        "pages": {
+          "description": "Pages in the output.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "output",
+        "pages"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Count PDF pages"
+    },
+    "description": "Count the pages of a PDF.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "input": {
+          "description": "Absolute path of the PDF.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_page_count",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "pages": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pages"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "title": "PDF to images"
+    },
+    "description": "Export every page of a PDF as an image (PNG, JPEG or WebP), in a new folder.",
+    "inputSchema": {
+      "$defs": {
+        "ImageFormat": {
+          "enum": [
+            "webp",
+            "png",
+            "jpg"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "format": {
+          "$ref": "#/$defs/ImageFormat",
+          "description": "Image format of the pages."
+        },
+        "input": {
+          "description": "Absolute path of the PDF.",
+          "type": "string"
+        },
+        "output_folder": {
+          "description": "New folder for the images, \"<name>-pages\" next to the input by default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quality": {
+          "description": "JPEG and WebP quality, 0 to 100.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "input",
+        "format"
+      ],
+      "type": "object"
+    },
+    "name": "pdf_to_images",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "files": {
+          "description": "The files in it, in page order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "output_folder": {
+          "description": "The folder created.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "output_folder",
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Preview file"
+    },
+    "description": "Look at an image or the first page of a PDF: returns a small JPEG preview.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "input": {
+          "description": "Absolute path of an image or PDF (a PDF shows its first page).",
+          "type": "string"
+        },
+        "max_side": {
+          "description": "Longest side of the preview in pixels, 32 to 2048. Default 768.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "type": "object"
+    },
+    "name": "preview_file"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "title": "Split PDF"
+    },
+    "description": "Split a PDF into one PDF per page, in a new folder.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "input": {
+          "description": "Absolute path of the PDF.",
+          "type": "string"
+        },
+        "output_folder": {
+          "description": "New folder for the one-page PDFs, \"<name>-split\" next to the input by default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pages": {
+          "default": "",
+          "description": "Pages to extract, such as \"1-3,7\". Empty extracts every page.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "type": "object"
+    },
+    "name": "split_pdf",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "files": {
+          "description": "The files in it, in page order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "output_folder": {
+          "description": "The folder created.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "output_folder",
+        "files"
+      ],
+      "type": "object"
+    }
+  }
+]

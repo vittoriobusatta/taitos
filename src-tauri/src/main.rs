@@ -72,7 +72,12 @@ fn path_size(path: &Path) -> u64 {
 fn describe(path: PathBuf) -> Input {
     if !path.is_dir() {
         let size = fs::metadata(&path).map(|value| value.len()).unwrap_or(0);
-        return Input { path, directory: false, size, items: 0 };
+        return Input {
+            path,
+            directory: false,
+            size,
+            items: 0,
+        };
     }
     let images: Vec<PathBuf> = fs::read_dir(&path)
         .map(|entries| {
@@ -314,8 +319,14 @@ fn staging_folder(app: AppHandle) -> Result<PathBuf, String> {
 fn checked_staging(app: &AppHandle, staging: &Path) -> Result<(), String> {
     let root = staging_root(app)?;
     let inside = staging.parent() == Some(root.as_path())
-        && !staging.components().any(|part| matches!(part, std::path::Component::ParentDir));
-    if inside { Ok(()) } else { Err("Unknown staging folder.".into()) }
+        && !staging
+            .components()
+            .any(|part| matches!(part, std::path::Component::ParentDir));
+    if inside {
+        Ok(())
+    } else {
+        Err("Unknown staging folder.".into())
+    }
 }
 
 /// `photo.webp`, then `photo (2).webp`, `photo (3).webp`… whichever is free.
@@ -324,12 +335,21 @@ fn free_name(wanted: PathBuf) -> PathBuf {
         return wanted;
     }
     let parent = wanted.parent().map(Path::to_path_buf).unwrap_or_default();
-    let stem = wanted.file_stem().and_then(|name| name.to_str()).unwrap_or("fichier").to_string();
-    let extension = wanted.extension().and_then(|extension| extension.to_str()).map(str::to_string);
+    let stem = wanted
+        .file_stem()
+        .and_then(|name| name.to_str())
+        .unwrap_or("fichier")
+        .to_string();
+    let extension = wanted
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .map(str::to_string);
     (2..)
         .map(|index| {
             let name = match &extension {
-                Some(extension) if wanted.is_file() || !extension.is_empty() => format!("{stem} ({index}).{extension}"),
+                Some(extension) if wanted.is_file() || !extension.is_empty() => {
+                    format!("{stem} ({index}).{extension}")
+                }
                 _ => format!("{stem} ({index})"),
             };
             parent.join(name)
@@ -409,7 +429,9 @@ fn discard_staged(app: AppHandle, staging: PathBuf) -> Result<(), String> {
 /// Runs left behind (the app was quit before they were put away) go after a week.
 fn sweep_staging(app: &AppHandle) {
     let Ok(root) = staging_root(app) else { return };
-    let Ok(entries) = fs::read_dir(root) else { return };
+    let Ok(entries) = fs::read_dir(root) else {
+        return;
+    };
     let week = Duration::from_secs(7 * 24 * 3600);
     for entry in entries.flatten() {
         let old = entry
@@ -437,7 +459,11 @@ async fn pdf_page_count(path: PathBuf) -> Result<usize, String> {
 async fn thumbnail(path: PathBuf) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
         // Videos are shown wider than images, so their frame is larger.
-        let side = if conversion::is_video(&path) { 240 } else { 160 };
+        let side = if conversion::is_video(&path) {
+            240
+        } else {
+            160
+        };
         let bytes = conversion::thumbnail(&path, side).map_err(|error| error.to_string())?;
         Ok(format!("data:image/jpeg;base64,{}", base64(&bytes)))
     })
@@ -449,10 +475,17 @@ async fn thumbnail(path: PathBuf) -> Result<String, String> {
 #[tauri::command]
 async fn video_frames(path: PathBuf, count: usize) -> Result<Vec<String>, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let frames = conversion::video_frames(&path, count, 96).map_err(|error| error.to_string())?;
+        let frames =
+            conversion::video_frames(&path, count, 96).map_err(|error| error.to_string())?;
         Ok(frames
             .into_iter()
-            .map(|bytes| if bytes.is_empty() { String::new() } else { format!("data:image/jpeg;base64,{}", base64(&bytes)) })
+            .map(|bytes| {
+                if bytes.is_empty() {
+                    String::new()
+                } else {
+                    format!("data:image/jpeg;base64,{}", base64(&bytes))
+                }
+            })
             .collect())
     })
     .await
@@ -465,21 +498,42 @@ const MEDIA_CHUNK: u64 = 2 * 1024 * 1024;
 /// The `media:` scheme: plays a video of the selection in the preview, by pieces as the
 /// player asks for them (`Range`). Only video files are served, and what a run wrote
 /// in the waiting room (an animated WebP, a sound track).
-fn media_response(app: &AppHandle, request: &tauri::http::Request<Vec<u8>>) -> tauri::http::Response<Vec<u8>> {
+fn media_response(
+    app: &AppHandle,
+    request: &tauri::http::Request<Vec<u8>>,
+) -> tauri::http::Response<Vec<u8>> {
     use tauri::http::{Response, StatusCode, header};
-    let refuse = |status: StatusCode| Response::builder().status(status).body(Vec::new()).unwrap_or_default();
+    let refuse = |status: StatusCode| {
+        Response::builder()
+            .status(status)
+            .body(Vec::new())
+            .unwrap_or_default()
+    };
     let path = PathBuf::from(percent_decode(request.uri().path().trim_start_matches('/')));
     let staged = || {
         staging_root(app).is_ok_and(|root| {
-            path.starts_with(&root) && !path.components().any(|part| matches!(part, std::path::Component::ParentDir))
+            path.starts_with(&root)
+                && !path
+                    .components()
+                    .any(|part| matches!(part, std::path::Component::ParentDir))
         })
     };
     if !conversion::is_video(&path) && !staged() {
         return refuse(StatusCode::FORBIDDEN);
     }
-    let Ok(mut file) = fs::File::open(&path) else { return refuse(StatusCode::NOT_FOUND) };
-    let Ok(length) = file.metadata().map(|metadata| metadata.len()) else { return refuse(StatusCode::NOT_FOUND) };
-    let mime = match path.extension().and_then(|value| value.to_str()).unwrap_or_default().to_ascii_lowercase().as_str() {
+    let Ok(mut file) = fs::File::open(&path) else {
+        return refuse(StatusCode::NOT_FOUND);
+    };
+    let Ok(length) = file.metadata().map(|metadata| metadata.len()) else {
+        return refuse(StatusCode::NOT_FOUND);
+    };
+    let mime = match path
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase()
+        .as_str()
+    {
         "mov" => "video/quicktime",
         "webm" => "video/webm",
         "mkv" => "video/x-matroska",
@@ -497,7 +551,12 @@ fn media_response(app: &AppHandle, request: &tauri::http::Request<Vec<u8>>) -> t
         .and_then(|value| value.strip_prefix("bytes="))
         .and_then(|value| value.split(',').next())
         .and_then(|value| value.split_once('-'))
-        .map(|(start, end)| (start.trim().parse::<u64>().unwrap_or(0), end.trim().parse::<u64>().ok()));
+        .map(|(start, end)| {
+            (
+                start.trim().parse::<u64>().unwrap_or(0),
+                end.trim().parse::<u64>().ok(),
+            )
+        });
     let start = range.map_or(0, |(start, _)| start.min(length.saturating_sub(1)));
     let last = range
         .and_then(|(_, end)| end)
@@ -509,11 +568,18 @@ fn media_response(app: &AppHandle, request: &tauri::http::Request<Vec<u8>>) -> t
         return refuse(StatusCode::INTERNAL_SERVER_ERROR);
     }
     Response::builder()
-        .status(if range.is_some() { StatusCode::PARTIAL_CONTENT } else { StatusCode::OK })
+        .status(if range.is_some() {
+            StatusCode::PARTIAL_CONTENT
+        } else {
+            StatusCode::OK
+        })
         .header(header::CONTENT_TYPE, mime)
         .header(header::ACCEPT_RANGES, "bytes")
         .header(header::CONTENT_LENGTH, body.len().to_string())
-        .header(header::CONTENT_RANGE, format!("bytes {start}-{last}/{length}"))
+        .header(
+            header::CONTENT_RANGE,
+            format!("bytes {start}-{last}/{length}"),
+        )
         .body(body)
         .unwrap_or_default()
 }
@@ -563,7 +629,11 @@ async fn run_conversion(
     request: ConversionRequest,
 ) -> Result<ConversionReport, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let before: u64 = request.inputs.iter().map(|input| describe(input.clone()).size).sum();
+        let before: u64 = request
+            .inputs
+            .iter()
+            .map(|input| describe(input.clone()).size)
+            .sum();
         let measured = |output: &Path| SizeReport {
             before,
             after: path_size(output),
@@ -717,8 +787,8 @@ async fn preview(request: PreviewRequest) -> Result<PreviewReport, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let format = Format::from(request.format);
         let options = ImageOptions::from(request.image);
-        let preview =
-            conversion::preview(&request.path, format, &options).map_err(|error| error.to_string())?;
+        let preview = conversion::preview(&request.path, format, &options)
+            .map_err(|error| error.to_string())?;
         let mime = match format {
             Format::Webp => "image/webp",
             Format::Jpg => "image/jpeg",
@@ -954,7 +1024,10 @@ fn cancel_conversion() {
 }
 
 #[tauri::command]
-async fn convert_videos(app: AppHandle, request: VideoRequest) -> Result<VideoConversionReport, String> {
+async fn convert_videos(
+    app: AppHandle,
+    request: VideoRequest,
+) -> Result<VideoConversionReport, String> {
     tauri::async_runtime::spawn_blocking(move || {
         CANCEL.store(false, Ordering::Relaxed);
         let options = VideoOptions {
@@ -998,7 +1071,10 @@ async fn convert_videos(app: AppHandle, request: VideoRequest) -> Result<VideoCo
             let Some(result) = progress.result else {
                 let _ = app.emit(
                     "video-progress",
-                    VideoAdvance { path: progress.input, fraction: progress.fraction },
+                    VideoAdvance {
+                        path: progress.input,
+                        fraction: progress.fraction,
+                    },
                 );
                 return;
             };
@@ -1020,8 +1096,14 @@ async fn convert_videos(app: AppHandle, request: VideoRequest) -> Result<VideoCo
                 },
             );
         };
-        let report = conversion::convert_videos(&request.inputs, &options, request.output, &CANCEL, &on_progress)
-            .map_err(|error| video_error(&error.to_string()))?;
+        let report = conversion::convert_videos(
+            &request.inputs,
+            &options,
+            request.output,
+            &CANCEL,
+            &on_progress,
+        )
+        .map_err(|error| video_error(&error.to_string()))?;
         // Only the videos that were written count on both sides of the comparison.
         let failed: Vec<&PathBuf> = report.batch.failures.iter().map(|(path, _)| path).collect();
         let before = if report.cancelled {
@@ -1035,7 +1117,11 @@ async fn convert_videos(app: AppHandle, request: VideoRequest) -> Result<VideoCo
                 .sum()
         };
         Ok(VideoConversionReport {
-            size: (before > 0).then_some(SizeReport { before, after: report.batch.written, target_reached: None }),
+            size: (before > 0).then_some(SizeReport {
+                before,
+                after: report.batch.written,
+                target_reached: None,
+            }),
             output: report.batch.output,
             converted: report.batch.converted,
             skipped: report.batch.skipped,
@@ -1054,13 +1140,29 @@ async fn convert_videos(app: AppHandle, request: VideoRequest) -> Result<VideoCo
 
 // The FFmpeg source archive for the system being built, on each release.
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-darwin-arm64-source.tar" }; }
+macro_rules! ffmpeg_archive {
+    () => {
+        "taitos-ffmpeg-darwin-arm64-source.tar"
+    };
+}
 #[cfg(all(target_os = "macos", not(target_arch = "aarch64")))]
-macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-darwin-x64-source.tar" }; }
+macro_rules! ffmpeg_archive {
+    () => {
+        "taitos-ffmpeg-darwin-x64-source.tar"
+    };
+}
 #[cfg(all(target_os = "windows", target_arch = "aarch64"))]
-macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-win32-arm64-source.tar" }; }
+macro_rules! ffmpeg_archive {
+    () => {
+        "taitos-ffmpeg-win32-arm64-source.tar"
+    };
+}
 #[cfg(all(target_os = "windows", not(target_arch = "aarch64")))]
-macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-win32-x64-source.tar" }; }
+macro_rules! ffmpeg_archive {
+    () => {
+        "taitos-ffmpeg-win32-x64-source.tar"
+    };
+}
 
 /// What the About window says about FFmpeg, the separate program the app runs.
 /// Each system ships its own build, with its own source archive. In English:

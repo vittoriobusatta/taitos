@@ -72,7 +72,7 @@ Other useful commands:
 
 ```bash
 npm run dev                    # run the app in development, as "Taitos Dev" with its own settings
-cargo test                     # run the tests
+cargo test --features mcp      # run the tests (see docs/testing.md)
 cargo run --release --bin project_x -- photo.png --format webp --quality 80   # use the CLI
 cargo run --release --bin project_x -- --help  # every CLI option
 ```

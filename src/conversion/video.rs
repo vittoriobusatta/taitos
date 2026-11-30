@@ -101,8 +101,17 @@ impl Trim {
     /// when it keeps the whole video (or makes no sense).
     fn within(self, duration: f64) -> Option<Self> {
         let start = self.start.max(0.0);
-        let end = if duration > 0.0 { self.end.min(duration) } else { self.end };
-        if !(end - start > 0.05) || (start < 0.05 && duration > 0.0 && end > duration - 0.05) {
+        let end = if duration > 0.0 {
+            self.end.min(duration)
+        } else {
+            self.end
+        };
+        // NaN (a broken duration) keeps nothing either.
+        let kept = end - start;
+        if kept.is_nan()
+            || kept <= 0.05
+            || (start < 0.05 && duration > 0.0 && end > duration - 0.05)
+        {
             return None;
         }
         Some(Self { start, end })
@@ -223,7 +232,11 @@ fn tool_folders() -> Vec<PathBuf> {
     if let Ok(exe) = env::current_exe()
         && let Some(folder) = exe.parent()
     {
-        for base in [folder.to_path_buf(), folder.join("../Resources"), folder.join("resources")] {
+        for base in [
+            folder.to_path_buf(),
+            folder.join("../Resources"),
+            folder.join("resources"),
+        ] {
             folders.push(base.join("ffmpeg"));
             folders.push(base);
         }
@@ -258,29 +271,46 @@ fn tools() -> ConversionResult<&'static Tools> {
         .get_or_init(|| {
             let name = executable("ffmpeg");
             // The first one that runs: a copy made for another kind of computer is passed over.
-            tool_folders().iter().map(|folder| folder.join(&name)).filter(|path| path.is_file()).find_map(|ffmpeg| {
-                let output = command(&ffmpeg).args(["-hide_banner", "-encoders"]).output();
-                let output = match output {
-                    Ok(output) if output.status.success() => output,
-                    // Said once: a copy that does not run is otherwise passed over silently.
-                    Ok(output) => {
-                        eprintln!("FFmpeg: {} does not run ({}), passed over.", ffmpeg.display(), output.status);
-                        return None;
-                    }
-                    Err(error) => {
-                        eprintln!("FFmpeg: {} does not run ({error}), passed over.", ffmpeg.display());
-                        return None;
-                    }
-                };
-                let encoders = String::from_utf8_lossy(&output.stdout).into_owned();
-                // Only the `ffprobe` that came with this `ffmpeg`: the same videos are then read
-                // the same way on every machine that runs the copy shipped with the app.
-                let ffprobe = ffmpeg
-                    .parent()
-                    .map(|folder| folder.join(executable("ffprobe")))
-                    .filter(|path| path.is_file());
-                Some(Tools { ffmpeg, ffprobe, encoders })
-            })
+            tool_folders()
+                .iter()
+                .map(|folder| folder.join(&name))
+                .filter(|path| path.is_file())
+                .find_map(|ffmpeg| {
+                    let output = command(&ffmpeg)
+                        .args(["-hide_banner", "-encoders"])
+                        .output();
+                    let output = match output {
+                        Ok(output) if output.status.success() => output,
+                        // Said once: a copy that does not run is otherwise passed over silently.
+                        Ok(output) => {
+                            eprintln!(
+                                "FFmpeg: {} does not run ({}), passed over.",
+                                ffmpeg.display(),
+                                output.status
+                            );
+                            return None;
+                        }
+                        Err(error) => {
+                            eprintln!(
+                                "FFmpeg: {} does not run ({error}), passed over.",
+                                ffmpeg.display()
+                            );
+                            return None;
+                        }
+                    };
+                    let encoders = String::from_utf8_lossy(&output.stdout).into_owned();
+                    // Only the `ffprobe` that came with this `ffmpeg`: the same videos are then read
+                    // the same way on every machine that runs the copy shipped with the app.
+                    let ffprobe = ffmpeg
+                        .parent()
+                        .map(|folder| folder.join(executable("ffprobe")))
+                        .filter(|path| path.is_file());
+                    Some(Tools {
+                        ffmpeg,
+                        ffprobe,
+                        encoders,
+                    })
+                })
         })
         .as_ref()
         .ok_or_else(|| MISSING.into())
@@ -309,7 +339,10 @@ pub fn ffmpeg_path() -> Option<&'static Path> {
 fn parse_rate(value: &str) -> f64 {
     match value.split_once('/') {
         Some((n, d)) => {
-            let (n, d) = (n.parse::<f64>().unwrap_or(0.0), d.parse::<f64>().unwrap_or(0.0));
+            let (n, d) = (
+                n.parse::<f64>().unwrap_or(0.0),
+                d.parse::<f64>().unwrap_or(0.0),
+            );
             if d > 0.0 { n / d } else { 0.0 }
         }
         None => value.parse().unwrap_or(0.0),
@@ -391,11 +424,15 @@ fn probe_with_ffprobe(ffprobe: &Path, path: &Path) -> ConversionResult<Probe> {
             "[FORMAT]" => in_format = true,
             "[/FORMAT]" => in_format = false,
             line => {
-                let Some((key, value)) = line.split_once('=') else { continue };
+                let Some((key, value)) = line.split_once('=') else {
+                    continue;
+                };
                 if in_format {
                     format.insert(key.to_string(), value.to_string());
                 } else if let Some(stream) = streams.last_mut() {
-                    stream.entry(key.to_string()).or_insert_with(|| value.to_string());
+                    stream
+                        .entry(key.to_string())
+                        .or_insert_with(|| value.to_string());
                 }
             }
         }
@@ -409,7 +446,12 @@ fn probe_with_ffprobe(ffprobe: &Path, path: &Path) -> ConversionResult<Probe> {
     };
     let video = of_type("video").ok_or(NO_VIDEO)?;
     let audio = of_type("audio");
-    let number = |key: &str| video.get(key).and_then(|value| value.parse::<u32>().ok()).unwrap_or(0);
+    let number = |key: &str| {
+        video
+            .get(key)
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or(0)
+    };
     let kbps = |stream: Option<&HashMap<String, String>>| {
         stream
             .and_then(|stream| stream.get("bit_rate"))
@@ -419,7 +461,10 @@ fn probe_with_ffprobe(ffprobe: &Path, path: &Path) -> ConversionResult<Probe> {
     Ok(Probe {
         video_kbps: kbps(Some(video)),
         audio_kbps: kbps(audio),
-        audio_codec: audio.and_then(|stream| stream.get("codec_name")).cloned().unwrap_or_default(),
+        audio_codec: audio
+            .and_then(|stream| stream.get("codec_name"))
+            .cloned()
+            .unwrap_or_default(),
         duration: format
             .get("duration")
             .or_else(|| video.get("duration"))
@@ -427,7 +472,9 @@ fn probe_with_ffprobe(ffprobe: &Path, path: &Path) -> ConversionResult<Probe> {
             .unwrap_or(0.0),
         width: number("width"),
         height: number("height"),
-        fps: video.get("avg_frame_rate").map_or(0.0, |value| parse_rate(value)),
+        fps: video
+            .get("avg_frame_rate")
+            .map_or(0.0, |value| parse_rate(value)),
         rotation: video
             .get("rotation")
             .or_else(|| video.get("TAG:rotate"))
@@ -442,7 +489,10 @@ const NO_VIDEO: &str = "This file has no video track.";
 
 /// Without `ffprobe`: `ffmpeg -i` describes the file before saying it was given nothing to write.
 fn probe_with_ffmpeg(ffmpeg: &Path, path: &Path) -> ConversionResult<Probe> {
-    let output = command(ffmpeg).args(["-hide_banner", "-i"]).arg(path).output()?;
+    let output = command(ffmpeg)
+        .args(["-hide_banner", "-i"])
+        .arg(path)
+        .output()?;
     let text = String::from_utf8_lossy(&output.stderr);
     match parse_description(&text) {
         Some(probe) => Ok(probe),
@@ -454,14 +504,27 @@ fn probe_with_ffmpeg(ffmpeg: &Path, path: &Path) -> ConversionResult<Probe> {
 
 /// The codec that opens a stream description: `aac` in `aac (LC) (mp4a / …), 44100 Hz`.
 fn first_word(description: &str) -> String {
-    description.split(|c: char| c == ' ' || c == ',').next().unwrap_or_default().to_string()
+    description
+        .split([' ', ','])
+        .next()
+        .unwrap_or_default()
+        .to_string()
 }
 
 /// The `1495 kb/s` piece of a stream description.
 fn kbps_of(description: &str) -> u32 {
     description
         .split(", ")
-        .find_map(|piece| piece.trim().split(" kb/s").next().filter(|_| piece.contains(" kb/s"))?.trim().parse().ok())
+        .find_map(|piece| {
+            piece
+                .trim()
+                .split(" kb/s")
+                .next()
+                .filter(|_| piece.contains(" kb/s"))?
+                .trim()
+                .parse()
+                .ok()
+        })
         .unwrap_or(0)
 }
 
@@ -469,7 +532,11 @@ fn kbps_of(description: &str) -> u32 {
 fn parse_clock(value: &str) -> Option<f64> {
     let mut parts = value.trim().split(':');
     let (hours, minutes, seconds) = (parts.next()?, parts.next()?, parts.next()?);
-    Some(hours.parse::<f64>().ok()? * 3600.0 + minutes.parse::<f64>().ok()? * 60.0 + seconds.parse::<f64>().ok()?)
+    Some(
+        hours.parse::<f64>().ok()? * 3600.0
+            + minutes.parse::<f64>().ok()? * 60.0
+            + seconds.parse::<f64>().ok()?,
+    )
 }
 
 /// `1920x1080` at the start of a piece of a stream line.
@@ -497,7 +564,10 @@ fn parse_description(text: &str) -> Option<Probe> {
     let mut found = false;
     // Whether the lines being read are those of the video stream kept.
     let mut in_video = false;
-    for line in text.lines().skip_while(|line| !line.starts_with("Input #0")) {
+    for line in text
+        .lines()
+        .skip_while(|line| !line.starts_with("Input #0"))
+    {
         let line = line.trim();
         // What comes after the inputs describes an output.
         if line.starts_with("Output #") || line.starts_with("Stream mapping") {
@@ -530,16 +600,26 @@ fn parse_description(text: &str) -> Option<Probe> {
                     (probe.width, probe.height) = (width, height);
                 }
                 let rate = |unit: &str| {
-                    pieces().find_map(|piece| piece.trim().strip_suffix(unit)?.trim().parse::<f64>().ok())
+                    pieces().find_map(|piece| {
+                        piece.trim().strip_suffix(unit)?.trim().parse::<f64>().ok()
+                    })
                 };
                 probe.fps = rate(" fps").or_else(|| rate(" tbr")).unwrap_or(0.0);
             }
         } else if in_video {
             if let Some((_, rest)) = line.split_once("rotation of ") {
-                probe.rotation = rest.split_whitespace().next().and_then(|value| value.parse().ok()).unwrap_or(0.0);
+                probe.rotation = rest
+                    .split_whitespace()
+                    .next()
+                    .and_then(|value| value.parse().ok())
+                    .unwrap_or(0.0);
             } else if let Some(rest) = line.strip_prefix("rotate") {
                 // Older FFmpeg: `rotate          : 90` among the stream's tags.
-                if let Some(value) = rest.trim_start().strip_prefix(':').and_then(|value| value.trim().parse().ok()) {
+                if let Some(value) = rest
+                    .trim_start()
+                    .strip_prefix(':')
+                    .and_then(|value| value.trim().parse().ok())
+                {
                     probe.rotation = value;
                 }
             }
@@ -562,13 +642,26 @@ fn read_error(stderr: &str) -> String {
 /// A JPEG frame from the start of the video, at most `max` pixels on its longest side.
 pub fn video_thumbnail(path: &Path, max: u32) -> ConversionResult<Vec<u8>> {
     let tools = tools()?;
-    let scale = format!("scale={max}:{max}:force_original_aspect_ratio=decrease:force_divisible_by=2");
+    let scale =
+        format!("scale={max}:{max}:force_original_aspect_ratio=decrease:force_divisible_by=2");
     // One second in skips the black frame many videos start with; shorter videos use their first frame.
     for seek in ["1", "0"] {
         let output = command(&tools.ffmpeg)
             .args(["-hide_banner", "-loglevel", "error", "-ss", seek, "-i"])
             .arg(path)
-            .args(["-frames:v", "1", "-vf", &scale, "-f", "image2pipe", "-c:v", "mjpeg", "-q:v", "4", "pipe:1"])
+            .args([
+                "-frames:v",
+                "1",
+                "-vf",
+                &scale,
+                "-f",
+                "image2pipe",
+                "-c:v",
+                "mjpeg",
+                "-q:v",
+                "4",
+                "pipe:1",
+            ])
             .output()?;
         if output.status.success() && !output.stdout.is_empty() {
             return Ok(output.stdout);
@@ -588,11 +681,34 @@ pub fn video_frames(path: &Path, count: usize, height: u32) -> ConversionResult<
     for index in 0..count {
         let at = info.duration * (index as f64 + 0.5) / count as f64;
         let output = command(&tools.ffmpeg)
-            .args(["-hide_banner", "-loglevel", "error", "-ss", &format!("{at:.3}"), "-i"])
+            .args([
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-ss",
+                &format!("{at:.3}"),
+                "-i",
+            ])
             .arg(path)
-            .args(["-frames:v", "1", "-vf", &scale, "-f", "image2pipe", "-c:v", "mjpeg", "-q:v", "6", "pipe:1"])
+            .args([
+                "-frames:v",
+                "1",
+                "-vf",
+                &scale,
+                "-f",
+                "image2pipe",
+                "-c:v",
+                "mjpeg",
+                "-q:v",
+                "6",
+                "pipe:1",
+            ])
             .output()?;
-        frames.push(if output.status.success() { output.stdout } else { Vec::new() });
+        frames.push(if output.status.success() {
+            output.stdout
+        } else {
+            Vec::new()
+        });
     }
     Ok(frames)
 }
@@ -607,11 +723,19 @@ pub fn video_frames(path: &Path, count: usize, height: u32) -> ConversionResult<
 /// is named: the largest tile grid, else the primary (`default`) image.
 pub(super) fn decode_still(path: &Path) -> ConversionResult<Vec<u8>> {
     let tools = tools().map_err(|_| HEIF_NEEDS_FFMPEG)?;
-    let output = command(&tools.ffmpeg).args(["-hide_banner", "-i"]).arg(path).output()?;
+    let output = command(&tools.ffmpeg)
+        .args(["-hide_banner", "-i"])
+        .arg(path)
+        .output()?;
     let layout = parse_still(&String::from_utf8_lossy(&output.stderr));
     if let Some(grid) = &layout.grid {
         // FFmpeg 8.1 puts the tiles together itself and names the result `[0:g:N]`.
-        if let Some(pixels) = run_still(tools, path, &[], &["-map", &format!("[0:g:{}]", grid.index)]) {
+        if let Some(pixels) = run_still(
+            tools,
+            path,
+            &[],
+            &["-map", &format!("[0:g:{}]", grid.index)],
+        ) {
             return Ok(pixels);
         }
         // An older one hands over the tiles, which are put together here.
@@ -642,7 +766,17 @@ const HEIF_NEEDS_FFMPEG: &str = "HEIC and HEIF photos are read by FFmpeg, which 
 /// once, and letting each FFmpeg take every core makes the computer hot.
 const STILL_THREADS: [&str; 2] = ["-threads", "2"];
 
-const STILL_OUTPUT: [&str; 9] = ["-frames:v", "1", "-f", "image2pipe", "-c:v", "ppm", "-pix_fmt", "rgb24", "pipe:1"];
+const STILL_OUTPUT: [&str; 9] = [
+    "-frames:v",
+    "1",
+    "-f",
+    "image2pipe",
+    "-c:v",
+    "ppm",
+    "-pix_fmt",
+    "rgb24",
+    "pipe:1",
+];
 
 /// One frame as a PPM, `None` if FFmpeg fails.
 fn run_still(tools: &Tools, path: &Path, before: &[&str], after: &[&str]) -> Option<Vec<u8>> {
@@ -685,9 +819,17 @@ struct TileGrid {
 fn parse_still(text: &str) -> StillLayout {
     // The index after `#0:`, up to `[` or `:`.
     let index = |rest: &str| -> Option<usize> {
-        rest.strip_prefix("0:")?.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
+        rest.strip_prefix("0:")?
+            .split(|c: char| !c.is_ascii_digit())
+            .next()?
+            .parse()
+            .ok()
     };
-    let area = |line: &str| line.split(", ").find_map(parse_size).map_or(0, |(w, h)| u64::from(w) * u64::from(h));
+    let area = |line: &str| {
+        line.split(", ")
+            .find_map(parse_size)
+            .map_or(0, |(w, h)| u64::from(w) * u64::from(h))
+    };
     let mut grids: Vec<(usize, u64, f64)> = Vec::new();
     // Index, area, whether it is the primary image.
     let mut streams: Vec<(usize, u64, bool)> = Vec::new();
@@ -716,7 +858,11 @@ fn parse_still(text: &str) -> StillLayout {
             && let Some((_, rest)) = line.split_once("rotation of ")
             && let Some(grid) = grids.last_mut()
         {
-            grid.2 = rest.split_whitespace().next().and_then(|value| value.parse().ok()).unwrap_or(0.0);
+            grid.2 = rest
+                .split_whitespace()
+                .next()
+                .and_then(|value| value.parse().ok())
+                .unwrap_or(0.0);
         }
     }
     let grid = grids
@@ -740,10 +886,17 @@ fn stitch_grid(tools: &Tools, path: &Path, grid: &TileGrid) -> Option<Vec<u8>> {
         .output()
         .ok()?;
     let text = String::from_utf8_lossy(&output.stdout);
-    let line = text.lines().find(|line| line.starts_with(&format!("stream_group|index={}|", grid.index)))?;
+    let line = text
+        .lines()
+        .find(|line| line.starts_with(&format!("stream_group|index={}|", grid.index)))?;
     let filter = grid_filter(line, grid.rotation)?;
     // Each tile carries the photo's rotation: it is applied once, to the whole.
-    run_still(tools, path, &["-noautorotate"], &["-filter_complex", &filter, "-map", "[photo]"])
+    run_still(
+        tools,
+        path,
+        &["-noautorotate"],
+        &["-filter_complex", &filter, "-map", "[photo]"],
+    )
 }
 
 /// The filter that puts the tiles described by one line of
@@ -753,7 +906,9 @@ fn grid_filter(line: &str, rotation: f64) -> Option<String> {
     let mut tiles: Vec<(String, String, String)> = Vec::new();
     // The group's own fields come first; its streams follow, each from a bare `stream`.
     for field in line.split('|').take_while(|field| *field != "stream") {
-        let Some((key, value)) = field.split_once('=') else { continue };
+        let Some((key, value)) = field.split_once('=') else {
+            continue;
+        };
         let key = key.rsplit(':').next().unwrap_or(key);
         match key {
             "width" => size.0 = value.parse::<u32>().ok(),
@@ -767,11 +922,19 @@ fn grid_filter(line: &str, rotation: f64) -> Option<String> {
         }
     }
     let (width, height) = (size.0?, size.1?);
-    if tiles.is_empty() || tiles.iter().any(|tile| tile.1.is_empty() || tile.2.is_empty()) {
+    if tiles.is_empty()
+        || tiles
+            .iter()
+            .any(|tile| tile.1.is_empty() || tile.2.is_empty())
+    {
         return None;
     }
     let inputs: String = tiles.iter().map(|tile| format!("[0:{}]", tile.0)).collect();
-    let layout = tiles.iter().map(|tile| format!("{}_{}", tile.1, tile.2)).collect::<Vec<_>>().join("|");
+    let layout = tiles
+        .iter()
+        .map(|tile| format!("{}_{}", tile.1, tile.2))
+        .collect::<Vec<_>>()
+        .join("|");
     let turn = match (-rotation).rem_euclid(360.0).round() as i64 {
         90 => ",transpose=clock",
         180 => ",hflip,vflip",
@@ -779,8 +942,14 @@ fn grid_filter(line: &str, rotation: f64) -> Option<String> {
         _ => "",
     };
     let (x, y) = (size.2, size.3);
-    let stack = if tiles.len() == 1 { "null".to_string() } else { format!("xstack=inputs={}:layout={layout}", tiles.len()) };
-    Some(format!("{inputs}{stack},crop={width}:{height}:{x}:{y}{turn}[photo]"))
+    let stack = if tiles.len() == 1 {
+        "null".to_string()
+    } else {
+        format!("xstack=inputs={}:layout={layout}", tiles.len())
+    };
+    Some(format!(
+        "{inputs}{stack},crop={width}:{height}:{x}:{y}{turn}[photo]"
+    ))
 }
 
 // ---------------------------------------------------------------- encoding
@@ -857,7 +1026,11 @@ fn size_limit(target: Target, options: &VideoOptions) -> u32 {
 /// Frames per second asked of the encoder; 0 keeps the source's. A video made into a GIF
 /// slows to 12 by default; a GIF made into another keeps its own rhythm.
 fn wanted_fps(target: Target, options: &VideoOptions, info: &VideoInfo) -> u32 {
-    if target.animated() && options.fps == 0 && info.codec != "gif" { GIF_FPS } else { options.fps }
+    if target.animated() && options.fps == 0 && info.codec != "gif" {
+        GIF_FPS
+    } else {
+        options.fps
+    }
 }
 
 /// The size of the output, never larger than the source. `limit` bounds the shortest side.
@@ -885,8 +1058,13 @@ fn source_budget(info: &VideoInfo, width: u32, height: u32, fps: f64) -> u32 {
     if info.bitrate == 0 || info.width == 0 || info.height == 0 {
         return 0;
     }
-    let area = f64::from(width) * f64::from(height) / (f64::from(info.width) * f64::from(info.height));
-    let rate = if info.fps > 0.0 && fps > 0.0 { (fps / info.fps).min(1.0) } else { 1.0 };
+    let area =
+        f64::from(width) * f64::from(height) / (f64::from(info.width) * f64::from(info.height));
+    let rate = if info.fps > 0.0 && fps > 0.0 {
+        (fps / info.fps).min(1.0)
+    } else {
+        1.0
+    };
     (f64::from(info.bitrate) * area.min(1.0).powf(0.75) * rate.sqrt()) as u32
 }
 
@@ -901,7 +1079,11 @@ fn webm_ceiling(width: u32, height: u32, fps: f64, quality: f64) -> u32 {
 
 /// The sound bitrate, never above what the source has.
 fn audio_rate(target: u32, info: &VideoInfo) -> u32 {
-    if info.audio_bitrate == 0 { target } else { target.min(info.audio_bitrate.max(48)) }
+    if info.audio_bitrate == 0 {
+        target
+    } else {
+        target.min(info.audio_bitrate.max(48))
+    }
 }
 
 fn add(args: &mut Vec<String>, values: &[&str]) {
@@ -927,7 +1109,10 @@ fn encode_args(
         if !info.has_audio {
             return Err("This video has no sound.".into());
         }
-        add(&mut args, &["-map", "0:a:0", "-vn", "-c:a", "aac", "-b:a", "128k"]);
+        add(
+            &mut args,
+            &["-map", "0:a:0", "-vn", "-c:a", "aac", "-b:a", "128k"],
+        );
         if options.normalize {
             add(&mut args, &["-af", LOUDNESS]);
         }
@@ -958,7 +1143,10 @@ fn encode_args(
     if target == Target::Gif {
         // One palette for the whole clip, built from the frames themselves.
         filters.push("split=3[a][b][n];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4[o]".into());
-        add(&mut args, &["-filter_complex", &format!("[0:v:0]{}", filters.join(","))]);
+        add(
+            &mut args,
+            &["-filter_complex", &format!("[0:v:0]{}", filters.join(","))],
+        );
         add(&mut args, PROGRESS_TAP);
         add(&mut args, &["-map", "[o]", "-an", "-loop", "0"]);
         return Ok(args);
@@ -969,13 +1157,39 @@ fn encode_args(
             .find(|encoder| tools.has(encoder))
             .ok_or("This FFmpeg cannot write WebP (libwebp is missing).")?;
         filters.push("split[o][n]".into());
-        add(&mut args, &["-filter_complex", &format!("[0:v:0]{}", filters.join(","))]);
+        add(
+            &mut args,
+            &["-filter_complex", &format!("[0:v:0]{}", filters.join(","))],
+        );
         add(&mut args, PROGRESS_TAP);
         // Lossy, at the quality a GIF could only dream of. Effort 2 of 6: twice as fast as 4,
         // for 5 % more weight (measured on 480p footage).
         let quality = (quality * 0.75 + 22.5).round().clamp(30.0, 95.0);
-        add(&mut args, &["-map", "[o]", "-c:v", encoder, "-lossless", "0", "-quality", &format!("{quality}")]);
-        add(&mut args, &["-compression_level", "2", "-loop", "0", "-an", "-map_metadata", metadata]);
+        add(
+            &mut args,
+            &[
+                "-map",
+                "[o]",
+                "-c:v",
+                encoder,
+                "-lossless",
+                "0",
+                "-quality",
+                &format!("{quality}"),
+            ],
+        );
+        add(
+            &mut args,
+            &[
+                "-compression_level",
+                "2",
+                "-loop",
+                "0",
+                "-an",
+                "-map_metadata",
+                metadata,
+            ],
+        );
         return Ok(args);
     }
 
@@ -987,43 +1201,131 @@ fn encode_args(
         if !tools.has("libvpx-vp9") {
             return Err("This FFmpeg cannot write WebM (libvpx-vp9 is missing).".into());
         }
-        let crf = (50.0 - 0.26 * quality + if lighter { 4.0 } else { 0.0 }).round().clamp(15.0, 55.0);
+        let crf = (50.0 - 0.26 * quality + if lighter { 4.0 } else { 0.0 })
+            .round()
+            .clamp(15.0, 55.0);
         // Constrained quality, as Google recommends for on-demand video: the CRF sets the
         // quality, the bitrate is a ceiling (the source's, or Google's for this size).
         let ceiling = webm_ceiling(width, height, out_fps, quality);
-        let cap = if budget > 0 { budget.min(ceiling) } else { ceiling }.max(100);
+        let cap = if budget > 0 {
+            budget.min(ceiling)
+        } else {
+            ceiling
+        }
+        .max(100);
         if let Some(rate) = fixed_rate {
             // Two passes would be exact; one pass at an average bitrate is close enough.
-            add(&mut args, &["-c:v", "libvpx-vp9", "-b:v", &format!("{rate}k"), "-maxrate", &format!("{rate}k")]);
+            add(
+                &mut args,
+                &[
+                    "-c:v",
+                    "libvpx-vp9",
+                    "-b:v",
+                    &format!("{rate}k"),
+                    "-maxrate",
+                    &format!("{rate}k"),
+                ],
+            );
             add(&mut args, &["-bufsize", &format!("{}k", rate * 2)]);
         } else {
-            add(&mut args, &["-c:v", "libvpx-vp9", "-b:v", &format!("{cap}k"), "-crf", &format!("{crf}")]);
+            add(
+                &mut args,
+                &[
+                    "-c:v",
+                    "libvpx-vp9",
+                    "-b:v",
+                    &format!("{cap}k"),
+                    "-crf",
+                    &format!("{crf}"),
+                ],
+            );
         }
-        add(&mut args, &["-row-mt", "1", "-deadline", "good", "-cpu-used", "3", "-pix_fmt", "yuv420p"]);
+        add(
+            &mut args,
+            &[
+                "-row-mt",
+                "1",
+                "-deadline",
+                "good",
+                "-cpu-used",
+                "3",
+                "-pix_fmt",
+                "yuv420p",
+            ],
+        );
     } else {
         if let Some(rate) = fixed_rate {
-            let encoder = ["libx264", "h264_videotoolbox", "libopenh264", "h264_mf", "h264_nvenc", "h264_qsv", "h264_amf"]
-                .into_iter()
-                .find(|encoder| tools.has(encoder))
-                .ok_or("This FFmpeg has no H.264 encoder.")?;
-            add(&mut args, &["-c:v", encoder, "-b:v", &format!("{rate}k"), "-maxrate", &format!("{rate}k")]);
+            let encoder = [
+                "libx264",
+                "h264_videotoolbox",
+                "libopenh264",
+                "h264_mf",
+                "h264_nvenc",
+                "h264_qsv",
+                "h264_amf",
+            ]
+            .into_iter()
+            .find(|encoder| tools.has(encoder))
+            .ok_or("This FFmpeg has no H.264 encoder.")?;
+            add(
+                &mut args,
+                &[
+                    "-c:v",
+                    encoder,
+                    "-b:v",
+                    &format!("{rate}k"),
+                    "-maxrate",
+                    &format!("{rate}k"),
+                ],
+            );
             add(&mut args, &["-bufsize", &format!("{}k", rate * 2)]);
             if encoder == "h264_videotoolbox" {
                 add(&mut args, &["-allow_sw", "1"]);
             }
         } else if tools.has("libx264") {
-            let crf = (36.0 - 0.2 * quality + if lighter { 4.0 } else { 0.0 }).round().clamp(14.0, 40.0);
-            add(&mut args, &["-c:v", "libx264", "-preset", "medium", "-crf", &format!("{crf}")]);
+            let crf = (36.0 - 0.2 * quality + if lighter { 4.0 } else { 0.0 })
+                .round()
+                .clamp(14.0, 40.0);
+            add(
+                &mut args,
+                &[
+                    "-c:v",
+                    "libx264",
+                    "-preset",
+                    "medium",
+                    "-crf",
+                    &format!("{crf}"),
+                ],
+            );
         } else if tools.has("h264_videotoolbox") && cfg!(target_arch = "aarch64") {
             // Builds without x264 on Apple systems: the system encoder has a quality mode too
             // (on Apple chips only; Intel Macs are given a bitrate below).
-            let q = (quality - if lighter { 22.0 } else { 10.0 }).round().clamp(20.0, 90.0);
-            add(&mut args, &["-c:v", "h264_videotoolbox", "-q:v", &format!("{q}"), "-allow_sw", "1"]);
+            let q = (quality - if lighter { 22.0 } else { 10.0 })
+                .round()
+                .clamp(20.0, 90.0);
+            add(
+                &mut args,
+                &[
+                    "-c:v",
+                    "h264_videotoolbox",
+                    "-q:v",
+                    &format!("{q}"),
+                    "-allow_sw",
+                    "1",
+                ],
+            );
         } else {
-            let encoder = ["h264_videotoolbox", "libopenh264", "h264_mf", "h264_nvenc", "h264_qsv", "h264_amf"]
-                .into_iter()
-                .find(|encoder| tools.has(encoder))
-                .ok_or("This FFmpeg has no H.264 encoder.")?;
+            let encoder = [
+                "h264_videotoolbox",
+                "libopenh264",
+                "h264_mf",
+                "h264_nvenc",
+                "h264_qsv",
+                "h264_amf",
+            ]
+            .into_iter()
+            .find(|encoder| tools.has(encoder))
+            .ok_or("This FFmpeg has no H.264 encoder.")?;
             let mut rate = bitrate(options.quality, width.min(height), lighter);
             if budget > 0 {
                 rate = rate.min(budget).max(100);
@@ -1042,16 +1344,33 @@ fn encode_args(
         let light = options.audio == AudioTrack::Light;
         add(&mut args, &["-map", "0:a:0"]);
         if target == Target::Webm {
-            let codec = if tools.has("libopus") { "libopus" } else { "libvorbis" };
+            let codec = if tools.has("libopus") {
+                "libopus"
+            } else {
+                "libvorbis"
+            };
             let rate = audio_rate(if light { 64 } else { 128 }, info);
             add(&mut args, &["-c:a", codec, "-b:a", &format!("{rate}k")]);
         } else {
             let target = if light { 96 } else { 160 };
-            if info.audio_codec == "aac" && !options.normalize && !light && info.audio_bitrate > 0 && info.audio_bitrate <= target {
+            if info.audio_codec == "aac"
+                && !options.normalize
+                && !light
+                && info.audio_bitrate > 0
+                && info.audio_bitrate <= target
+            {
                 // Already AAC and not too heavy: copied as it is, without a second loss.
                 add(&mut args, &["-c:a", "copy"]);
             } else {
-                add(&mut args, &["-c:a", "aac", "-b:a", &format!("{}k", audio_rate(target, info))]);
+                add(
+                    &mut args,
+                    &[
+                        "-c:a",
+                        "aac",
+                        "-b:a",
+                        &format!("{}k", audio_rate(target, info)),
+                    ],
+                );
             }
         }
         if options.normalize {
@@ -1067,16 +1386,22 @@ fn encode_args(
 /// has the target's codecs and nothing asked would change its picture or sound.
 fn copy_args(target: Target, options: &VideoOptions, info: &VideoInfo) -> Option<Vec<String>> {
     let (video_ok, audio_ok) = match target {
-        Target::H264(_) => (info.codec == "h264", matches!(info.audio_codec.as_str(), "aac" | "")),
+        Target::H264(_) => (
+            info.codec == "h264",
+            matches!(info.audio_codec.as_str(), "aac" | ""),
+        ),
         Target::Webm => (
             matches!(info.codec.as_str(), "vp9" | "vp8" | "av1"),
             matches!(info.audio_codec.as_str(), "opus" | "vorbis" | ""),
         ),
         Target::Gif | Target::AnimatedWebp | Target::Audio => return None,
     };
-    let unchanged_picture = output_size(info, size_limit(target, options)) == (info.width, info.height)
+    let unchanged_picture = output_size(info, size_limit(target, options))
+        == (info.width, info.height)
         && (options.fps == 0 || info.fps <= 0.0 || info.fps <= f64::from(options.fps) + 0.5);
-    let sound = options.audio == AudioTrack::Remove || !info.has_audio || (options.audio == AudioTrack::Keep && audio_ok);
+    let sound = options.audio == AudioTrack::Remove
+        || !info.has_audio
+        || (options.audio == AudioTrack::Keep && audio_ok);
     if !(video_ok && unchanged_picture && sound && !options.normalize) {
         return None;
     }
@@ -1120,16 +1445,30 @@ fn export_video(
 ) -> ConversionResult<Option<Written>> {
     let mut info = video_info(input)?;
     // A trimmed video is, for every rule below, a shorter and lighter video.
-    let trim = options.trims.get(input).and_then(|trim| trim.within(info.duration));
+    let trim = options
+        .trims
+        .get(input)
+        .and_then(|trim| trim.within(info.duration));
     if let Some(trim) = trim {
-        let share = if info.duration > 0.0 { ((trim.end - trim.start) / info.duration).clamp(0.0, 1.0) } else { 1.0 };
+        let share = if info.duration > 0.0 {
+            ((trim.end - trim.start) / info.duration).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
         info.size = (info.size as f64 * share) as u64;
         info.duration = trim.end - trim.start;
     }
     let target = Target::of(options.output, input);
     let extension = target.extension();
-    let stem = input.file_stem().ok_or("The input has no file name.")?.to_string_lossy();
-    let date = if options.date.is_empty() { today() } else { options.date.clone() };
+    let stem = input
+        .file_stem()
+        .ok_or("The input has no file name.")?
+        .to_string_lossy();
+    let date = if options.date.is_empty() {
+        today()
+    } else {
+        options.date.clone()
+    };
     let name = render_name(
         &options.name_pattern,
         &NameParts {
@@ -1158,7 +1497,17 @@ fn export_video(
         .suffix(&format!(".{extension}"))
         .tempfile_in(folder)?
         .into_temp_path();
-    run_ffmpeg(tools, input, trim, &args, threads, &partial, info.duration, cancel, on_fraction)?;
+    run_ffmpeg(
+        tools,
+        input,
+        trim,
+        &args,
+        threads,
+        &partial,
+        info.duration,
+        cancel,
+        on_fraction,
+    )?;
     let mut size = fs::metadata(&partial)?.len();
 
     // Re-encoding an already well-compressed video can make it heavier: an encoder aims at a
@@ -1166,26 +1515,58 @@ fn export_video(
     let mut kept = false;
     let lighter = options.output == VideoOutput::Lighter;
     // A lighter video must be clearly lighter, or the original is better.
-    let limit = if lighter { info.size / 10 * 9 } else { info.size };
+    let limit = if lighter {
+        info.size / 10 * 9
+    } else {
+        info.size
+    };
     if matches!(target, Target::H264(_) | Target::Webm) && info.size > 0 && size > limit {
         if let Some(copy) = copy_args(target, options, &info) {
-            run_ffmpeg(tools, input, trim, &copy, threads, &partial, 0.0, cancel, &|_| {})?;
+            run_ffmpeg(
+                tools,
+                input,
+                trim,
+                &copy,
+                threads,
+                &partial,
+                0.0,
+                cancel,
+                &|_| {},
+            )?;
             size = fs::metadata(&partial)?.len();
             kept = true;
         } else {
             // Another codec or settings that change the picture: encode again at a set bitrate,
             // below the source's, and check the size again after each try.
             let (width, height) = output_size(&info, size_limit(target, options));
-            let fps = if options.fps > 0 && info.fps > f64::from(options.fps) + 0.5 { f64::from(options.fps) } else { info.fps };
+            let fps = if options.fps > 0 && info.fps > f64::from(options.fps) + 0.5 {
+                f64::from(options.fps)
+            } else {
+                info.fps
+            };
             let budget = source_budget(&info, width, height, fps);
-            let shares: &[u32] = if lighter { &[60, 40, 25] } else { &[80, 55, 35] };
+            let shares: &[u32] = if lighter {
+                &[60, 40, 25]
+            } else {
+                &[80, 55, 35]
+            };
             for share in shares {
                 if budget == 0 || size <= limit {
                     break;
                 }
                 let rate = (budget * share / 100).max(100);
                 let again = encode_args(tools, target, options, &info, Some(rate))?;
-                run_ffmpeg(tools, input, trim, &again, threads, &partial, 0.0, cancel, &|_| {})?;
+                run_ffmpeg(
+                    tools,
+                    input,
+                    trim,
+                    &again,
+                    threads,
+                    &partial,
+                    0.0,
+                    cancel,
+                    &|_| {},
+                )?;
                 size = fs::metadata(&partial)?.len();
             }
         }
@@ -1193,7 +1574,9 @@ fn export_video(
 
     // Two videos may want the same name (a.mov and a.mp4): name them one at a time.
     static NAMING: Mutex<()> = Mutex::new(());
-    let _guard = NAMING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let _guard = NAMING
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     let written = persist(partial, folder, &name, extension, options.collision, input)?;
     Ok(written.map(|path| Written { size, kept, path }))
 }
@@ -1221,21 +1604,38 @@ fn run_ffmpeg(
     on_fraction: &dyn Fn(f32),
 ) -> ConversionResult<()> {
     let mut ffmpeg = command(&tools.ffmpeg);
-    ffmpeg
-        .args(["-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-nostats", "-progress", "pipe:1"]);
+    ffmpeg.args([
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-loglevel",
+        "error",
+        "-nostats",
+        "-progress",
+        "pipe:1",
+    ]);
     if let Some(trim) = trim {
         // Seeking before the input is fast, and exact once the frames are decoded again.
         // The length goes before the input too: after it, it only cuts the output, and a GIF's
         // palette waits for the end of its input, so FFmpeg would decode (and hold in memory)
         // the whole rest of the video before writing the first image.
-        ffmpeg.args(["-ss", &format!("{:.3}", trim.start), "-t", &format!("{:.3}", trim.end - trim.start)]);
+        ffmpeg.args([
+            "-ss",
+            &format!("{:.3}", trim.start),
+            "-t",
+            &format!("{:.3}", trim.end - trim.start),
+        ]);
     }
     ffmpeg.arg("-i").arg(input);
     ffmpeg.args(args);
     if threads > 0 {
         ffmpeg.args(["-threads", &threads.to_string()]);
     }
-    let mut child = ffmpeg.arg(output).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+    let mut child = ffmpeg
+        .arg(output)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
 
     // Read the errors on the side: a full pipe would block the encoder.
     let mut stderr = child.stderr.take().expect("stderr is piped");
@@ -1252,10 +1652,15 @@ fn run_ffmpeg(
             break;
         }
         // Despite its name, `out_time_ms` is in microseconds too.
-        let Some(value) = line.strip_prefix("out_time_us=").or_else(|| line.strip_prefix("out_time_ms=")) else {
+        let Some(value) = line
+            .strip_prefix("out_time_us=")
+            .or_else(|| line.strip_prefix("out_time_ms="))
+        else {
             continue;
         };
-        let (Ok(micros), true) = (value.trim().parse::<f64>(), duration > 0.0) else { continue };
+        let (Ok(micros), true) = (value.trim().parse::<f64>(), duration > 0.0) else {
+            continue;
+        };
         if last.elapsed() >= Duration::from_millis(200) {
             last = Instant::now();
             on_fraction((micros / 1_000_000.0 / duration).clamp(0.0, 0.99) as f32);
@@ -1273,6 +1678,9 @@ fn run_ffmpeg(
 }
 
 const CANCELLED: &str = "Stopped.";
+
+/// What became of one video: its size in bytes, `None` when skipped, or why it failed.
+type VideoResult = Result<Option<u64>, String>;
 
 /// Converts every video into one folder, and reports each of them as it advances.
 ///
@@ -1301,13 +1709,19 @@ pub fn convert_videos(
             continue;
         }
         match list_videos(input) {
-            Ok(files) if files.is_empty() => failures.push((input.clone(), "No videos found.".into())),
+            Ok(files) if files.is_empty() => {
+                failures.push((input.clone(), "No videos found.".into()))
+            }
             Ok(files) => videos.extend(files),
             Err(error) => failures.push((input.clone(), error.to_string())),
         }
     }
     let output = output.unwrap_or_else(|| {
-        let base = if first.is_dir() { first } else { output_parent(first) };
+        let base = if first.is_dir() {
+            first
+        } else {
+            output_parent(first)
+        };
         base.join("converted")
     });
     if !videos.is_empty() {
@@ -1318,7 +1732,7 @@ pub fn convert_videos(
     let (workers, threads) = workload(options.eco, total);
     let next = AtomicUsize::new(0);
     let done = AtomicUsize::new(0);
-    let results: Mutex<Vec<(usize, Result<Option<u64>, String>)>> = Mutex::new(Vec::with_capacity(total));
+    let results: Mutex<Vec<(usize, VideoResult)>> = Mutex::new(Vec::with_capacity(total));
 
     thread::scope(|scope| {
         for _ in 0..workers {
@@ -1328,7 +1742,9 @@ pub fn convert_videos(
                         break;
                     }
                     let index = next.fetch_add(1, Ordering::Relaxed);
-                    let Some(input) = videos.get(index) else { break };
+                    let Some(input) = videos.get(index) else {
+                        break;
+                    };
                     let report = |fraction: f32,
                                   result: Option<Result<u64, String>>,
                                   skipped: bool,
@@ -1346,18 +1762,35 @@ pub fn convert_videos(
                         });
                     };
                     report(0.0, None, false, false, None);
-                    let written = export_video(tools, input, &output, options, index + 1, total, threads, cancel, &|fraction| {
-                        report(fraction, None, false, false, None)
-                    })
+                    let written = export_video(
+                        tools,
+                        input,
+                        &output,
+                        options,
+                        index + 1,
+                        total,
+                        threads,
+                        cancel,
+                        &|fraction| report(fraction, None, false, false, None),
+                    )
                     .map_err(|error| error.to_string());
                     if cancel.load(Ordering::Relaxed) && written.is_err() {
                         break;
                     }
                     let kept = matches!(written, Ok(Some(Written { kept: true, .. })));
-                    let path = written.as_ref().ok().and_then(|written| written.as_ref().map(|written| written.path.clone()));
+                    let path = written
+                        .as_ref()
+                        .ok()
+                        .and_then(|written| written.as_ref().map(|written| written.path.clone()));
                     let result = written.map(|written| written.map(|written| written.size));
                     done.fetch_add(1, Ordering::Relaxed);
-                    report(1.0, Some(result.clone().map(Option::unwrap_or_default)), matches!(result, Ok(None)), kept, path);
+                    report(
+                        1.0,
+                        Some(result.clone().map(Option::unwrap_or_default)),
+                        matches!(result, Ok(None)),
+                        kept,
+                        path,
+                    );
                     results
                         .lock()
                         .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -1367,7 +1800,9 @@ pub fn convert_videos(
         }
     });
 
-    let mut results = results.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut results = results
+        .into_inner()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     results.sort_by_key(|(index, _)| *index);
     let (mut converted, mut skipped, mut written) = (0, 0, 0);
     for (index, result) in results {
@@ -1381,7 +1816,13 @@ pub fn convert_videos(
         }
     }
     Ok(VideoReport {
-        batch: BatchReport { output, converted, skipped, written, failures },
+        batch: BatchReport {
+            output,
+            converted,
+            skipped,
+            written,
+            failures,
+        },
         cancelled: cancel.load(Ordering::Relaxed),
     })
 }
@@ -1421,13 +1862,20 @@ mod tests {
     }
 
     fn options(output: VideoOutput) -> VideoOptions {
-        VideoOptions { output, ..VideoOptions::default() }
+        VideoOptions {
+            output,
+            ..VideoOptions::default()
+        }
     }
 
     #[test]
     fn the_budget_follows_the_source() {
         let mut source = info(1280, 720);
-        assert_eq!(source_budget(&source, 1280, 720, 30.0), 0, "unknown bitrate: no budget");
+        assert_eq!(
+            source_budget(&source, 1280, 720, 30.0),
+            0,
+            "unknown bitrate: no budget"
+        );
         source.bitrate = 1500;
         assert_eq!(source_budget(&source, 1280, 720, 30.0), 1500);
         // Half the pixels: fewer bits, but not half (small pictures cost more per pixel).
@@ -1449,18 +1897,34 @@ mod tests {
 
         let mut smaller = options(VideoOutput::Mp4);
         smaller.max_height = 480;
-        assert!(copy_args(Target::H264("mp4"), &smaller, &source).is_none(), "the picture changes");
+        assert!(
+            copy_args(Target::H264("mp4"), &smaller, &source).is_none(),
+            "the picture changes"
+        );
         let mut louder = options(VideoOutput::Mp4);
         louder.normalize = true;
-        assert!(copy_args(Target::H264("mp4"), &louder, &source).is_none(), "the sound changes");
+        assert!(
+            copy_args(Target::H264("mp4"), &louder, &source).is_none(),
+            "the sound changes"
+        );
         let mut mute = options(VideoOutput::Mp4);
         mute.audio = AudioTrack::Remove;
-        assert!(copy_args(Target::H264("mp4"), &mute, &source).unwrap().contains(&"-an".to_string()));
+        assert!(
+            copy_args(Target::H264("mp4"), &mute, &source)
+                .unwrap()
+                .contains(&"-an".to_string())
+        );
 
         let mut phone = info(1920, 1080);
         phone.codec = "hevc".into();
-        assert!(copy_args(Target::H264("mp4"), &options(VideoOutput::Mp4), &phone).is_none(), "HEVC is not H.264");
-        assert!(copy_args(Target::Webm, &options(VideoOutput::Webm), &source).is_none(), "H.264 is not WebM");
+        assert!(
+            copy_args(Target::H264("mp4"), &options(VideoOutput::Mp4), &phone).is_none(),
+            "HEVC is not H.264"
+        );
+        assert!(
+            copy_args(Target::Webm, &options(VideoOutput::Webm), &source).is_none(),
+            "H.264 is not WebM"
+        );
         let mut web = info(1280, 720);
         (web.codec, web.audio_codec) = ("vp9".into(), "opus".into());
         assert!(copy_args(Target::Webm, &options(VideoOutput::Webm), &web).is_some());
@@ -1473,7 +1937,11 @@ mod tests {
         source.audio_bitrate = 57;
         assert_eq!(audio_rate(128, &source), 57);
         source.audio_bitrate = 32;
-        assert_eq!(audio_rate(128, &source), 48, "not below what still sounds right");
+        assert_eq!(
+            audio_rate(128, &source),
+            48,
+            "not below what still sounds right"
+        );
         source.audio_bitrate = 320;
         assert_eq!(audio_rate(128, &source), 128);
     }
@@ -1496,17 +1964,32 @@ mod tests {
         assert_eq!(target("a.mp4"), "mp4");
         assert_eq!(target("a.webm"), "webm");
         assert_eq!(target("a.avi"), "mp4");
-        assert_eq!(Target::of(VideoOutput::Mp4, Path::new("a.mov")).extension(), "mp4");
+        assert_eq!(
+            Target::of(VideoOutput::Mp4, Path::new("a.mov")).extension(),
+            "mp4"
+        );
     }
 
     #[test]
     fn a_trim_keeps_a_part_or_nothing() {
         let trim = |start, end| Trim { start, end }.within(130.0);
-        assert_eq!(trim(12.0, 20.0), Some(Trim { start: 12.0, end: 20.0 }));
+        assert_eq!(
+            trim(12.0, 20.0),
+            Some(Trim {
+                start: 12.0,
+                end: 20.0
+            })
+        );
         // The whole video, or past its end: no trim.
         assert_eq!(trim(0.0, 130.0), None);
         assert_eq!(trim(0.0, 200.0), None);
-        assert_eq!(trim(100.0, 200.0), Some(Trim { start: 100.0, end: 130.0 }));
+        assert_eq!(
+            trim(100.0, 200.0),
+            Some(Trim {
+                start: 100.0,
+                end: 130.0
+            })
+        );
         // Nothing left.
         assert_eq!(trim(20.0, 20.0), None);
         assert_eq!(trim(30.0, 20.0), None);
@@ -1575,7 +2058,10 @@ Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'old.mp4':
       rotate          : 90
 ";
         let probe = parse_description(old).unwrap();
-        assert_eq!((probe.width, probe.height, probe.rotation), (640, 360, 90.0));
+        assert_eq!(
+            (probe.width, probe.height, probe.rotation),
+            (640, 360, 90.0)
+        );
     }
 
     #[test]
@@ -1587,7 +2073,10 @@ Input #0, mp3, from 'song.mp3':
   Stream #0:1: Video: mjpeg (Baseline), yuvj420p(pc, bt470bg/unknown/unknown), 200x200 [SAR 1:1 DAR 1:1], 90k tbr, 90k tbn (attached pic)
 ";
         assert_eq!(parse_description(song), None);
-        assert_eq!(parse_description("song.txt: Invalid data found when processing input"), None);
+        assert_eq!(
+            parse_description("song.txt: Invalid data found when processing input"),
+            None
+        );
     }
 
     /// With both programs on the machine, they must agree on real files.
@@ -1600,20 +2089,56 @@ Input #0, mp3, from 'song.mp3':
         let folder = tempfile::tempdir().unwrap();
         let source = folder.path().join("clip.mp4");
         let made = command(&tools.ffmpeg)
-            .args(["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30"])
-            .args(["-f", "lavfi", "-i", "sine=frequency=440", "-t", "6", "-pix_fmt", "yuv420p", "-c:a", "aac"])
+            .args([
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc2=size=320x180:rate=30",
+            ])
+            .args([
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=440",
+                "-t",
+                "6",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:a",
+                "aac",
+            ])
             .arg(&source)
             .status()
             .unwrap();
         assert!(made.success());
         let frames = video_frames(&source, 4, 48).unwrap();
         assert_eq!(frames.len(), 4);
-        assert!(frames.iter().all(|frame| frame.starts_with(&[0xff, 0xd8])), "JPEG frames");
+        assert!(
+            frames.iter().all(|frame| frame.starts_with(&[0xff, 0xd8])),
+            "JPEG frames"
+        );
         for output in [VideoOutput::Mp4, VideoOutput::Gif] {
             let out = folder.path().join(format!("{output:?}"));
             let mut options = options(output);
-            options.trims.insert(source.clone(), Trim { start: 1.5, end: 3.5 });
-            let report = convert_videos(&[source.clone()], &options, Some(out.clone()), &AtomicBool::new(false), &|_| {}).unwrap();
+            options.trims.insert(
+                source.clone(),
+                Trim {
+                    start: 1.5,
+                    end: 3.5,
+                },
+            );
+            let report = convert_videos(
+                std::slice::from_ref(&source),
+                &options,
+                Some(out.clone()),
+                &AtomicBool::new(false),
+                &|_| {},
+            )
+            .unwrap();
             assert_eq!(report.batch.converted, 1, "{:?}", report.batch.failures);
             let written = fs::read_dir(&out).unwrap().next().unwrap().unwrap().path();
             let duration = video_info(&written).unwrap().duration;
@@ -1635,7 +2160,16 @@ Input #0, mp3, from 'song.mp3':
         let folder = tempfile::tempdir().unwrap();
         let source = folder.path().join("loop.gif");
         let made = command(&tools.ffmpeg)
-            .args(["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=321x181:rate=10"])
+            .args([
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc2=size=321x181:rate=10",
+            ])
             .args(["-t", "2", "-vf", "scale=321:181"])
             .arg(&source)
             .status()
@@ -1646,21 +2180,42 @@ Input #0, mp3, from 'song.mp3':
         assert_eq!((info.width, info.height, info.has_audio), (321, 181, false));
 
         let out = folder.path().join("webp");
-        let report = convert_videos(&[source.clone()], &options(VideoOutput::AnimatedWebp), Some(out.clone()), &AtomicBool::new(false), &|_| {}).unwrap();
+        let report = convert_videos(
+            std::slice::from_ref(&source),
+            &options(VideoOutput::AnimatedWebp),
+            Some(out.clone()),
+            &AtomicBool::new(false),
+            &|_| {},
+        )
+        .unwrap();
         assert_eq!(report.batch.converted, 1, "{:?}", report.batch.failures);
         let written = fs::read_dir(&out).unwrap().next().unwrap().unwrap().path();
         assert_eq!(written.extension().unwrap(), "webp");
         let bytes = fs::read(&written).unwrap();
         assert!(bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP");
-        assert!(bytes.windows(4).any(|chunk| chunk == b"ANIM"), "an animated WebP");
+        assert!(
+            bytes.windows(4).any(|chunk| chunk == b"ANIM"),
+            "an animated WebP"
+        );
         assert!(bytes.len() < fs::metadata(&source).unwrap().len() as usize);
 
         let out = folder.path().join("mp4");
-        let report = convert_videos(&[source.clone()], &options(VideoOutput::Mp4), Some(out.clone()), &AtomicBool::new(false), &|_| {}).unwrap();
+        let report = convert_videos(
+            std::slice::from_ref(&source),
+            &options(VideoOutput::Mp4),
+            Some(out.clone()),
+            &AtomicBool::new(false),
+            &|_| {},
+        )
+        .unwrap();
         assert_eq!(report.batch.converted, 1, "{:?}", report.batch.failures);
         let written = fs::read_dir(&out).unwrap().next().unwrap().unwrap().path();
         let info = video_info(&written).unwrap();
-        assert_eq!((info.width, info.height), (320, 180), "even sizes for H.264");
+        assert_eq!(
+            (info.width, info.height),
+            (320, 180),
+            "even sizes for H.264"
+        );
         assert!((info.duration - 2.0).abs() < 0.2, "{}", info.duration);
     }
 
@@ -1688,31 +2243,71 @@ Input #0, mp3, from 'song.mp3':
         };
         let pattern = ["-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30"];
         let beep = ["-f", "lavfi", "-i", "sine=frequency=440"];
-        let plain = make(&[&pattern[..], &beep[..], &["-t", "2", "-pix_fmt", "yuv420p"]].concat(), "plain.mov");
-        let silent = make(&[&pattern[..], &["-t", "1", "-pix_fmt", "yuv420p"]].concat(), "silent.mp4");
+        let plain = make(
+            &[&pattern[..], &beep[..], &["-t", "2", "-pix_fmt", "yuv420p"]].concat(),
+            "plain.mov",
+        );
+        let silent = make(
+            &[&pattern[..], &["-t", "1", "-pix_fmt", "yuv420p"]].concat(),
+            "silent.mp4",
+        );
         let upright = make(
-            &["-display_rotation", "90", "-i", plain.to_str().unwrap(), "-c", "copy"],
+            &[
+                "-display_rotation",
+                "90",
+                "-i",
+                plain.to_str().unwrap(),
+                "-c",
+                "copy",
+            ],
             "upright.mp4",
         );
         for path in [&plain, &silent, &upright] {
-            let (by_probe, by_ffmpeg) =
-                (probe_with_ffprobe(ffprobe, path).unwrap(), probe_with_ffmpeg(&tools.ffmpeg, path).unwrap());
+            let (by_probe, by_ffmpeg) = (
+                probe_with_ffprobe(ffprobe, path).unwrap(),
+                probe_with_ffmpeg(&tools.ffmpeg, path).unwrap(),
+            );
             assert_eq!(by_ffmpeg.codec, by_probe.codec, "{path:?}");
-            assert_eq!((by_ffmpeg.width, by_ffmpeg.height), (by_probe.width, by_probe.height), "{path:?}");
+            assert_eq!(
+                (by_ffmpeg.width, by_ffmpeg.height),
+                (by_probe.width, by_probe.height),
+                "{path:?}"
+            );
             assert_eq!(by_ffmpeg.has_audio, by_probe.has_audio, "{path:?}");
-            assert_eq!(by_ffmpeg.rotation.abs(), by_probe.rotation.abs(), "{path:?}");
+            assert_eq!(
+                by_ffmpeg.rotation.abs(),
+                by_probe.rotation.abs(),
+                "{path:?}"
+            );
             assert!((by_ffmpeg.fps - by_probe.fps).abs() < 0.01, "{path:?}");
-            assert!((by_ffmpeg.duration - by_probe.duration).abs() < 0.05, "{path:?}");
+            assert!(
+                (by_ffmpeg.duration - by_probe.duration).abs() < 0.05,
+                "{path:?}"
+            );
             assert_eq!(by_ffmpeg.audio_codec, by_probe.audio_codec, "{path:?}");
             let close = |a: u32, b: u32| a.abs_diff(b) <= b / 20 + 2;
-            assert!(close(by_ffmpeg.video_kbps, by_probe.video_kbps), "{path:?} {by_ffmpeg:?} {by_probe:?}");
-            assert!(close(by_ffmpeg.audio_kbps, by_probe.audio_kbps), "{path:?} {by_ffmpeg:?} {by_probe:?}");
+            assert!(
+                close(by_ffmpeg.video_kbps, by_probe.video_kbps),
+                "{path:?} {by_ffmpeg:?} {by_probe:?}"
+            );
+            assert!(
+                close(by_ffmpeg.audio_kbps, by_probe.audio_kbps),
+                "{path:?} {by_ffmpeg:?} {by_probe:?}"
+            );
         }
-        assert_eq!(probe_with_ffmpeg(&tools.ffmpeg, &upright).unwrap().rotation.abs(), 90.0);
+        assert_eq!(
+            probe_with_ffmpeg(&tools.ffmpeg, &upright)
+                .unwrap()
+                .rotation
+                .abs(),
+            90.0
+        );
         // Not a video at all: the reason comes from FFmpeg, not from the missing output.
         let text = folder.path().join("notes.mp4");
         fs::write(&text, "not a video").unwrap();
-        let error = probe_with_ffmpeg(&tools.ffmpeg, &text).unwrap_err().to_string();
+        let error = probe_with_ffmpeg(&tools.ffmpeg, &text)
+            .unwrap_err()
+            .to_string();
         assert!(!error.contains("output file"), "{error}");
     }
 
@@ -1731,7 +2326,13 @@ Input #0, mp3, from 'song.mp3':
     #[test]
     fn the_tile_grid_is_chosen_over_the_gain_map() {
         let layout = parse_still(IPHONE_PHOTO);
-        assert_eq!(layout.grid, Some(TileGrid { index: 0, rotation: -90.0 }));
+        assert_eq!(
+            layout.grid,
+            Some(TileGrid {
+                index: 0,
+                rotation: -90.0
+            })
+        );
     }
 
     #[test]
@@ -1739,7 +2340,13 @@ Input #0, mp3, from 'song.mp3':
         let text = "  Stream #0:0[0x1]: Video: hevc, yuvj420p(pc), 64x64, 1 fps (default)
   Stream #0:1[0x2]: Video: hevc, gray(pc), 128x128, 1 fps
 ";
-        assert_eq!(parse_still(text), StillLayout { grid: None, stream: Some(0) });
+        assert_eq!(
+            parse_still(text),
+            StillLayout {
+                grid: None,
+                stream: Some(0)
+            }
+        );
         let text = "  Stream #0:0[0x1]: Video: hevc, yuvj420p(pc), 64x64, 1 fps
   Stream #0:1[0x2]: Video: hevc, yuvj420p(pc), 128x128, 1 fps
 ";
@@ -1751,7 +2358,9 @@ Input #0, mp3, from 'song.mp3':
         let line = "stream_group|index=0|id=0x31|nb_streams=2|type=Tile Grid|component_entry/tile_grid:coded_width=1024|component_entry/tile_grid:coded_height=512|component_entry/tile_grid:horizontal_offset=0|component_entry/tile_grid:vertical_offset=0|component_entry/tile_grid:width=1000|component_entry/tile_grid:height=500|subcomponent_entry/tile_offset:stream_index=0|subcomponent_entry/tile_offset:tile_horizontal_offset=0|subcomponent_entry/tile_offset:tile_vertical_offset=0|subcomponent_entry/tile_offset:stream_index=1|subcomponent_entry/tile_offset:tile_horizontal_offset=512|subcomponent_entry/tile_offset:tile_vertical_offset=0|disposition:default=1|stream|index=0|width=512|height=512";
         assert_eq!(
             grid_filter(line, -90.0).as_deref(),
-            Some("[0:0][0:1]xstack=inputs=2:layout=0_0|512_0,crop=1000:500:0:0,transpose=clock[photo]")
+            Some(
+                "[0:0][0:1]xstack=inputs=2:layout=0_0|512_0,crop=1000:500:0:0,transpose=clock[photo]"
+            )
         );
     }
 }

@@ -13,6 +13,10 @@ use super::{
     output_parent, raster::is_heif,
 };
 
+/// What became of one image: its size in bytes, `None` when skipped, or why it
+/// failed (a string, as `Box<dyn Error>` is not `Send`).
+type ImageResult = Result<Option<u64>, String>;
+
 /// Converts every image on its own worker, one per CPU core (a few when
 /// `options.eco` asks for a calm run), and calls
 /// `on_progress` as soon as each file is written (from the worker thread).
@@ -68,14 +72,16 @@ pub(super) fn convert_images(
     let next = AtomicUsize::new(0);
     let done = AtomicUsize::new(0);
     // Errors cross threads as strings: `Box<dyn Error>` is not `Send`.
-    let results: Mutex<Vec<(usize, Result<Option<u64>, String>)>> = Mutex::new(Vec::with_capacity(total));
+    let results: Mutex<Vec<(usize, ImageResult)>> = Mutex::new(Vec::with_capacity(total));
 
     thread::scope(|scope| {
         for _ in 0..workers {
             scope.spawn(|| {
                 loop {
                     let index = next.fetch_add(1, Ordering::Relaxed);
-                    let Some(input) = images.get(index) else { break };
+                    let Some(input) = images.get(index) else {
+                        break;
+                    };
                     let result = export_image(input, &output, format, options, index + 1, total)
                         .map_err(|error| error.to_string());
                     let done = done.fetch_add(1, Ordering::Relaxed) + 1;

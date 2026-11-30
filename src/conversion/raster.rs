@@ -29,9 +29,8 @@ fn open_heif(path: &Path) -> ConversionResult<DynamicImage> {
         libheif_rs::integration::image::register_heic_decoding_hook();
     });
     image::open(path).or_else(|error| {
-        open_heif_with_ffmpeg(path).map_err(|_| {
-            format!("Could not decode the HEIC or HEIF image: {error}").into()
-        })
+        open_heif_with_ffmpeg(path)
+            .map_err(|_| format!("Could not decode the HEIC or HEIF image: {error}").into())
     })
 }
 
