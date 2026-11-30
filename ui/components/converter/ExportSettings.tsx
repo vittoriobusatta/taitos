@@ -1,7 +1,7 @@
 import { plural, t } from "@lingui/core/macro";
 import * as stylex from "@stylexjs/stylex";
 import { useId, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { Icon, Section, SegmentedControl, Switch, TextField } from "../../kit";
+import { Icon, Section, SegmentedControl, Separator, Switch, TextField } from "../../kit";
 import { color, font, motion, radius, shadow } from "../../kit/tokens.stylex";
 import {
   COLLISION_LABEL,
@@ -153,19 +153,22 @@ export function Advanced({ summary, children }: { summary?: ReactNode; children:
   const id = useId();
   return (
     <div {...stylex.props(styles.advanced)}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((current) => !current)}
-        {...stylex.props(styles.advancedToggle)}
-      >
-        <span {...stylex.props(styles.chevron, open && styles.chevronOpen)}>
-          <Icon name="chevronRight" size={14} />
-        </span>
-        <span {...stylex.props(styles.advancedLabel)}>{t`Options avancées`}</span>
-        {summary ? <span {...stylex.props(styles.advancedSummary)}>{summary}</span> : null}
-      </button>
+      <div {...stylex.props(styles.advancedHead)}>
+        <Separator />
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((current) => !current)}
+          {...stylex.props(styles.advancedToggle)}
+        >
+          <span {...stylex.props(styles.chevron, open && styles.chevronOpen)}>
+            <Icon name="chevronRight" size={14} />
+          </span>
+          <span {...stylex.props(styles.advancedLabel)}>{t`Options avancées`}</span>
+          {summary ? <span {...stylex.props(styles.advancedSummary)}>{summary}</span> : null}
+        </button>
+      </div>
       <div id={id} {...stylex.props(styles.advancedBody, !open && styles.advancedClosed)}>
         {open ? children : null}
       </div>
@@ -416,14 +419,15 @@ function ImageTab({
         </div>
       ) : null}
       {features.lossless ? (
-        <div {...stylex.props(styles.ruled)}>
+        <>
+          <Separator />
           <SwitchRow
             label={t`Sans perte`}
             description={t`Pixels identiques. Bien pour du texte net.`}
             checked={image.lossless}
             onCheckedChange={(next) => onChange({ lossless: next })}
           />
-        </div>
+        </>
       ) : null}
     </>
   );
@@ -638,13 +642,6 @@ const styles = stylex.create({
   },
   panel: { display: "flex", flexDirection: "column", gap: 16, minWidth: 0 },
   group: { display: "flex", flexDirection: "column", gap: 8, minWidth: 0 },
-  /** A block set apart from the sliders above it by a rule, like the "Mode rapide" row. */
-  ruled: {
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: color.borderSubtle,
-  },
   label: {
     display: "flex",
     alignItems: "center",
@@ -783,12 +780,9 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 16,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: color.borderSubtle,
     minWidth: 0,
   },
+  advancedHead: { display: "flex", flexDirection: "column", gap: 12, minWidth: 0 },
   advancedToggle: {
     display: "flex",
     alignItems: "center",

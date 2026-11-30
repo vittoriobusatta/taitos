@@ -10,6 +10,7 @@ export { OptionList, type OptionItem, type OptionListProps } from "./OptionList"
 export { Progress } from "./Progress";
 export { Section, SectionLabel } from "./Section";
 export { SegmentedControl, type SegmentOption } from "./SegmentedControl";
+export { Separator } from "./Separator";
 export { Spinner } from "./Spinner";
 export { StatusIcon, type Status } from "./StatusIcon";
 export { Switch, SwitchCard } from "./Switch";

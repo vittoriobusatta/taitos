@@ -22,6 +22,7 @@ import {
   Section,
   SegmentedControl,
   StatusIcon,
+  Separator,
   SwitchCard,
   Table,
   TableBody,
@@ -1319,16 +1320,11 @@ export default function Converter({ onRunningChange }: ConverterProps = {}) {
                           key === openGroup ? (
                             // One rule between neighbours only: none against the panel's top, and none
                             // at the bottom when the card is last (the "Mode rapide" row draws its own).
-                            <div
-                              key={key}
-                              {...stylex.props(
-                                styles.groupCard,
-                                (index > 0 || mixed) && styles.groupCardTop,
-                                index < groupKeys.length - 1 && styles.groupCardBottom,
-                              )}
-                            >
-                              {groupSettings(key)}
-                            </div>
+                            <Fragment key={key}>
+                              {(index > 0 || mixed) && <Separator />}
+                              <div {...stylex.props(styles.groupCard)}>{groupSettings(key)}</div>
+                              {index < groupKeys.length - 1 && <Separator />}
+                            </Fragment>
                           ) : (
                             <FoldedGroup key={key} {...foldedOf(key)} onOpen={() => setGroup(key)} />
                           ),
@@ -1340,16 +1336,20 @@ export default function Converter({ onRunningChange }: ConverterProps = {}) {
                       fileSettings
                     )}
                     {(videosOn || (filesOn && imageFormat)) && (
-                      <div {...stylex.props(styles.inspectorEnd)}>
-                        <SwitchRow
-                          label={t`Mode rapide`}
-                          description={t`Utilise tous les cœurs et convertit plus de fichiers à la fois.`}
-                          checked={fast}
-                          onCheckedChange={setFast}
-                        />
-                      </div>
+                      <>
+                        <Separator />
+                        <div {...stylex.props(styles.inspectorEnd)}>
+                          <SwitchRow
+                            label={t`Mode rapide`}
+                            description={t`Utilise tous les cœurs et convertit plus de fichiers à la fois.`}
+                            checked={fast}
+                            onCheckedChange={setFast}
+                          />
+                        </div>
+                      </>
                     )}
                   </div>
+                  <Separator strong />
                   <footer {...stylex.props(styles.footer)}>
                     {stopped && (
                       <Callout tone="info" title={t`Conversion arrêtée`}>
@@ -2813,10 +2813,6 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 12,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: color.borderSubtle,
   },
   destinationText: {
     flexGrow: 1,
@@ -2836,9 +2832,6 @@ const styles = stylex.create({
     paddingTop: 16,
     paddingInline: 20,
     paddingBottom: 20,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: color.border,
   },
   estimate: { display: "flex", alignItems: "baseline", gap: 8 },
   estimateSizes: {
@@ -3044,18 +3037,6 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 16,
-  },
-  groupCardTop: {
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: color.borderSubtle,
-  },
-  groupCardBottom: {
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: color.borderSubtle,
   },
   folded: {
     display: "flex",
