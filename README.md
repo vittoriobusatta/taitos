@@ -53,8 +53,11 @@ Windows, SmartScreen may warn you: choose **More info → Run anyway**.
 
 ## Updates
 
-Taitos checks for a new version a few seconds after it opens, and offers to
-install it in a small card; nothing is installed without your click. The check
+Taitos checks for a new version a few seconds after it opens, then every hour
+while it stays open, and offers to
+install it in a small card; nothing is installed without your click. To look
+again, choose **Check for Updates…** in the Taitos menu (on Windows and Linux,
+in the Help menu). The check
 downloads one small file from this repository's latest GitHub release
 (`latest.json`). No file, usage data or identifier is sent; GitHub sees an
 ordinary download (your IP address), as for any web page. Offline, it does
