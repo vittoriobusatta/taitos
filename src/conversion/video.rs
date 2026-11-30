@@ -192,6 +192,8 @@ struct Tools {
     /// Absent from the copy shipped with the app: `ffmpeg -i` is read instead.
     ffprobe: Option<PathBuf>,
     encoders: String,
+    /// Whether libvpx-vp9 really encodes here: see `Tools::has`.
+    vp9: OnceLock<bool>,
 }
 
 /// The folder of the copy shipped with the app, when the app has one.
@@ -309,6 +311,7 @@ fn tools() -> ConversionResult<&'static Tools> {
                         ffmpeg,
                         ffprobe,
                         encoders,
+                        vp9: OnceLock::new(),
                     })
                 })
         })
@@ -318,15 +321,69 @@ fn tools() -> ConversionResult<&'static Tools> {
 
 impl Tools {
     fn has(&self, encoder: &str) -> bool {
-        self.encoders
+        let listed = self
+            .encoders
             .lines()
-            .any(|line| line.split_whitespace().nth(1) == Some(encoder))
+            .any(|line| line.split_whitespace().nth(1) == Some(encoder));
+        // The Windows FFmpeg shipped with the app has a libvpx built without runtime CPU
+        // detection: it uses AVX-512 everywhere, and stops with an illegal instruction
+        // (0xC000001D) on most processors. Listed is not enough: ten frames are encoded the way a conversion does.
+        listed && (encoder != "libvpx-vp9" || *self.vp9.get_or_init(|| self.encodes_vp9()))
+    }
+
+    fn encodes_vp9(&self) -> bool {
+        let tried = command(&self.ffmpeg)
+            .args([
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc2=size=640x360:rate=30",
+                "-frames:v",
+                "10",
+                "-c:v",
+                "libvpx-vp9",
+                "-b:v",
+                "1000k",
+                "-crf",
+                "32",
+                "-pix_fmt",
+                "yuv420p",
+                "-row-mt",
+                "1",
+                "-deadline",
+                "good",
+                "-cpu-used",
+                "3",
+                "-f",
+                "null",
+                "-",
+            ])
+            .output();
+        match tried {
+            Ok(output) if output.status.success() => true,
+            Ok(output) => {
+                eprintln!(
+                    "FFmpeg: libvpx-vp9 does not run on this computer ({}): no WebM.",
+                    failure(&String::from_utf8_lossy(&output.stderr), output.status)
+                );
+                false
+            }
+            Err(_) => false,
+        }
     }
 }
 
 /// Whether FFmpeg was found: without it, videos cannot be read.
 pub fn video_available() -> bool {
     tools().is_ok()
+}
+
+/// Whether WebM can be written: FFmpeg was found and its VP9 encoder runs here.
+pub fn webm_available() -> bool {
+    tools().is_ok_and(|tools| tools.has("libvpx-vp9"))
 }
 
 /// The `ffmpeg` that is used, when one was found.
@@ -1672,9 +1729,22 @@ fn run_ffmpeg(
         return Err(CANCELLED.into());
     }
     if !status.success() {
-        return Err(read_error(&errors).into());
+        return Err(failure(&errors, status).into());
     }
     Ok(())
+}
+
+/// Why an encoding failed: FFmpeg's last word, or how it stopped when it said nothing
+/// (a crash on Windows ends it without a line, with a code like 0xC0000005).
+fn failure(stderr: &str, status: std::process::ExitStatus) -> String {
+    if stderr.trim().is_empty() {
+        match status.code() {
+            Some(code) => format!("FFmpeg stopped without a word (exit code {code:#X})."),
+            None => format!("FFmpeg stopped without a word ({status})."),
+        }
+    } else {
+        read_error(stderr)
+    }
 }
 
 const CANCELLED: &str = "Stopped.";
@@ -2220,7 +2290,11 @@ Input #0, mp3, from 'song.mp3':
                     &|_| {},
                 )
                 .unwrap();
-                assert_eq!(report.batch.converted, 1, "{:?}", report.batch.failures);
+                assert_eq!(
+                    report.batch.converted, 1,
+                    "{output:?} at {max_height}: {:?}",
+                    report.batch.failures
+                );
                 let written = fs::read_dir(&out).unwrap().next().unwrap().unwrap().path();
                 let (width, height) = if output == VideoOutput::AnimatedWebp {
                     // FFmpeg does not read animated WebP: the canvas size is in the VP8X chunk.

@@ -37,7 +37,7 @@ pub use thumbnail::thumbnail;
 pub use video::{
     AudioTrack, Trim, VIDEO_EXTENSIONS, VideoInfo, VideoOptions, VideoOutput, VideoProgress,
     VideoReport, convert_videos, ffmpeg_path, is_video, list_videos, set_video_tools_folder,
-    video_available, video_frames, video_info, video_thumbnail,
+    video_available, video_frames, video_info, video_thumbnail, webm_available,
 };
 
 type ConversionResult<T> = Result<T, Box<dyn Error>>;
