@@ -25,21 +25,19 @@ use std::{
 
 use clap::ValueEnum;
 
-use self::{
-    pdf::{assemble_pdf, export_pdf},
-};
+use self::pdf::{assemble_pdf, export_pdf};
 
+pub use options::{
+    Collision, ExportOptions, ImageOptions, Metadata, NameParts, PREVIEW_SIDE, Preview, fit_size,
+    image_size, prefetch_preview, preview, preview_source, render_name,
+};
 pub use pdf_compression::{CompressionLevel, compress_document};
 pub use pdf_pages::{PageAction, organize_document, page_count};
 pub use thumbnail::thumbnail;
 pub use video::{
-    AudioTrack, VIDEO_EXTENSIONS, VideoInfo, VideoOptions, VideoOutput, VideoProgress, VideoReport,
-    Trim, convert_videos, ffmpeg_path, is_video, list_videos, set_video_tools_folder, video_available, video_frames, video_info,
-    video_thumbnail,
-};
-pub use options::{
-    Collision, ExportOptions, ImageOptions, Metadata, NameParts, PREVIEW_SIDE, Preview, fit_size,
-    image_size, prefetch_preview, preview, preview_source, render_name,
+    AudioTrack, Trim, VIDEO_EXTENSIONS, VideoInfo, VideoOptions, VideoOutput, VideoProgress,
+    VideoReport, convert_videos, ffmpeg_path, is_video, list_videos, set_video_tools_folder,
+    video_available, video_frames, video_info, video_thumbnail,
 };
 
 type ConversionResult<T> = Result<T, Box<dyn Error>>;
@@ -111,7 +109,15 @@ pub fn convert_with_progress(
     compress: bool,
     on_progress: &(dyn Fn(BatchProgress) + Sync),
 ) -> ConversionResult<ConversionOutcome> {
-    run(input_paths, format, quality, output, compress, None, on_progress)
+    run(
+        input_paths,
+        format,
+        quality,
+        output,
+        compress,
+        None,
+        on_progress,
+    )
 }
 
 /// Same as [`convert_with_progress`], with export settings for image output:
@@ -125,7 +131,15 @@ pub fn convert_with_options(
     on_progress: &(dyn Fn(BatchProgress) + Sync),
 ) -> ConversionResult<ConversionOutcome> {
     options.validate()?;
-    run(input_paths, format, None, output, compress, Some(options), on_progress)
+    run(
+        input_paths,
+        format,
+        None,
+        output,
+        compress,
+        Some(options),
+        on_progress,
+    )
 }
 
 fn run(

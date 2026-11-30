@@ -138,9 +138,10 @@ pub(super) fn export_pdf(
     let converted = tempfile::tempdir_in(output_parent(output))?;
     let mut count = 0;
     pdf.each_page(150.0, |index, image| {
-        let destination = converted
-            .path()
-            .join(format!("page-{:04}.{}", index + 1, format.extension()));
+        let destination =
+            converted
+                .path()
+                .join(format!("page-{:04}.{}", index + 1, format.extension()));
         write_image(&image, format, quality, &mut fs::File::create(destination)?)?;
         count += 1;
         Ok(())

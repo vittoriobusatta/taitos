@@ -59,3 +59,15 @@ debug = false
 # A workspace member, so "*" above does not cover it.
 [profile.dev.package.project_x]
 opt-level = 3
+
+# Test helpers only, never in the app: see docs/testing.md.
+[dev-dependencies]
+# Runs the command-line programs as a user would.
+assert_cmd = "2.2.2"
+# Snapshot of what agents see of the MCP tools (tests/snapshots/).
+insta = { version = "1.49.0", features = ["json"] }
+predicates = "3.1.4"
+# Random inputs, for rules that must hold for any size or name.
+proptest = "1.12.0"
+# One test over a table of cases.
+rstest = "0.29.1"

@@ -1,0 +1,144 @@
+# Checks every pull request and every push to master: formatting, Clippy and
+# the Rust tests, on macOS, Windows and Linux, the three systems Taitos ships on.
+#
+# The video and HEIC tests need FFmpeg. They skip themselves on a computer
+# without it, but here TAITOS_REQUIRE_FFMPEG makes a missing FFmpeg a failure,
+# so a broken setup can never turn those tests green by skipping them.
+# macOS and Windows use the FFmpeg shipped with the app (scripts/fetch-ffmpeg.mjs);
+# Linux uses the system's, as the app does.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the checks still running for the old one.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # .cargo/config.toml limits Cargo to 4 jobs to keep laptops cool; runners
+  # can use all their cores.
+  CARGO_BUILD_JOBS: default
+  CARGO_TERM_COLOR: always
+  # Smaller caches and faster CI builds: nothing is rebuilt incrementally here.
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  fmt:
+    name: Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch
+        with:
+          toolchain: stable
+          components: rustfmt
+
+      - name: Check the formatting
+        run: cargo fmt --all --check
+
+  test:
+    name: Clippy and tests (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            runner: macos-latest
+            ffmpeg: fetch
+          - name: Windows
+            runner: windows-latest
+            ffmpeg: fetch
+          - name: Linux
+            runner: ubuntu-latest
+            ffmpeg: system
+    runs-on: ${{ matrix.runner }}
+    env:
+      TAITOS_REQUIRE_FFMPEG: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch
+        with:
+          toolchain: stable
+          components: clippy
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-nextest
+
+      - name: Install FFmpeg (Linux)
+        if: matrix.ffmpeg == 'system'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: matrix.ffmpeg == 'fetch'
+        with:
+          node-version: lts/*
+
+      - name: Fetch the FFmpeg shipped with the app
+        if: matrix.ffmpeg == 'fetch'
+        shell: bash
+        run: |
+          node scripts/fetch-ffmpeg.mjs
+          echo "PROJECT_X_FFMPEG_DIR=$GITHUB_WORKSPACE/src-tauri/ffmpeg" >> "$GITHUB_ENV"
+
+      - name: Clippy
+        run: cargo clippy --all-targets --features mcp -- -D warnings
+
+      - name: Tests
+        run: cargo nextest run --features mcp --profile ci
+
+  desktop:
+    name: Desktop app (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch
+        with:
+          toolchain: stable
+          components: clippy
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install the npm dependencies
+        run: npm ci
+
+      - name: Type-check the interface
+        run: npm run typecheck
+
+      # The app embeds the built interface, so it must exist before Rust compiles.
+      - name: Build the interface
+        run: npm run build
+
+      # The Linux app ships src-tauri/licenses/ as a resource, which Tauri's
+      # build script requires to exist.
+      - name: Write the third-party license notices
+        run: npm run notices
+
+      - name: Clippy
+        run: cargo clippy -p project-x-desktop --all-targets -- -D warnings

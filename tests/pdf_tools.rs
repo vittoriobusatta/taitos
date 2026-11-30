@@ -94,7 +94,7 @@ fn pdf_page_tools_preserve_order_rotation_and_inherited_page_bounds() {
         let part = split.join(format!("page-{:04}.pdf", index + 1));
         assert_eq!(page_count(&part).unwrap(), 1);
         let doc = Document::load(part).unwrap();
-        assert_eq!(read_contents(&doc), [content.clone()]);
+        assert_eq!(read_contents(&doc), std::slice::from_ref(content));
         let id = doc.page_iter().next().unwrap();
         assert!(matches!(
             doc.get_dictionary(id).unwrap().get(b"Rotate"),
@@ -179,7 +179,11 @@ fn pdf_merge_export_and_preview_need_no_external_tools() {
     let ids: Vec<_> = doc.page_iter().collect();
     assert_eq!(ids.len(), 7);
     for (index, expected) in [0, 1, 2].into_iter().chain([0, 1, 2]).enumerate() {
-        let page = if index < 3 { ids[index] } else { ids[index + 1] };
+        let page = if index < 3 {
+            ids[index]
+        } else {
+            ids[index + 1]
+        };
         assert_eq!(doc.get_page_content(page), contents[expected]);
         let media_box = doc.get_dictionary(page).unwrap().get(b"MediaBox").unwrap();
         assert_eq!(media_box.as_array().unwrap().len(), 4);

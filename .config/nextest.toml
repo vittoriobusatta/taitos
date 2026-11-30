@@ -1,0 +1,12 @@
+# cargo-nextest settings (https://nexte.st/docs/configuration/).
+# Locally: `cargo nextest run --features mcp`. CI uses the `ci` profile.
+
+[profile.default]
+# Video tests encode real clips: flag a test as slow after 60 s, stop it after 5 min.
+slow-timeout = { period = "60s", terminate-after = 5 }
+
+[profile.ci]
+# Report every failure of a run, not only the first.
+fail-fast = false
+# Print the output of failing tests again at the end, where the log is read.
+failure-output = "immediate-final"

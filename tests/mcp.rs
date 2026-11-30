@@ -414,3 +414,95 @@ async fn rejects_bad_arguments_as_protocol_errors() {
         .await;
     assert!(!response["error"].is_null(), "{response}");
 }
+
+/// What agents see of each tool: name, description, hints and argument schemas.
+/// A change here changes how agents call Taitos: review the snapshot diff
+/// (`cargo insta review`) and accept it only when the change is meant.
+#[tokio::test]
+async fn tool_list_matches_the_snapshot() {
+    let mut client = Client::start(Server::new()).await;
+    let response = client.request("tools/list", json!({})).await;
+    let mut tools = response["result"]["tools"].as_array().unwrap().clone();
+    tools.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+    insta::assert_json_snapshot!("tools", tools);
+}
+
+/// The `project-x-mcp` program itself, over its real stdin and stdout, as an
+/// agent's app starts it.
+mod binary {
+    use std::{
+        io::{BufRead, BufReader, Write},
+        process::{Command, Stdio},
+    };
+
+    use serde_json::{Value, json};
+
+    fn bin() -> &'static std::path::Path {
+        assert_cmd::cargo::cargo_bin!("project-x-mcp")
+    }
+
+    #[test]
+    fn answers_help_version_and_bad_arguments() {
+        assert_cmd::Command::new(bin())
+            .arg("--help")
+            .assert()
+            .success()
+            .stderr(predicates::str::contains("Usage: project-x-mcp"));
+        assert_cmd::Command::new(bin())
+            .arg("--version")
+            .assert()
+            .success()
+            .stderr(predicates::str::contains(env!("CARGO_PKG_VERSION")));
+        assert_cmd::Command::new(bin())
+            .arg("--nope")
+            .assert()
+            .code(2)
+            .stderr(predicates::str::contains("Unknown argument: --nope"));
+        assert_cmd::Command::new(bin())
+            .arg("--allow")
+            .assert()
+            .code(2)
+            .stderr(predicates::str::contains("--allow needs a folder"));
+    }
+
+    #[test]
+    fn serves_tools_over_stdio_and_exits_when_stdin_closes() {
+        let work = tempfile::tempdir().unwrap();
+        let mut child = Command::new(bin())
+            .arg("--allow")
+            .arg(work.path())
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit())
+            .spawn()
+            .unwrap();
+        let mut stdin = child.stdin.take().unwrap();
+        let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
+        let mut send = |message: Value| {
+            writeln!(stdin, "{message}").unwrap();
+            stdin.flush().unwrap();
+        };
+
+        send(json!({
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": { "name": "test", "version": "0" }
+            }
+        }));
+        let init: Value = serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap();
+        assert_eq!(init["id"], 1);
+        assert_eq!(init["result"]["serverInfo"]["name"], "taitos");
+
+        send(json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }));
+        send(json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }));
+        let list: Value = serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap();
+        assert_eq!(list["id"], 2);
+        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 8);
+
+        // Closing stdin is how an agent's app stops the server.
+        drop(stdin);
+        assert!(child.wait().unwrap().success());
+    }
+}
