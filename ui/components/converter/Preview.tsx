@@ -417,7 +417,7 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     gap: 12,
-    paddingBlock: 12,
+    height: 57, // The list header (56) plus this bottom border, so the line sits at the same place.
     paddingInline: 16,
     backgroundColor: color.bg,
     borderBottomWidth: 1,

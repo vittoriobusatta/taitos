@@ -2669,9 +2669,9 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     gap: 10,
-    paddingTop: 20,
+    /** Same height as the preview headers (56), so switching views keeps the line in place. */
+    height: 56,
     paddingInline: 24,
-    paddingBottom: 12,
   },
   listTitle: { margin: 0, fontSize: 14, fontWeight: 600 },
   /** Pushed to the far end of the header, after the hint when there is one. */

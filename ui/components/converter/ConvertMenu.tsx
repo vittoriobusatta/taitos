@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { Menu } from "@base-ui/react/menu";
 import * as stylex from "@stylexjs/stylex";
-import type { ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactNode } from "react";
+import type { TypeTileProps } from "../../kit/TypeTile";
 import { Icon } from "../../kit";
 import { cx } from "../../kit/cx";
 import { color, font, radius, shadow } from "../../kit/tokens.stylex";
@@ -54,7 +55,7 @@ export function ConvertMenu({ caption, group, options, value, onChange }: Conver
     <Menu.Root>
       <Menu.Trigger className={(state) => cx(styles.trigger, own && styles.triggerOwn, state.open && styles.triggerOpen)}>
         <span {...stylex.props(styles.lead)}>{t`Convertir en`}</span>
-        <span {...stylex.props(styles.tile)}>{chosen.tile}</span>
+        <span {...stylex.props(styles.tile)}>{small(chosen.tile)}</span>
         {chosen.label}
         {group && !own ? <small {...stylex.props(styles.lead)}>{t`comme le groupe`}</small> : null}
         <Icon name="chevronDown" size={14} />
@@ -77,6 +78,11 @@ export function ConvertMenu({ caption, group, options, value, onChange }: Conver
       </Menu.Portal>
     </Menu.Root>
   );
+}
+
+/** The pill is 30px tall: its tile drops to the smallest size so it sits inside with room around it. */
+function small(tile: ReactNode) {
+  return isValidElement<TypeTileProps>(tile) ? cloneElement(tile, { size: "xs" }) : tile;
 }
 
 const styles = stylex.create({
