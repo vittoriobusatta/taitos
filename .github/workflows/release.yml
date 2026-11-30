@@ -2,7 +2,7 @@
 #
 # - Push a version tag (`git tag v0.2.0 && git push origin v0.2.0`): every
 #   installer is built and attached to a draft GitHub Release, with the FFmpeg
-#   source archive. Review the draft, then publish it by hand.
+#   source archive of each system. Review the draft, then publish it by hand.
 # - Run it by hand (Actions → Release → Run workflow): the same builds, kept
 #   as workflow artifacts only. Nothing is published. Useful to test a branch.
 #
@@ -92,14 +92,77 @@ jobs:
                 "",
                 "These builds are not signed yet. On macOS, the first time, right-click the app and choose **Open** (or allow it in System Settings → Privacy & Security). On Windows, SmartScreen may warn you: choose **More info → Run anyway**.",
                 "",
-                "The `taitos-ffmpeg-*-source.tar` archive is the complete source of the FFmpeg shipped in the macOS app (LGPL v3).",
+                "Each `taitos-ffmpeg-<system>-source.tar` archive is the complete source of the FFmpeg shipped in the app for that system (LGPL v3).",
               ].join("\n"),
             });
             return data.id;
 
+  # Runs first: the builds ship the library licenses this job gathers.
+  ffmpeg-source:
+    name: FFmpeg source (${{ matrix.platform }})
+    needs: create-release
+    # Also runs when create-release is skipped (manual run, no release).
+    if: ${{ !cancelled() && !failure() }}
+    # Only git, tar and Node are needed: Linux runners serve every system.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # The systems whose app ships FFmpeg (Linux uses the system's own).
+        platform: [darwin-arm64, darwin-x64, win32-x64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+
+      # The source archive records the configure line read from this binary.
+      - name: Fetch the FFmpeg shipped with the app
+        run: node scripts/fetch-ffmpeg.mjs --platform ${{ matrix.platform }}
+
+      - name: Gather the FFmpeg source and the licenses of its libraries
+        run: node scripts/ffmpeg-source.mjs --platform ${{ matrix.platform }}
+
+      - name: Keep the licenses for the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ffmpeg-notices-${{ matrix.platform }}
+          path: src-tauri/ffmpeg-notices/${{ matrix.platform }}.md
+          if-no-files-found: error
+
+      - name: Keep the source archive (manual run)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: taitos-ffmpeg-${{ matrix.platform }}-source
+          path: ffmpeg-source/taitos-ffmpeg-${{ matrix.platform }}-source.tar
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      - name: Upload the archive to the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
+        run: |
+          file="ffmpeg-source/taitos-ffmpeg-${{ matrix.platform }}-source.tar"
+          name="$(basename "$file")"
+          echo "Uploading $name ($(du -h "$file" | cut -f1))"
+          curl --fail-with-body --silent --show-error --retry 3 \
+            -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/x-tar" \
+            --data-binary "@$file" \
+            "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets?name=${name}"
+
   build:
     name: Build (${{ matrix.name }})
-    needs: create-release
+    needs: [create-release, ffmpeg-source]
     # Also runs when create-release is skipped (manual run, no release).
     if: ${{ !cancelled() && !failure() }}
     permissions:
@@ -154,6 +217,13 @@ jobs:
       - name: Install the npm dependencies
         run: npm ci
 
+      - name: Get the licenses of the FFmpeg libraries
+        if: matrix.ffmpeg != 'linux-x64'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ffmpeg-notices-${{ matrix.ffmpeg }}
+          path: src-tauri/ffmpeg-notices
+
       # What `npm run desktop:build` does before `tauri build`, for the target
       # system rather than the runner's own.
       - name: Fetch the FFmpeg shipped with the app
@@ -195,42 +265,3 @@ jobs:
           args: --target ${{ matrix.target }}
           retryAttempts: 1
           uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
-
-  ffmpeg-source:
-    name: Attach the FFmpeg source
-    needs: create-release
-    if: github.ref_type == 'tag'
-    runs-on: macos-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-
-      # The source script records `ffmpeg -buildconf` of the shipped binary.
-      - name: Fetch the FFmpeg shipped with the app
-        run: node scripts/fetch-ffmpeg.mjs --platform darwin-arm64
-
-      - name: Gather the FFmpeg source
-        run: node scripts/ffmpeg-source.mjs
-
-      - name: Upload the archive to the release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
-        run: |
-          for file in ffmpeg-source/*.tar; do
-            name="$(basename "$file")"
-            echo "Uploading $name ($(du -h "$file" | cut -f1))"
-            curl --fail-with-body --silent --show-error --retry 3 \
-              -X POST \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              -H "Content-Type: application/x-tar" \
-              --data-binary "@$file" \
-              "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets?name=${name}"
-            echo
-          done

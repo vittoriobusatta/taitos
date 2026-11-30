@@ -13,8 +13,19 @@ The installers are built on GitHub by
 | Linux x64 | `ubuntu-22.04` | `.AppImage`, `.deb`, `.rpm` |
 
 Each build fetches the FFmpeg for its own system (`scripts/fetch-ffmpeg.mjs
---platform …`) and writes the license notices for its own target
-(`scripts/notices.mjs`), as `npm run desktop:build` does locally.
+--platform …`, which also puts that build's library licenses from
+`src-tauri/ffmpeg-notices/` in the app) and writes the license notices for its
+own target (`scripts/notices.mjs`), as `npm run desktop:build` does locally.
+
+## FFmpeg source and licenses
+
+The FFmpeg builds are pinned in `scripts/fetch-ffmpeg.mjs`, and the sources of
+each build in `scripts/ffmpeg-source.mjs`. Before the builds, the workflow runs
+`scripts/ffmpeg-source.mjs --platform …` for each system that ships FFmpeg
+(macOS Apple Silicon, macOS Intel, Windows x64): it gathers the source archive
+and the licenses of the libraries in that build
+(`src-tauri/ffmpeg-notices/<system>.md`), which the build then puts in the app.
+Only the Apple Silicon file is kept in git, for local builds.
 
 ## Publish a version
 
@@ -30,8 +41,8 @@ Each build fetches the FFmpeg for its own system (`scripts/fetch-ffmpeg.mjs
 
 3. The workflow checks that the tag matches the three versions, creates a
    **draft** release, builds the four systems in parallel and attaches the
-   installers, plus the FFmpeg source archive (`npm run ffmpeg:source`, about
-   400 MB) for the LGPL.
+   installers, plus the FFmpeg source archive of each system that ships FFmpeg
+   (`taitos-ffmpeg-<system>-source.tar`, a few hundred MB each) for the LGPL.
 4. On the [Releases](https://github.com/vittoriobusatta/taitos/releases) page,
    check the draft (notes, files), then **Publish release**.
 

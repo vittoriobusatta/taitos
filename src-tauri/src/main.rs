@@ -1055,12 +1055,39 @@ async fn convert_videos(app: AppHandle, request: VideoRequest) -> Result<VideoCo
     .map_err(|error| error.to_string())?
 }
 
+// The FFmpeg source archive for the system being built, on each release.
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-darwin-arm64-source.tar" }; }
+#[cfg(all(target_os = "macos", not(target_arch = "aarch64")))]
+macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-darwin-x64-source.tar" }; }
+#[cfg(all(target_os = "windows", target_arch = "aarch64"))]
+macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-win32-arm64-source.tar" }; }
+#[cfg(all(target_os = "windows", not(target_arch = "aarch64")))]
+macro_rules! ffmpeg_archive { () => { "taitos-ffmpeg-win32-x64-source.tar" }; }
+
 /// What the About window says about FFmpeg, the separate program the app runs.
-const FFMPEG_CREDIT: &str = "Utilise FFmpeg sous licence LGPL v3 — sources : \
-github.com/seydx/jellyfin-ffmpeg (d26763e), fournies aussi avec l’application \
-(taitos-ffmpeg-8.1.3-jellyfin-d26763e-source.tar). Licences : ffmpeg/NOTICE.md, \
-ffmpeg/THIRD-PARTY-NOTICES.md et licenses/THIRD-PARTY-NOTICES.md, dans les \
-ressources de l’application.";
+/// Each system ships its own build, with its own source archive.
+#[cfg(target_os = "macos")]
+const FFMPEG_CREDIT: &str = concat!(
+    "Utilise FFmpeg sous licence LGPL v3 — sources : github.com/seydx/jellyfin-ffmpeg (d26763e), ",
+    "fournies aussi avec l’application (",
+    ffmpeg_archive!(),
+    ", page Releases de github.com/vittoriobusatta/taitos). Licences : ffmpeg/NOTICE.md, ",
+    "ffmpeg/THIRD-PARTY-NOTICES.md et licenses/THIRD-PARTY-NOTICES.md, dans les ressources de ",
+    "l’application."
+);
+#[cfg(target_os = "windows")]
+const FFMPEG_CREDIT: &str = concat!(
+    "Utilise FFmpeg sous licence LGPL v3 — sources : github.com/seydx/jellyfin-ffmpeg (133f85c), ",
+    "construit par github.com/seydx/ffmpeg-msvc-prebuilt, fournies aussi avec l’application (",
+    ffmpeg_archive!(),
+    ", page Releases de github.com/vittoriobusatta/taitos). Licences : ffmpeg/NOTICE.md, ",
+    "ffmpeg/THIRD-PARTY-NOTICES.md et licenses/THIRD-PARTY-NOTICES.md, dans les ressources de ",
+    "l’application."
+);
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+const FFMPEG_CREDIT: &str = "Utilise le FFmpeg du système pour la vidéo. Licences des \
+composants de l’application : licenses/THIRD-PARTY-NOTICES.md, dans ses ressources.";
 
 /// Tauri's default menu, with the FFmpeg credit in the About window: in the app
 /// menu on macOS (as credits), in the Help menu elsewhere (as comments). Both
