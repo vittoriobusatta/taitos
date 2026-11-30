@@ -1,5 +1,13 @@
 # Checks every pull request and every push to master: formatting, Clippy and
-# the Rust tests, on macOS, Windows and Linux, the three systems Taitos ships on.
+# the Rust tests.
+#
+# Pull requests run on Linux only: it is the fastest runner, never queues, and
+# catches nearly every bug. Pushes to master, and runs started by hand ("Run
+# workflow" in the Actions tab, on any branch), also run on macOS and Windows,
+# the other two systems Taitos ships on. Start one by hand before merging a
+# change that touches platform code (paths, FFmpeg, encoders).
+#
+# Changes to documentation alone run nothing.
 #
 # The video and HEIC tests need FFmpeg. They skip themselves on a computer
 # without it, but here TAITOS_REQUIRE_FFMPEG makes a missing FFmpeg a failure,
@@ -11,8 +19,16 @@ name: CI
 
 on:
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
   push:
     branches: [master]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
   workflow_dispatch:
 
 permissions:
@@ -30,6 +46,10 @@ env:
   CARGO_TERM_COLOR: always
   # Smaller caches and faster CI builds: nothing is rebuilt incrementally here.
   CARGO_INCREMENTAL: 0
+  # Only master saves Rust caches; other branches restore them. Branch caches
+  # would fill the repository's 10 GB and evict master's, which made cold
+  # Windows builds take 14 minutes.
+  SAVE_RUST_CACHE: ${{ github.ref == 'refs/heads/master' }}
 
 jobs:
   fmt:
@@ -47,21 +67,13 @@ jobs:
         run: cargo fmt --all --check
 
   test:
-    name: Clippy and tests (${{ matrix.name }})
+    name: Clippy and tests (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: macOS
-            runner: macos-latest
-            ffmpeg: fetch
-          - name: Windows
-            runner: windows-latest
-            ffmpeg: fetch
-          - name: Linux
-            runner: ubuntu-latest
-            ffmpeg: system
-    runs-on: ${{ matrix.runner }}
+        # Linux alone on pull requests, all three systems otherwise.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["Linux"]' || '["Linux", "macOS", "Windows"]') }}
+    runs-on: ${{ fromJSON('{"Linux":"ubuntu-latest","macOS":"macos-latest","Windows":"windows-latest"}')[matrix.os] }}
     env:
       TAITOS_REQUIRE_FFMPEG: "1"
     steps:
@@ -73,34 +85,38 @@ jobs:
           components: clippy
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ env.SAVE_RUST_CACHE }}
 
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-nextest
 
       - name: Install FFmpeg (Linux)
-        if: matrix.ffmpeg == 'system'
+        if: matrix.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: matrix.ffmpeg == 'fetch'
+        if: matrix.os != 'Linux'
         with:
           node-version: lts/*
 
       - name: Fetch the FFmpeg shipped with the app
-        if: matrix.ffmpeg == 'fetch'
+        if: matrix.os != 'Linux'
         shell: bash
         run: |
           node scripts/fetch-ffmpeg.mjs
           echo "PROJECT_X_FFMPEG_DIR=$GITHUB_WORKSPACE/src-tauri/ffmpeg" >> "$GITHUB_ENV"
 
+      # The `ci` Cargo profile (Cargo.toml) compiles Taitos itself unoptimized:
+      # 15 s instead of 1 min 45 s, for about the same total test time.
       - name: Clippy
-        run: cargo clippy --all-targets --features mcp -- -D warnings
+        run: cargo clippy --all-targets --features mcp --profile ci -- -D warnings
 
       - name: Tests
-        run: cargo nextest run --features mcp --profile ci
+        run: cargo nextest run --features mcp --cargo-profile ci --profile ci
 
   desktop:
     name: Desktop app (Linux)
@@ -124,6 +140,8 @@ jobs:
           components: clippy
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ env.SAVE_RUST_CACHE }}
 
       - name: Install the npm dependencies
         run: npm ci
