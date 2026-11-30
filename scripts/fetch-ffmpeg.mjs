@@ -74,8 +74,11 @@ const work = mkdtempSync(join(tmpdir(), "ffmpeg-"));
 try {
   const file = join(work, "package.tgz");
   writeFileSync(file, archive);
-  // `tar` ships with macOS, Linux and Windows 10 and later.
-  const untar = spawnSync("tar", ["-xzf", file, "-C", work], { stdio: "inherit" });
+  // `tar` ships with macOS, Linux and Windows 10 and later. On Windows, call the
+  // system's own: the GNU tar of Git for Windows, often first in PATH (as on
+  // GitHub's runners), reads "C:\..." as a remote host.
+  const tar = process.platform === "win32" ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar";
+  const untar = spawnSync(tar, ["-xzf", file, "-C", work], { stdio: "inherit" });
   if (untar.status !== 0) throw new Error("tar n’a pas pu ouvrir l’archive.");
   const source = join(work, "package");
 

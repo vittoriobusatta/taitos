@@ -37,9 +37,11 @@ Convert images, PDFs and videos on your own computer. Your files never leave it.
 
 ## Install
 
-Ready-made installers will be published on the
-[Releases](https://github.com/vittoriobusatta/taitos/releases) page: **coming soon**.
-Until then, [build from source](#build-from-source).
+Download the installer for your system from the
+[Releases](https://github.com/vittoriobusatta/taitos/releases) page: `.dmg` for
+macOS (Apple Silicon or Intel), `-setup.exe` or `.msi` for Windows, `.AppImage`,
+`.deb` or `.rpm` for Linux. You can also [build from source](#build-from-source).
+Maintainers: see [docs/releasing.md](docs/releasing.md).
 
 The builds are not signed yet. On macOS, the first time, right-click the app and
 choose **Open** (or allow it in System Settings → Privacy & Security). On
