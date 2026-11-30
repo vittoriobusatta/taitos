@@ -17,14 +17,23 @@ version 3 ou ultérieure. La copie fournie est construite sans composant GPL
 
 ## Code source
 
-Le code source complet de cette copie — FFmpeg dans la version
+Le code source complet de cette copie — FFmpeg, chacune des bibliothèques
+qu’elle contient, les scripts qui l’ont construite et sa ligne de
+configuration — est fourni avec chaque version de l’application, sur la page
+https://github.com/vittoriobusatta/taitos/releases, dans l’archive propre à
+votre système :
+
+- macOS (Apple Silicon) : `taitos-ffmpeg-darwin-arm64-source.tar` ;
+- macOS (Intel) : `taitos-ffmpeg-darwin-x64-source.tar` ;
+- Windows (x64) : `taitos-ffmpeg-win32-x64-source.tar`.
+
+Son fichier `SOURCES.md` explique comment reconstruire le programme. Le même
+code reste disponible à son origine : sur macOS, FFmpeg dans la version
 [seydx/jellyfin-ffmpeg](https://github.com/seydx/jellyfin-ffmpeg) au commit
-`d26763eda803e202eaca79ff5e96cdb2de75bd27`, chacune des bibliothèques qu’elle
-contient, les scripts qui l’ont construite et la ligne de configuration — est
-fourni avec l’application, dans l’archive
-`taitos-ffmpeg-8.1.3-jellyfin-d26763e-source.tar`. Son fichier `SOURCES.md`
-explique comment reconstruire le programme. Le même code reste disponible à
-l’adresse ci-dessus.
+`d26763eda803e202eaca79ff5e96cdb2de75bd27` ; sur Windows, la même version au
+commit `133f85c5f3192f7b472f9bd8a6e1306fe4d76814`, construite par
+[seydx/ffmpeg-msvc-prebuilt](https://github.com/seydx/ffmpeg-msvc-prebuilt)
+(release `autobuild-2026-11-13-17-13`).
 
 Vous pouvez remplacer le fichier `ffmpeg` de ce dossier par une autre version
 de FFmpeg, ou indiquer un autre dossier à l’application avec la variable

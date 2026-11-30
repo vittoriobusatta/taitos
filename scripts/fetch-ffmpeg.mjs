@@ -51,7 +51,21 @@ const stamp = `${SCOPE}/${name}@${VERSION}`;
 const binary = wanted.startsWith("win32") ? "ffmpeg.exe" : "ffmpeg";
 const stampFile = join(folder, "VERSION");
 
+// The licenses of the libraries built into this FFmpeg, made for each system by
+// scripts/ffmpeg-source.mjs and kept in git: the one for this system ships.
+function placeNotices() {
+  const notices = join(folder, "..", "ffmpeg-notices", `${wanted}.md`);
+  if (!existsSync(notices)) {
+    // The release workflow makes them before building; a local build goes on without.
+    console.warn(`FFmpeg : pas encore d’avis de licence pour ${wanted} (src-tauri/ffmpeg-notices/${wanted}.md) : lancez scripts/ffmpeg-source.mjs --platform ${wanted} avant de distribuer l’app.`);
+    return;
+  }
+  mkdirSync(folder, { recursive: true });
+  cpSync(notices, join(folder, "THIRD-PARTY-NOTICES.md"));
+}
+
 if (!force && existsSync(join(folder, binary)) && existsSync(stampFile) && readFileSync(stampFile, "utf8").trim() === stamp) {
+  placeNotices();
   console.log(`FFmpeg : déjà en place (${stamp}).`);
   process.exit(0);
 }
@@ -74,13 +88,16 @@ const work = mkdtempSync(join(tmpdir(), "ffmpeg-"));
 try {
   const file = join(work, "package.tgz");
   writeFileSync(file, archive);
-  // `tar` ships with macOS, Linux and Windows 10 and later.
-  const untar = spawnSync("tar", ["-xzf", file, "-C", work], { stdio: "inherit" });
+  // `tar` ships with macOS, Linux and Windows 10 and later. On Windows, call the
+  // system's own: the GNU tar of Git for Windows, often first in PATH (as on
+  // GitHub's runners), reads "C:\..." as a remote host.
+  const tar = process.platform === "win32" ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar";
+  const untar = spawnSync(tar, ["-xzf", file, "-C", work], { stdio: "inherit" });
   if (untar.status !== 0) throw new Error("tar n’a pas pu ouvrir l’archive.");
   const source = join(work, "package");
 
   // Whatever an earlier version left, except the notice kept in git.
-  for (const old of ["ffmpeg", "ffmpeg.exe", "LICENSE.md", "licenses", "VERSION"]) {
+  for (const old of ["ffmpeg", "ffmpeg.exe", "LICENSE.md", "licenses", "VERSION", "THIRD-PARTY-NOTICES.md"]) {
     rmSync(join(folder, old), { recursive: true, force: true });
   }
   mkdirSync(folder, { recursive: true });
@@ -90,6 +107,7 @@ try {
   cpSync(join(source, "LICENSE.md"), join(folder, "LICENSE.md"));
   cpSync(join(source, "licenses"), join(folder, "licenses"), { recursive: true });
   writeFileSync(stampFile, `${stamp}\n`);
+  placeNotices();
   console.log(`FFmpeg : en place dans src-tauri/ffmpeg/${binary}.`);
 } catch (error) {
   console.error(`FFmpeg : ${error.message}`);

@@ -10,7 +10,6 @@
 # The FFmpeg shipped with the app: fetched by scripts/fetch-ffmpeg.mjs, never committed.
 /src-tauri/ffmpeg/*
 !/src-tauri/ffmpeg/NOTICE.md
-!/src-tauri/ffmpeg/THIRD-PARTY-NOTICES.md
 
 # The FFmpeg source to give alongside the app: made by scripts/ffmpeg-source.mjs.
 /ffmpeg-source
