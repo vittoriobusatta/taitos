@@ -19,12 +19,12 @@ const styles = stylex.create({
     letterSpacing: "0.02em",
     color: color.textSecondary,
     backgroundColor: color.bgHover,
-    boxShadow: "inset 0 0 0 1px rgba(0, 0, 0, 0.1), inset 0 -1.5px 0 rgba(0, 0, 0, 0.12)",
+    boxShadow: `inset 0 0 0 1px ${color.lineStrong}, inset 0 -1.5px 0 ${color.lineHover}`,
   },
   inverse: {
-    color: color.onInverse,
-    backgroundColor: "rgba(255, 255, 255, 0.14)",
-    boxShadow: "inset 0 -1.5px 0 rgba(255, 255, 255, 0.22)",
+    color: color.onPrimary,
+    backgroundColor: color.kbdOnPrimary,
+    boxShadow: `inset 0 -1.5px 0 ${color.kbdOnPrimaryEdge}`,
   },
 });
 

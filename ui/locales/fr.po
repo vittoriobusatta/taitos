@@ -365,6 +365,10 @@ msgstr "Aperçu de {0}"
 msgid "Aperçu des noms"
 msgstr "Aperçu des noms"
 
+#: ui/i18n/menu.ts:18
+msgid "Apparence"
+msgstr "Apparence"
+
 #: ui/components/Converter.tsx:1379
 msgid "Arrêt…"
 msgstr "Arrêt…"
@@ -545,6 +549,11 @@ msgstr "Choisis une rotation de 0, 90, 180 ou 270 degrés."
 #: ui/components/converter/video.ts:511
 msgid "Choisis une vidéo."
 msgstr "Choisis une vidéo."
+
+#. Appearance menu: light mode
+#: ui/i18n/menu.ts:21
+msgid "Clair"
+msgstr "Clair"
 
 #. Frames per second: the same as the source video
 #: ui/components/converter/video.ts:152
@@ -966,11 +975,11 @@ msgstr "Lâche pour ajouter"
 msgid "Laisser de côté"
 msgstr "Laisser de côté"
 
-#: ui/i18n/menu.ts:18
+#: ui/i18n/menu.ts:29
 msgid "Langue"
 msgstr "Langue"
 
-#: ui/i18n/menu.ts:19
+#: ui/i18n/menu.ts:30
 msgid "Langue du système"
 msgstr "Langue du système"
 
@@ -1403,6 +1412,11 @@ msgstr "Séparer les pages"
 msgid "Si le fichier existe déjà"
 msgstr "Si le fichier existe déjà"
 
+#. Appearance menu: dark mode
+#: ui/i18n/menu.ts:22
+msgid "Sombre"
+msgstr "Sombre"
+
 #. Settings tab: the sound track
 #: ui/components/converter/VideoSettings.tsx:40
 msgid "Son"
@@ -1434,6 +1448,11 @@ msgstr "Son seul"
 #: ui/components/Converter.tsx:2328
 msgid "Supprimer"
 msgstr "Supprimer"
+
+#. Appearance menu: follow the system's light or dark mode
+#: ui/i18n/menu.ts:20
+msgid "Système"
+msgstr "Système"
 
 #: ui/components/Converter.tsx:2034
 #: ui/components/converter/VideoSettings.tsx:184

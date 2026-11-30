@@ -13,6 +13,10 @@ body {
   margin: 0;
 }
 
+html {
+  color-scheme: light dark;
+}
+
 body {
   background: #ffffff;
   color: #171717;
@@ -64,6 +68,23 @@ astro-island {
  * system (Windows otherwise draws a thick grey bar with arrows). The thumb
  * stays faint and darkens under the pointer.
  */
+:root {
+  --scroll-thumb: rgba(0, 0, 0, 0.14);
+  --scroll-thumb-hover: rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --scroll-thumb: rgba(255, 255, 255, 0.16);
+    --scroll-thumb-hover: rgba(255, 255, 255, 0.32);
+  }
+
+  body {
+    background: #111111;
+    color: #ececec;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -75,14 +96,14 @@ astro-island {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.14);
+  background-color: var(--scroll-thumb);
   background-clip: content-box;
   border: 3px solid transparent;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: var(--scroll-thumb-hover);
 }
 
 ::-webkit-scrollbar-button {
@@ -93,6 +114,6 @@ astro-island {
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+    scrollbar-color: var(--scroll-thumb-hover) transparent;
   }
 }

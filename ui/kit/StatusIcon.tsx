@@ -12,7 +12,7 @@ const styles = stylex.create({
     width: 18,
     height: 18,
     borderRadius: radius.full,
-    color: color.onInverse,
+    color: color.bg,
     fontSize: 12,
     fontWeight: 600,
     lineHeight: 1,
