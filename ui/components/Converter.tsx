@@ -1,4 +1,6 @@
 import { Collapsible } from "@base-ui/react/collapsible";
+import { plural, t } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react";
 import * as stylex from "@stylexjs/stylex";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -38,6 +40,8 @@ import {
   type Status,
 } from "../kit";
 import { color, fileColor, font, motion, radius } from "../kit/tokens.stylex";
+import { currentLocale } from "../i18n";
+import { errorMessage } from "../i18n/errors";
 import {
   CHOICES,
   EXTENSIONS,
@@ -55,7 +59,6 @@ import {
   isChoiceDisabled,
   isPdf,
   planOf,
-  plural,
   resolveChoice,
   scenarioOf,
   sizeLabel,
@@ -177,9 +180,14 @@ function mergeReports(parts: Report[]): Outcome {
   };
 }
 
+/** No message to show. */
+const NO_MESSAGE = () => "";
+
 const sizeOf = (inputs: Input[]) => inputs.reduce((sum, input) => sum + input.size, 0);
 
 export default function Converter() {
+  // Every label is read again when the language changes.
+  const { i18n } = useLingui();
   const [inputs, setInputs] = useState<Input[]>([]);
   const [wanted, setWanted] = useState<Choice | null>(null);
   const [preset, setPreset] = useState<Preset>("balanced");
@@ -195,7 +203,10 @@ export default function Converter() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [report, setReport] = useState<Outcome | null>(null);
   const [progress, setProgress] = useState<BatchProgress | null>(null);
-  const [error, setError] = useState("");
+  // Messages are kept as functions, so they are said again in a newly chosen language.
+  const [errorOf, setErrorOf] = useState<() => string>(() => NO_MESSAGE);
+  const error = errorOf();
+  const setError = (message: () => string) => setErrorOf(() => message);
   const [dragging, setDragging] = useState(false);
   const [exportImage, setExportImage] = useState<ExportImage>(DEFAULT_IMAGE);
   const [exportFile, setExportFile] = useState<ExportFile>(DEFAULT_FILE);
@@ -235,7 +246,9 @@ export default function Converter() {
   const [advance, setAdvance] = useState<Map<string, Advance>>(NO_ADVANCE);
   const [stopping, setStopping] = useState(false);
   /** What a stopped run leaves behind, said once under the settings. */
-  const [stopped, setStopped] = useState("");
+  const [stoppedOf, setStoppedOf] = useState<() => string>(() => NO_MESSAGE);
+  const stopped = stoppedOf();
+  const setStopped = (message: () => string) => setStoppedOf(() => message);
 
   // Videos have their own choices and settings; everything else keeps the scenarios it had.
   const videoInputs = useMemo(() => inputs.filter(isVideo), [inputs]);
@@ -435,8 +448,8 @@ export default function Converter() {
     setReport(null);
     setProgress(null);
     setAdvance(NO_ADVANCE);
-    setStopped("");
-    setError("");
+    setStopped(NO_MESSAGE);
+    setError(NO_MESSAGE);
     setPhase("ready");
   }
 
@@ -490,7 +503,7 @@ export default function Converter() {
         (input) => input.directory || EXTENSIONS.includes(fileName(input.path).split(".").at(-1)?.toLowerCase() ?? ""),
       );
       if (valid.length === 0) {
-        setError("Choisis une image, un PDF, une vidéo ou un dossier.");
+        setError(() => t`Choisis une image, un PDF, une vidéo ou un dossier.`);
         return;
       }
       // After a finished conversion, a new drop starts a new conversion.
@@ -501,28 +514,28 @@ export default function Converter() {
       ]);
       resetRun();
     } catch (cause) {
-      setError(String(cause));
+      setError(() => errorMessage(cause));
     }
   }
 
   async function pickInputs(directory: boolean) {
     try {
       const selected = await open({
-        title: directory ? "Choisir un dossier" : "Choisir des fichiers",
+        title: directory ? t`Choisir un dossier` : t`Choisir des fichiers`,
         multiple: !directory,
         directory,
-        ...(directory ? {} : { filters: [{ name: "Images, PDF et vidéos", extensions: EXTENSIONS }] }),
+        ...(directory ? {} : { filters: [{ name: t`Images, PDF et vidéos`, extensions: EXTENSIONS }] }),
       });
       if (selected) await addPaths(Array.isArray(selected) ? selected : [selected]);
     } catch (cause) {
-      setError(String(cause));
+      setError(() => errorMessage(cause));
     }
   }
 
   function remove(path: string) {
     setInputs((current) => current.filter((input) => input.path !== path));
     setOverride(null);
-    setError("");
+    setError(NO_MESSAGE);
   }
 
   /** Moves a file among the files: the videos keep their place in the list. */
@@ -545,7 +558,7 @@ export default function Converter() {
     setWanted(next);
     setImageOwn((current) => Object.fromEntries(Object.entries(current).filter(([, format]) => format !== next)));
     setOverride(null);
-    setError("");
+    setError(NO_MESSAGE);
   }
 
   function changePageAction(next: PageAction) {
@@ -559,8 +572,8 @@ export default function Converter() {
   async function run() {
     if (!canRun) return;
     setPhase("running");
-    setError("");
-    setStopped("");
+    setError(NO_MESSAGE);
+    setStopped(NO_MESSAGE);
     setStopping(false);
     setAdvance(NO_ADVANCE);
     const imageRuns = [...(filesOn ? [plan] : []), ...imageGroups.map((item) => item.plan)];
@@ -573,7 +586,7 @@ export default function Converter() {
     try {
       staging = await invoke<string>("staging_folder");
     } catch (cause) {
-      setError(String(cause));
+      setError(() => errorMessage(cause));
       setProgress(null);
       setPhase("ready");
       return;
@@ -589,7 +602,8 @@ export default function Converter() {
         const files = new Map(current?.files);
         files.set(payload.path, {
           size: payload.size,
-          error: payload.error,
+          // Raw: translated when shown, in the language of the moment.
+          error: payload.error ?? null,
           kept: payload.kept ?? false,
           output: payload.output ?? null,
         });
@@ -665,7 +679,7 @@ export default function Converter() {
       if (cancelled && written === 0) {
         void invoke("discard_staged", { staging }).catch(() => {});
         setStaged(null);
-        setStopped("Aucun fichier n’a été écrit.");
+        setStopped(() => t`Aucun fichier n’a été écrit.`);
         setProgress(null);
         setAdvance(NO_ADVANCE);
         setPhase("ready");
@@ -676,7 +690,7 @@ export default function Converter() {
     } catch (cause) {
       void invoke("discard_staged", { staging }).catch(() => {});
       setStaged(null);
-      setError(String(cause));
+      setError(() => errorMessage(cause));
       setProgress(null);
       setAdvance(NO_ADVANCE);
       setPhase("ready");
@@ -706,13 +720,13 @@ export default function Converter() {
   /** Puts the run's files next to the originals, or where the user picks. */
   async function place(where: "side" | "pick") {
     if (!staged || placing || !report) return;
-    setError("");
+    setError(NO_MESSAGE);
     try {
       let folder = sideFolder;
       let renameTo: string | null = null;
       if (where === "pick" && oneFile) {
         const path = await save({
-          title: "Enregistrer le résultat",
+          title: t`Enregistrer le résultat`,
           defaultPath: joinPath(sideFolder, fileName(report.output)),
           filters: [{ name: FORMAT_LABEL[plan.format], extensions: [plan.format] }],
         });
@@ -720,7 +734,7 @@ export default function Converter() {
         renameTo = path;
         folder = dirOf(path);
       } else if (where === "pick") {
-        const picked = await open({ title: "Choisir où ranger les fichiers", directory: true, defaultPath: sideFolder });
+        const picked = await open({ title: t`Choisir où ranger les fichiers`, directory: true, defaultPath: sideFolder });
         if (typeof picked !== "string") return;
         folder = picked;
       }
@@ -729,7 +743,7 @@ export default function Converter() {
       setPlaced({ folder, paths });
       setStaged(null);
     } catch (cause) {
-      setError(String(cause));
+      setError(() => errorMessage(cause));
     } finally {
       setPlacing(false);
     }
@@ -745,7 +759,7 @@ export default function Converter() {
     try {
       await invoke("reveal_in_folder", { path });
     } catch (cause) {
-      setError(String(cause));
+      setError(() => errorMessage(cause));
     }
   }
 
@@ -802,10 +816,10 @@ export default function Converter() {
     const byInput = new Map<string, string[]>();
     for (const [path, reason] of report?.failures ?? []) {
       const owner = inputForFailure(inputs, path)?.path ?? path;
-      byInput.set(owner, [...(byInput.get(owner) ?? []), reason]);
+      byInput.set(owner, [...(byInput.get(owner) ?? []), errorMessage(reason)]);
     }
     return byInput;
-  }, [report, inputs]);
+  }, [report, inputs, i18n.locale]);
 
   // ---- what the footer says
 
@@ -844,24 +858,27 @@ export default function Converter() {
     // The images are a small part of the wait.
     else overall = progress.stage === "files" ? (stage ?? 0) * 8 : 8 + videoShare * 92;
   }
-  const runningLabel = !progress
-    ? "En cours…"
-    : progress.stage === "videos"
-      ? `Vidéo ${Math.min(progress.done + 1, Math.max(progress.total, 1))} sur ${Math.max(progress.total, 1)}…`
-      : progress.total > 0
-        ? `${progress.done} sur ${progress.total}…`
-        : "En cours…";
+  const runningLabel = (() => {
+    if (!progress) return t`En cours…`;
+    const total = Math.max(progress.total, 1);
+    if (progress.stage === "videos") {
+      const current = Math.min(progress.done + 1, total);
+      return t`Vidéo ${current} sur ${total}…`;
+    }
+    const done = progress.done;
+    return progress.total > 0 ? t`${done} sur ${total}…` : t`En cours…`;
+  })();
 
   const runCount =
     (filesOn ? plan.fileCount : 0) + imageGroups.reduce((sum, item) => sum + item.inputs.length, 0) + runVideos.length;
   const cta =
     (filesOn && videosOn) || extraGroups
-      ? `Convertir ${plural(runCount, "fichier", "fichiers")}`
+      ? plural(runCount, { one: "Convertir # fichier", other: "Convertir # fichiers" })
       : videosOn
         ? videoPlan.cta
         : filesOn
           ? plan.cta
-          : "Choisis au moins un format";
+          : t`Choisis au moins un format`;
   const problem =
     filesOn && plan.problem
       ? plan.problem
@@ -876,14 +893,16 @@ export default function Converter() {
   const fileGroupLabel = grouped
     ? scenario === "images"
       ? imageCount > 1
-        ? "Images en"
-        : "Image en"
+        ? t`Images en`
+        : t`Image en`
       : scenario === "single-pdf"
-        ? "Que faire de ce PDF ?"
-        : "Fichiers en"
+        ? t`Que faire de ce PDF ?`
+        : t`Fichiers en`
     : undefined;
   const fileGroupCount =
-    scenario === "images" ? plural(imageCount, "image", "images") : plural(groupFiles.length, "fichier", "fichiers");
+    scenario === "images"
+      ? plural(imageCount, { one: "# image", other: "# images" })
+      : plural(groupFiles.length, { one: "# fichier", other: "# fichiers" });
 
   const fileSettings = (
     <>
@@ -931,8 +950,8 @@ export default function Converter() {
         infos={keptInfos}
         eco={eco}
         onChoose={chooseVideo}
-        label={grouped ? (groupVideos.length > 1 ? "Vidéos en" : "Vidéo en") : undefined}
-        count={grouped ? plural(groupVideos.length, "vidéo", "vidéos") : undefined}
+        label={grouped ? (groupVideos.length > 1 ? t`Vidéos en` : t`Vidéo en`) : undefined}
+        count={grouped ? plural(groupVideos.length, { one: "# vidéo", other: "# vidéos" }) : undefined}
         aside={mixed ? aside.videos : undefined}
         onAside={(value) => setAside((current) => ({ ...current, videos: value }))}
       />
@@ -1044,8 +1063,8 @@ export default function Converter() {
             infos={keptInfos}
             eco={eco}
             onChoose={(next) => moveVideoGroup(videoGroup, next)}
-            label={count > 1 ? "Vidéos en" : "Vidéo en"}
-            count={plural(count, "vidéo", "vidéos")}
+            label={count > 1 ? t`Vidéos en` : t`Vidéo en`}
+            count={plural(count, { one: "# vidéo", other: "# vidéos" })}
           />
           <VideoSettingsTabs
             settings={videoGroup.settings}
@@ -1059,16 +1078,16 @@ export default function Converter() {
     const imageGroup = imageGroups.find((item) => item.key === key);
     if (!imageGroup) return null;
     const count = imageGroup.inputs.length;
-    const label = count > 1 ? "Images en" : "Image en";
+    const label = count > 1 ? t`Images en` : t`Image en`;
     return (
-      <Section label={label} aside={plural(count, "image", "images")}>
+      <Section label={label} aside={plural(count, { one: "# image", other: "# images" })}>
         <OptionList<ImageFormat>
           aria-label={label}
           value={imageGroup.format}
           onValueChange={(next) => moveImageGroup(imageGroup, next)}
           options={IMAGE_FORMATS.map((format) => choiceItem(format, imageGroup.inputs, settings, null) as OptionItem<ImageFormat>)}
         />
-        <Hint>Qualité, dimensions et nom suivent les réglages des autres images.</Hint>
+        <Hint>{t`Qualité, dimensions et nom suivent les réglages des autres images.`}</Hint>
       </Section>
     );
   };
@@ -1080,11 +1099,11 @@ export default function Converter() {
         tile: mixed && aside.files ? <TypeTile kind="file" size="sm" icon="x" /> : choiceTile(choice),
         title:
           mixed && aside.files
-            ? `${fileGroupCount} de côté`
+            ? t`${fileGroupCount} de côté`
             : scenario === "images"
-              ? `${fileGroupLabel} ${FORMAT_LABEL[plan.format]}`
+              ? imageGroupTitle(plan.format, imageCount)
               : choiceLabel(choice),
-        summary: mixed && aside.files ? "Dans la liste, sans conversion" : fileSummary(imageFormat, exportImage, plan.estimate),
+        summary: mixed && aside.files ? t`Dans la liste, sans conversion` : fileSummary(imageFormat, exportImage, plan.estimate),
       };
     }
     if (key === "videos") {
@@ -1092,11 +1111,11 @@ export default function Converter() {
         tile: mixed && aside.videos ? <TypeTile kind="file" size="sm" icon="x" /> : videoTile(video.choice),
         title:
           mixed && aside.videos
-            ? `${plural(groupVideos.length, "vidéo", "vidéos")} de côté`
+            ? plural(groupVideos.length, { one: "# vidéo de côté", other: "# vidéos de côté" })
             : videoGroupTitle(video.choice, groupVideos.length),
         summary:
           mixed && aside.videos
-            ? "Dans la liste, sans conversion"
+            ? t`Dans la liste, sans conversion`
             : [videoPlan.summary, videoPlan.estimate !== null ? `≈ ${sizeLabel(videoPlan.estimate)}` : ""]
                 .filter(Boolean)
                 .join(" · "),
@@ -1115,7 +1134,7 @@ export default function Converter() {
     const imageGroup = imageGroups.find((item) => item.key === key)!;
     return {
       tile: choiceTile(imageGroup.format),
-      title: `${imageGroup.inputs.length > 1 ? "Images" : "Image"} en ${FORMAT_LABEL[imageGroup.format]}`,
+      title: imageGroupTitle(imageGroup.format, imageGroup.inputs.length),
       summary: imageGroup.plan.estimate !== null ? `≈ ${sizeLabel(imageGroup.plan.estimate)}` : "",
     };
   };
@@ -1139,7 +1158,7 @@ export default function Converter() {
     });
     return (
       <ConvertMenu
-        caption={alone ? undefined : `Les vidéos sortent en ${VIDEO_LABEL[video.choice]}`}
+        caption={alone ? undefined : t`Les vidéos sortent en ${VIDEO_LABEL[video.choice]}`}
         group={alone ? undefined : { ...option(video.choice), value: null }}
         options={VIDEO_CHOICES.filter((choice) => alone || choice !== video.choice).map(option)}
         value={alone ? video.choice : own}
@@ -1165,7 +1184,7 @@ export default function Converter() {
     };
     return (
       <ConvertMenu
-        caption={alone ? undefined : `Les images sortent en ${FORMAT_LABEL[imageFormat]}`}
+        caption={alone ? undefined : t`Les images sortent en ${FORMAT_LABEL[imageFormat]}`}
         group={alone ? undefined : { ...option(imageFormat), value: null }}
         options={IMAGE_FORMATS.filter((format) => alone || format !== imageFormat).map(option)}
         value={alone ? imageFormat : own}
@@ -1249,12 +1268,12 @@ export default function Converter() {
                 onOpenVideo={phase !== "running" ? (input) => openVideo(input.path) : undefined}
               />
             )}
-            <aside {...stylex.props(styles.inspector)} aria-label="Réglages">
+            <aside {...stylex.props(styles.inspector)} aria-label={t`Réglages`}>
               {phase === "done" && report ? (
                 <DonePanel
                   title={
                     (filesOn && videosOn) || extraGroups
-                      ? plural(report.converted, "fichier converti", "fichiers convertis")
+                      ? plural(report.converted, { one: "# fichier converti", other: "# fichiers convertis" })
                       : videosOn
                         ? videoPlan.doneTitle(report.converted)
                         : doneTitle(plan, report, fileInputs, settings)
@@ -1264,8 +1283,8 @@ export default function Converter() {
                   error={error}
                   placed={placed}
                   placing={placing}
-                  sideLabel={oneFolder ? "À côté des originaux" : `Dans ${fileName(sideFolder)}`}
-                  pickLabel={oneFile ? "Enregistrer sous…" : "Choisir un dossier…"}
+                  sideLabel={oneFolder ? t`À côté des originaux` : t`Dans ${fileName(sideFolder)}`}
+                  pickLabel={oneFile ? t`Enregistrer sous…` : t`Choisir un dossier…`}
                   onPlace={(where) => void place(where)}
                   onReveal={(path) => void reveal(path)}
                   onStartOver={startOver}
@@ -1279,15 +1298,15 @@ export default function Converter() {
                     aria-disabled={running}
                   >
                     {hasVideos && !videoSupport && (
-                      <Callout tone="warning" title="FFmpeg est introuvable">
-                        Les vidéos en ont besoin. Installe FFmpeg sur cet ordinateur, puis relance l’app.
+                      <Callout tone="warning" title={t`FFmpeg est introuvable`}>
+                        {t`Les vidéos en ont besoin. Installe FFmpeg sur cet ordinateur, puis relance l’app.`}
                       </Callout>
                     )}
                     {grouped ? (
                       <>
                         {mixed && (
                           <p {...stylex.props(styles.mixNote)}>
-                            Tu as déposé des images et des vidéos. Choisis un format pour chaque groupe.
+                            {t`Tu as déposé des images et des vidéos. Choisis un format pour chaque groupe.`}
                           </p>
                         )}
                         {groupKeys.map((key, index) =>
@@ -1317,8 +1336,8 @@ export default function Converter() {
                     {(videosOn || (filesOn && imageFormat)) && (
                       <div {...stylex.props(styles.inspectorEnd)}>
                         <SwitchRow
-                          label="Mode rapide"
-                          description="Utilise tous les cœurs et convertit plus de fichiers à la fois."
+                          label={t`Mode rapide`}
+                          description={t`Utilise tous les cœurs et convertit plus de fichiers à la fois.`}
                           checked={fast}
                           onCheckedChange={setFast}
                         />
@@ -1327,7 +1346,7 @@ export default function Converter() {
                   </div>
                   <footer {...stylex.props(styles.footer)}>
                     {stopped && (
-                      <Callout tone="info" title="Conversion arrêtée">
+                      <Callout tone="info" title={t`Conversion arrêtée`}>
                         {stopped}
                       </Callout>
                     )}
@@ -1335,20 +1354,20 @@ export default function Converter() {
                       before={before}
                       after={after}
                       exact={exact}
-                      label={running ? runningLabel : exact ? "Total mesuré" : "Total estimé"}
+                      label={running ? runningLabel : exact ? t`Total mesuré` : t`Total estimé`}
                     />
                     {anyVideos && !running && videoSeconds !== null && (
                       <div {...stylex.props(styles.estimate)}>
-                        <span {...stylex.props(styles.secondary)}>Durée</span>
+                        <span {...stylex.props(styles.secondary)}>{t`Durée`}</span>
                         <span {...stylex.props(styles.estimateSizes)}>
                           ≈ <span {...stylex.props(styles.strong)}>{durationLabel(videoSeconds)}</span>
-                          {fast ? " · mode rapide" : ""}
+                          {fast ? ` · ${t`mode rapide`}` : ""}
                         </span>
                       </div>
                     )}
-                    {running && <Progress value={overall} label="Conversion en cours" />}
+                    {running && <Progress value={overall} label={t`Conversion en cours`} />}
                     {error && (
-                      <Callout tone="danger" title="La conversion n’a pas abouti" role="alert">
+                      <Callout tone="danger" title={t`La conversion n’a pas abouti`} role="alert">
                         {error}
                       </Callout>
                     )}
@@ -1357,7 +1376,7 @@ export default function Converter() {
                     )}
                     {running && runVideos.length > 0 ? (
                       <Button size="lg" fullWidth disabled={stopping} onClick={stop}>
-                        {stopping ? "Arrêt…" : "Arrêter"}
+                        {stopping ? t`Arrêt…` : t`Arrêter`}
                       </Button>
                     ) : (
                       <Button
@@ -1369,7 +1388,7 @@ export default function Converter() {
                         disabled={!canRun && !running}
                         onClick={() => void run()}
                       >
-                        {running ? "Conversion…" : cta}
+                        {running ? t`Conversion…` : cta}
                       </Button>
                     )}
                   </footer>
@@ -1383,11 +1402,11 @@ export default function Converter() {
         <div {...stylex.props(styles.toast)} role="status">
           <span>
             {cleared.inputs.some((input) => input.directory)
-              ? plural(cleared.inputs.length, "élément retiré", "éléments retirés")
-              : plural(cleared.inputs.length, "fichier retiré", "fichiers retirés")}
+              ? plural(cleared.inputs.length, { one: "# élément retiré", other: "# éléments retirés" })
+              : plural(cleared.inputs.length, { one: "# fichier retiré", other: "# fichiers retirés" })}
           </span>
-          <Button variant="ghost" size="sm" title={`Annuler (${MOD}Z)`} xstyle={styles.toastAction} onClick={undoClear}>
-            Annuler
+          <Button variant="ghost" size="sm" title={t`Annuler (${MOD}Z)`} xstyle={styles.toastAction} onClick={undoClear}>
+            {t`Annuler`}
           </Button>
         </div>
       )}
@@ -1395,7 +1414,7 @@ export default function Converter() {
         <div {...stylex.props(styles.overlay)} aria-hidden="true">
           <div {...stylex.props(styles.overlayZone)}>
             <Icon name="plus" size={18} />
-            Dépose pour ajouter
+            {t`Dépose pour ajouter`}
           </div>
         </div>
       )}
@@ -1438,20 +1457,20 @@ function EmptyState({
           ))}
         </div>
         <div {...stylex.props(styles.emptyText)}>
-          <h1 {...stylex.props(styles.emptyTitle)}>{dragging ? "Lâche pour ajouter" : "Dépose tes fichiers"}</h1>
+          <h1 {...stylex.props(styles.emptyTitle)}>{dragging ? t`Lâche pour ajouter` : t`Dépose tes fichiers`}</h1>
           <p {...stylex.props(styles.emptySubtitle)}>
-            Photos, PDF ou vidéos. Le format se choisit ensuite, selon ce que tu as déposé.
+            {t`Photos, PDF ou vidéos. Le format se choisit ensuite, selon ce que tu as déposé.`}
           </p>
         </div>
         <div {...stylex.props(styles.emptyActions)}>
           <Button variant="primary" size="lg" kbd={`${MOD}O`} onClick={() => onPick(false)}>
-            Choisir des fichiers
+            {t`Choisir des fichiers`}
           </Button>
           <Button size="lg" onClick={() => onPick(true)}>
             <span {...stylex.props(styles.folderGlyph)}>
               <Icon name="folder" size={15} />
             </span>
-            Choisir un dossier
+            {t`Choisir un dossier`}
           </Button>
         </div>
         {error && (
@@ -1461,7 +1480,7 @@ function EmptyState({
         )}
         <p {...stylex.props(styles.privacy)}>
           <Icon name="lock" size={13} />
-          Tout reste sur ton ordinateur. Rien n’est envoyé en ligne.
+          {t`Tout reste sur ton ordinateur. Rien n’est envoyé en ligne.`}
         </p>
       </div>
     </main>
@@ -1471,9 +1490,9 @@ function EmptyState({
 // ---------------------------------------------------------------- file list
 
 function metaOf(input: Input, pageCount: number | null) {
-  if (input.directory) return `Dossier · ${plural(input.items, "image", "images")}`;
+  if (input.directory) return plural(input.items, { one: "Dossier · # image", other: "Dossier · # images" });
   const kind = FILE_KINDS[fileKindOf(input.path)].label;
-  if (isPdf(input) && pageCount) return `${kind} · ${plural(pageCount, "page", "pages")}`;
+  if (isPdf(input) && pageCount) return plural(pageCount, { one: `${kind} · # page`, other: `${kind} · # pages` });
   return kind;
 }
 
@@ -1554,7 +1573,7 @@ function VideoThumb({
 
 /** `74 % · 0:22`: how far a video is, and how long is left once that can be told. */
 function advanceLabel(advance: Advance) {
-  const percent = `${Math.round(advance.fraction * 100)} %`;
+  const percent = new Intl.NumberFormat(currentLocale(), { style: "percent" }).format(Math.round(advance.fraction * 100) / 100);
   const gained = advance.fraction - advance.from;
   const elapsed = (Date.now() - advance.since) / 1000;
   if (gained < 0.02 || elapsed < 2) return percent;
@@ -1679,16 +1698,21 @@ function FileList({
             : files.length;
     const count =
       key === "videos" || videoGroup
-        ? plural(size, "vidéo", "vidéos")
+        ? plural(size, { one: "# vidéo", other: "# vidéos" })
         : images
-          ? plural(size, "image", "images")
-          : plural(size, "fichier", "fichiers");
+          ? plural(size, { one: "# image", other: "# images" })
+          : plural(size, { one: "# fichier", other: "# fichiers" });
     const to = imageGroup
       ? FORMAT_LABEL[imageGroup.format]
       : videoGroup
         ? VIDEO_LABEL[videoGroup.choice]
         : groupTo[key as MainKey];
-    const left = key === "files" && !images ? "laissé" : "laissée";
+    const left =
+      key === "files" && !images
+        ? plural(size, { one: "laissé de côté", other: "laissés de côté" })
+        : key === "videos"
+          ? t({ message: plural(size, { one: "laissée de côté", other: "laissées de côté" }), context: "videos" })
+          : plural(size, { one: "laissée de côté", other: "laissées de côté" });
     return (
       <tr key={`group-${key}`}>
         <td colSpan={columns.length} {...stylex.props(styles.groupRow, openGroup === key && styles.groupRowOpen)}>
@@ -1699,10 +1723,7 @@ function FileList({
               </span>
               <span {...stylex.props(styles.groupRowTitle)}>{count}</span>
               {off ? (
-                <span {...stylex.props(styles.groupRowTo)}>
-                  {left}
-                  {size > 1 ? "s" : ""} de côté
-                </span>
+                <span {...stylex.props(styles.groupRowTo)}>{left}</span>
               ) : (
                 <span {...stylex.props(styles.groupRowTo)}>
                   → <span {...stylex.props(styles.strong)}>{to}</span>
@@ -1711,7 +1732,7 @@ function FileList({
             </Collapsible.Trigger>
             {ready && openGroup !== key && (
               <Button variant="ghost" size="sm" xstyle={styles.groupRowAction} onClick={() => onGroup(key)}>
-                Réglages
+                {t`Réglages`}
               </Button>
             )}
           </div>
@@ -1736,14 +1757,14 @@ function FileList({
     );
 
   const removeButton = (input: Input) => (
-    <IconButton icon="x" label={`Retirer ${fileName(input.path)}`} onClick={() => onRemove(input.path)} />
+    <IconButton icon="x" label={t`Retirer ${fileName(input.path)}`} onClick={() => onRemove(input.path)} />
   );
 
   const fileRow = (input: Input, index: number, rowPlan: Plan = plan, rowOn = filesOn) => {
     const rowEstimates = rowOn && rowPlan.kind !== "merge" && rowPlan.kind !== "organize";
     const kind = fileKindOf(input.path, input.directory);
     const result = input.directory ? undefined : results.get(input.path);
-    const reasons = failures.get(input.path) ?? (result?.error ? [result.error] : undefined);
+    const reasons = failures.get(input.path) ?? (result?.error ? [errorMessage(result.error)] : undefined);
     const estimate = rowEstimates ? rowPlan.estimateFor(input) : null;
     // The real size once the file is written, the estimate before.
     const measured = result?.size != null;
@@ -1754,11 +1775,11 @@ function FileList({
     let meta: ReactNode = metaOf(input, pageCount);
     if (input.directory && running && rowOn) {
       const finished = [...results.keys()].filter((path) => isInside(path, input.path)).length;
-      meta = `Dossier · ${finished} sur ${plural(input.items, "image", "images")}`;
+      meta = plural(input.items, { one: `Dossier · ${finished} sur # image`, other: `Dossier · ${finished} sur # images` });
     }
     if (reasons) {
       meta = input.directory
-        ? `${plural(reasons.length, "image non convertie", "images non converties")} · ${reasons[0]}`
+        ? `${plural(reasons.length, { one: "# image non convertie", other: "# images non converties" })} · ${reasons[0]}`
         : reasons[0];
     }
     const opens = Boolean(onOpen) && kind !== "pdf";
@@ -1768,7 +1789,7 @@ function FileList({
         // The row opens the preview: by click, or Enter and Space once focused.
         interactive={opens}
         tabIndex={opens ? 0 : undefined}
-        title={opens ? "Ouvrir l’aperçu" : undefined}
+        title={opens ? t`Ouvrir l’aperçu` : undefined}
         onClick={
           onOpen
             ? (event) => {
@@ -1824,7 +1845,7 @@ function FileList({
         <TableCell align="end">
           <div {...stylex.props(styles.rowActions)}>
             {status ? (
-              <StatusIcon status={status} label={reasons ? `Échec : ${reasons[0]}` : undefined} />
+              <StatusIcon status={status} label={reasons ? t`Échec : ${reasons[0]}` : undefined} />
             ) : ready ? (
               <>
                 {merge && (
@@ -1832,14 +1853,14 @@ function FileList({
                     <IconButton
                       icon="chevronUp"
                       size="sm"
-                      label={`Monter ${fileName(input.path)}`}
+                      label={t`Monter ${fileName(input.path)}`}
                       disabled={index === 0}
                       onClick={() => onMove(input.path, -1)}
                     />
                     <IconButton
                       icon="chevronDown"
                       size="sm"
-                      label={`Descendre ${fileName(input.path)}`}
+                      label={t`Descendre ${fileName(input.path)}`}
                       disabled={index === files.length - 1}
                       onClick={() => onMove(input.path, 1)}
                     />
@@ -1858,7 +1879,7 @@ function FileList({
     const kind = fileKindOf(input.path);
     const info = infoOf.get(input.path);
     const result = results.get(input.path);
-    const reasons = failures.get(input.path) ?? (result?.error ? [result.error] : undefined);
+    const reasons = failures.get(input.path) ?? (result?.error ? [errorMessage(result.error)] : undefined);
     const measured = result?.size != null;
     const shown = measured ? result.size : result || phase === "done" ? null : rowPlan.estimateFor(input);
     const finishedRow = rowOn && (phase === "done" || (running && result !== undefined));
@@ -1868,13 +1889,13 @@ function FileList({
     let meta: ReactNode = [
       FILE_KINDS[kind].label,
       info ? definitionLabel(info) : "",
-      info && !info.hasAudio ? "sans son" : "",
+      info && !info.hasAudio ? t`sans son` : "",
     ]
       .filter(Boolean)
       .join(" · ");
     const trim = info ? trimWithin(trims[input.path], info.duration) : null;
     if (reasons) meta = reasons[0];
-    else if (rowOn && result?.kept) meta = "Déjà compressée : gardée telle quelle";
+    else if (rowOn && result?.kept) meta = t`Déjà compressée : gardée telle quelle`;
     else if (trim && info) {
       meta = (
         <>
@@ -1892,7 +1913,7 @@ function FileList({
         key={input.path}
         interactive={opensVideo}
         tabIndex={opensVideo ? 0 : undefined}
-        title={opensVideo ? "Ouvrir pour lire et couper" : undefined}
+        title={opensVideo ? t`Ouvrir pour lire et couper` : undefined}
         onClick={
           opensVideo
             ? (event) => {
@@ -1934,8 +1955,8 @@ function FileList({
         {showEstimate && (
           <TableCell align="end" numeric>
             {rowOn && kept ? (
-              <span {...stylex.props(styles.waiting)} title="Elle ne gagnerait rien : l’original est gardé tel quel.">
-                déjà compressée
+              <span {...stylex.props(styles.waiting)} title={t`Elle ne gagnerait rien : l’original est gardé tel quel.`}>
+                {t`déjà compressée`}
               </span>
             ) : rowOn && shown != null && shown > 0 && (
               <span {...stylex.props(styles.estimateCell)}>
@@ -1953,12 +1974,12 @@ function FileList({
             {finishedRow ? (
               <StatusIcon
                 status={reasons ? "error" : "success"}
-                label={reasons ? `Échec : ${reasons[0]}` : undefined}
+                label={reasons ? t`Échec : ${reasons[0]}` : undefined}
               />
             ) : going ? (
               <span {...stylex.props(styles.going)}>{advanceLabel(going)}</span>
             ) : running && rowOn ? (
-              <span {...stylex.props(styles.waiting)}>En attente</span>
+              <span {...stylex.props(styles.waiting)}>{t`En attente`}</span>
             ) : ready ? (
               removeButton(input)
             ) : null}
@@ -1981,8 +2002,8 @@ function FileList({
       <div {...stylex.props(styles.listHeader)}>
         <h1 id="list-title" {...stylex.props(styles.listTitle)}>
           {inputs.some((input) => input.directory)
-            ? plural(inputs.length, "élément", "éléments")
-            : plural(inputs.length, "fichier", "fichiers")}
+            ? plural(inputs.length, { one: "# élément", other: "# éléments" })
+            : plural(inputs.length, { one: "# fichier", other: "# fichiers" })}
         </h1>
         <span {...stylex.props(styles.mono)}>{sizeLabel(total)}</span>
         <div {...stylex.props(styles.badges)}>
@@ -1997,23 +2018,23 @@ function FileList({
             variant="ghost"
             size="sm"
             icon="x"
-            title={`Retirer tous les fichiers de la liste (${MOD}⌫)`}
+            title={t`Retirer tous les fichiers de la liste (${MOD}⌫)`}
             xstyle={styles.clearAll}
             onClick={onClear}
           >
-            Tout effacer
+            {t`Tout effacer`}
           </Button>
         )}
       </div>
 
       <Table columns={columns}>
         <TableHeader>
-          {merge && <TableHeadCell>Page</TableHeadCell>}
-          <TableHeadCell>Nom</TableHeadCell>
-          <TableHeadCell align="end">Taille</TableHeadCell>
-          {showEstimate && <TableHeadCell align="end">{ready ? "Estimé" : "Résultat"}</TableHeadCell>}
+          {merge && <TableHeadCell>{t`Page`}</TableHeadCell>}
+          <TableHeadCell>{t`Nom`}</TableHeadCell>
+          <TableHeadCell align="end">{t`Taille`}</TableHeadCell>
+          {showEstimate && <TableHeadCell align="end">{ready ? t`Estimé` : t`Résultat`}</TableHeadCell>}
           <TableHeadCell>
-            <span {...stylex.props(styles.srOnly)}>État</span>
+            <span {...stylex.props(styles.srOnly)}>{t`État`}</span>
           </TableHeadCell>
         </TableHeader>
         {grouped ? (
@@ -2046,9 +2067,9 @@ function FileList({
           <span {...stylex.props(styles.addMoreSquare)}>
             <Icon name="plus" size={16} />
           </span>
-          Ajouter des fichiers
+          {t`Ajouter des fichiers`}
           <span {...stylex.props(styles.addMoreAside)}>
-            ou glisse-les ici
+            {t`ou glisse-les ici`}
             <Kbd>{MOD}O</Kbd>
           </span>
         </button>
@@ -2072,8 +2093,8 @@ function choiceItem(choice: Choice, inputs: Input[], settings: Settings, preview
   if (choice === "compress") {
     return {
       value: choice,
-      label: "PDF allégé",
-      hint: "Le même document, en plus léger",
+      label: t`PDF allégé`,
+      hint: t`Le même document, en plus léger`,
       leading: <TypeTile kind="pdf" size="sm" icon="compress" />,
       meta: estimate,
     };
@@ -2081,35 +2102,38 @@ function choiceItem(choice: Choice, inputs: Input[], settings: Settings, preview
   if (choice === "organize") {
     return {
       value: choice,
-      label: "Organiser les pages",
-      hint: "Garder, retirer, tourner ou séparer des pages",
+      label: t`Organiser les pages`,
+      hint: t`Garder, retirer, tourner ou séparer des pages`,
       leading: <TypeTile kind="pdf" size="sm" icon="pages" />,
-      meta: pages ? plural(pages, "page", "pages") : undefined,
+      meta: pages ? plural(pages, { one: "# page", other: "# pages" }) : undefined,
     };
   }
   if (fromPdf) {
     return {
       value: choice,
-      label: `Images ${FORMAT_LABEL[choice]}`,
-      hint: pages ? `${plural(pages, "image", "images")}, une par page` : "Une image par page",
+      label: t`Images ${FORMAT_LABEL[choice]}`,
+      hint: pages
+        ? plural(pages, { one: "# image, une par page", other: "# images, une par page" })
+        : t`Une image par page`,
       leading: <TypeTile kind={choice} size="sm" />,
       meta: estimate,
     };
   }
-  const hints: Record<typeof choice, string> = {
-    webp: "Le plus léger, s’ouvre partout",
-    jpg: "Compatible avec tous les logiciels",
-    png: "Sans perte, plus lourd que tes photos",
-    pdf: inputs.some((input) => input.directory)
-      ? "Sélectionne les fichiers un par un pour créer un PDF"
-      : inputs.some(isPdf)
-        ? "Tous les fichiers réunis dans un seul PDF"
-        : `Un seul document de ${plural(inputs.length, "page", "pages")}`,
+  const hints: Record<typeof choice, () => string> = {
+    webp: () => t`Le plus léger, s’ouvre partout`,
+    jpg: () => t`Compatible avec tous les logiciels`,
+    png: () => t`Sans perte, plus lourd que tes photos`,
+    pdf: () =>
+      inputs.some((input) => input.directory)
+        ? t`Sélectionne les fichiers un par un pour créer un PDF`
+        : inputs.some(isPdf)
+          ? t`Tous les fichiers réunis dans un seul PDF`
+          : plural(inputs.length, { one: "Un seul document de # page", other: "Un seul document de # pages" }),
   };
   return {
     value: choice,
     label: FORMAT_LABEL[choice],
-    hint: hints[choice],
+    hint: hints[choice](),
     hintTone: choice === "png" ? "warning" : "default",
     leading: <TypeTile kind={choice} size="sm" />,
     meta: estimate,
@@ -2120,15 +2144,20 @@ function choiceItem(choice: Choice, inputs: Input[], settings: Settings, preview
 /** The last row of a group in a mixed selection: leave its files as they are. */
 const skipItem = (many: boolean): OptionItem<"skip"> => ({
   value: "skip",
-  label: "Laisser de côté",
-  hint: many ? "Restent dans la liste, sans conversion" : "Reste dans la liste, sans conversion",
+  label: t`Laisser de côté`,
+  hint: many ? t`Restent dans la liste, sans conversion` : t`Reste dans la liste, sans conversion`,
   leading: <TypeTile kind="file" size="sm" icon="x" />,
 });
 
 function choiceLabel(choice: Choice) {
-  if (choice === "compress") return "PDF allégé";
-  if (choice === "organize") return "Organiser les pages";
+  if (choice === "compress") return t`PDF allégé`;
+  if (choice === "organize") return t`Organiser les pages`;
   return FORMAT_LABEL[choice];
+}
+
+function imageGroupTitle(format: Format, count: number) {
+  const label = FORMAT_LABEL[format];
+  return count > 1 ? t`Images en ${label}` : t`Image en ${label}`;
 }
 
 function choiceTile(choice: Choice) {
@@ -2145,22 +2174,24 @@ function videoTile(choice: VideoChoice) {
 
 function videoGroupTitle(choice: VideoChoice, count: number) {
   const many = count > 1;
+  const label = VIDEO_LABEL[choice];
   switch (choice) {
     case "lighter":
-      return many ? "Vidéos allégées" : "Vidéo allégée";
+      return many ? t`Vidéos allégées` : t`Vidéo allégée`;
     case "audio":
-      return many ? "Son des vidéos" : "Son de la vidéo";
+      return many ? t`Son des vidéos` : t`Son de la vidéo`;
     default:
-      return `${many ? "Vidéos" : "Vidéo"} en ${VIDEO_LABEL[choice]}`;
+      return many ? t`Vidéos en ${label}` : t`Vidéo en ${label}`;
   }
 }
 
 /** One line under a folded group of images or PDF. */
 function fileSummary(imageFormat: Format | null, image: ExportImage, estimate: number | null) {
   const parts: string[] = [];
-  if (imageFormat === "png" || (imageFormat === "webp" && image.lossless)) parts.push("sans perte");
-  else if (imageFormat) parts.push(`qualité ${image.quality}`);
-  if (imageFormat && image.maxSide) parts.push(`${image.maxSide} px max`);
+  const { quality, maxSide } = image;
+  if (imageFormat === "png" || (imageFormat === "webp" && image.lossless)) parts.push(t`sans perte`);
+  else if (imageFormat) parts.push(t`qualité ${quality}`);
+  if (imageFormat && maxSide) parts.push(t`${maxSide} px max`);
   if (estimate !== null) parts.push(`≈ ${sizeLabel(estimate)}`);
   return parts.join(" · ");
 }
@@ -2184,7 +2215,7 @@ function FoldedGroup({
         <span {...stylex.props(styles.foldedTitle)}>{title}</span>
         {summary && <span {...stylex.props(styles.foldedSummary)}>{summary}</span>}
       </span>
-      <span {...stylex.props(styles.foldedAction)}>Changer</span>
+      <span {...stylex.props(styles.foldedAction)}>{t`Changer`}</span>
     </button>
   );
 }
@@ -2215,7 +2246,7 @@ function ChoiceSection({
 }) {
   const scenario = scenarioOf(inputs);
   const label =
-    groupLabel ?? (scenario === "single-pdf" ? "Que faire de ce PDF ?" : batch ? "Exporter le lot en" : "Exporter en");
+    groupLabel ?? (scenario === "single-pdf" ? t`Que faire de ce PDF ?` : batch ? t`Exporter le lot en` : t`Exporter en`);
   const options: OptionItem<Choice | "skip">[] = CHOICES[scenario].map((choice) =>
     choiceItem(choice, inputs, settings, choice === settings.choice && !aside ? previewSize : null),
   );
@@ -2257,7 +2288,7 @@ function VideoChoiceSection({
   onAside?: (aside: boolean) => void;
 }) {
   const many = inputs.length > 1;
-  const label = groupLabel ?? (many ? "Que faire de ces vidéos ?" : "Que faire de cette vidéo ?");
+  const label = groupLabel ?? (many ? t`Que faire de ces vidéos ?` : t`Que faire de cette vidéo ?`);
   const paths = new Set(inputs.map((input) => input.path));
   const own = infos.filter((info) => paths.has(info.path));
   // A GIF of more than a few seconds weighs more than the video it comes from.
@@ -2269,7 +2300,7 @@ function VideoChoiceSection({
     return {
       value: choice,
       label: VIDEO_LABEL[choice],
-      hint: mute ? (many ? "Ces vidéos n’ont pas de son" : "Cette vidéo n’a pas de son") : VIDEO_HINT[choice],
+      hint: mute ? (many ? t`Ces vidéos n’ont pas de son` : t`Cette vidéo n’a pas de son`) : VIDEO_HINT[choice],
       hintTone: choice === "gif" && long ? "warning" : "default",
       leading: videoTile(choice),
       meta: estimate !== null && !mute ? `≈ ${sizeLabel(estimate)}` : undefined,
@@ -2292,32 +2323,32 @@ function VideoChoiceSection({
   );
 }
 
-const PAGE_ACTIONS: { value: PageAction; label: string }[] = [
-  { value: "keep", label: "Extraire" },
-  { value: "remove", label: "Supprimer" },
-  { value: "split", label: "Séparer" },
+const PAGE_ACTIONS = (): { value: PageAction; label: string }[] => [
+  { value: "keep", label: t({ message: "Extraire", comment: "PDF pages: keep only some pages" }) },
+  { value: "remove", label: t({ message: "Supprimer", comment: "PDF pages: remove some pages" }) },
+  { value: "split", label: t({ message: "Séparer", comment: "PDF pages: one PDF per page" }) },
 ];
 
-const ROTATIONS: { value: Rotation; label: string }[] = [
-  { value: "0", label: "Aucune" },
+const ROTATIONS = (): { value: Rotation; label: string }[] => [
+  { value: "0", label: t({ message: "Aucune", comment: "No rotation" }) },
   { value: "90", label: "90° ↻" },
   { value: "180", label: "180°" },
   { value: "270", label: "90° ↺" },
 ];
 
-const SELECTION_FIELD: Record<PageAction, { label: string; placeholder: string; description: string }> = {
+const SELECTION_FIELD = (): Record<PageAction, { label: string; placeholder: string; description: string }> => ({
   keep: {
-    label: "Pages à garder",
-    placeholder: "Toutes les pages, ou 3, 1-2",
-    description: "Dans l’ordre où tu les écris.",
+    label: t`Pages à garder`,
+    placeholder: t`Toutes les pages, ou 3, 1-2`,
+    description: t`Dans l’ordre où tu les écris.`,
   },
-  remove: { label: "Pages à retirer", placeholder: "Ex. 2, 5-7", description: "Les autres pages restent." },
+  remove: { label: t`Pages à retirer`, placeholder: t`Ex. 2, 5-7`, description: t`Les autres pages restent.` },
   split: {
-    label: "Pages à séparer",
-    placeholder: "Toutes les pages, ou 1, 3-5",
-    description: "Un PDF par page, dans un dossier.",
+    label: t`Pages à séparer`,
+    placeholder: t`Toutes les pages, ou 1, 3-5`,
+    description: t`Un PDF par page, dans un dossier.`,
   },
-};
+});
 
 function ChoiceSettings({
   plan,
@@ -2344,9 +2375,9 @@ function ChoiceSettings({
 }) {
   if (plan.format === "webp" || plan.format === "jpg") {
     return (
-      <Section label="Qualité">
+      <Section label={t`Qualité`}>
         <SegmentedControl
-          aria-label="Qualité"
+          aria-label={t`Qualité`}
           value={settings.preset}
           onValueChange={onPreset}
           options={(Object.keys(PRESETS) as Preset[]).map((value) => ({ value, label: PRESETS[value].label }))}
@@ -2358,8 +2389,8 @@ function ChoiceSettings({
   if (plan.kind === "merge") {
     return (
       <SwitchCard
-        label="Alléger les photos"
-        description="Recompresse les images placées dans le PDF."
+        label={t`Alléger les photos`}
+        description={t`Recompresse les images placées dans le PDF.`}
         checked={settings.lighten}
         onCheckedChange={onLighten}
       />
@@ -2369,41 +2400,45 @@ function ChoiceSettings({
     const targetError = settings.target.trim() ? plan.problem : "";
     return (
       <>
-        <Section label="Compression">
+        <Section label={t`Compression`}>
           <SegmentedControl
-            aria-label="Compression"
+            aria-label={t`Compression`}
             value={settings.level}
             onValueChange={onLevel}
             options={(Object.keys(LEVELS) as Level[]).map((value) => ({ value, label: LEVELS[value].label }))}
           />
         </Section>
         <TextField
-          label="Taille maximale (facultatif)"
+          label={t`Taille maximale (facultatif)`}
           value={settings.target}
           onValueChange={onTarget}
-          placeholder="Ex. 2"
-          suffix="Mo"
+          placeholder={t`Ex. 2`}
+          suffix={t({ message: "Mo", comment: "Megabytes, after a number" })}
           inputMode="decimal"
           mono
-          description="Utile pour un formulaire qui limite la taille des pièces jointes."
+          description={t`Utile pour un formulaire qui limite la taille des pièces jointes.`}
           error={targetError || null}
         />
       </>
     );
   }
   if (plan.kind === "organize") {
-    const field = SELECTION_FIELD[settings.pageAction];
+    const field = SELECTION_FIELD()[settings.pageAction];
     return (
       <>
         <Section
-          label="Pages"
-          aside={settings.pageCount ? `${plural(settings.pageCount, "page", "pages")} au total` : undefined}
+          label={t`Pages`}
+          aside={
+            settings.pageCount
+              ? plural(settings.pageCount, { one: "# page au total", other: "# pages au total" })
+              : undefined
+          }
         >
           <SegmentedControl
-            aria-label="Action sur les pages"
+            aria-label={t`Action sur les pages`}
             value={settings.pageAction}
             onValueChange={onPageAction}
-            options={PAGE_ACTIONS}
+            options={PAGE_ACTIONS()}
           />
           <TextField
             label={field.label}
@@ -2414,14 +2449,14 @@ function ChoiceSettings({
             mono
           />
         </Section>
-        <Section label="Rotation">
-          <SegmentedControl aria-label="Rotation" value={settings.rotation} onValueChange={onRotation} options={ROTATIONS} />
+        <Section label={t`Rotation`}>
+          <SegmentedControl aria-label={t`Rotation`} value={settings.rotation} onValueChange={onRotation} options={ROTATIONS()} />
           {settings.rotation !== "0" && (
             <TextField
-              label="Pages à tourner"
+              label={t`Pages à tourner`}
               value={settings.rotationPages}
               onValueChange={onRotationPages}
-              placeholder="Toutes les pages, ou 1, 3-5"
+              placeholder={t`Toutes les pages, ou 1, 3-5`}
               mono
             />
           )}
@@ -2519,31 +2554,27 @@ function DonePanel({
               {sizeLabel(size.before)} → {sizeLabel(size.after)}
             </span>
             <span {...stylex.props(styles.saved, saved < 0 && styles.savedWorse)}>
-              {saved >= 0 ? `${sizeLabel(saved)} gagnés` : `${sizeLabel(-saved)} de plus`}
+              {saved >= 0 ? t`${sizeLabel(saved)} gagnés` : t`${sizeLabel(-saved)} de plus`}
             </span>
           </>
         )}
       </div>
 
       {size?.targetReached === false && (
-        <Callout tone="warning" title="Taille maximale non atteinte">
-          Le PDF a été allégé autant que possible sans rendre les pages illisibles.
+        <Callout tone="warning" title={t`Taille maximale non atteinte`}>
+          {t`Le PDF a été allégé autant que possible sans rendre les pages illisibles.`}
         </Callout>
       )}
       {failures > 0 && (
         <Callout
           tone="danger"
-          title={
-            failures > 1
-              ? `${failures} fichiers n’ont pas été convertis`
-              : "1 fichier n’a pas été converti"
-          }
+          title={plural(failures, { one: "# fichier n’a pas été converti", other: "# fichiers n’ont pas été convertis" })}
         >
-          La raison est indiquée sur sa ligne. Les autres fichiers sont bien enregistrés.
+          {t`La raison est indiquée sur sa ligne. Les autres fichiers sont bien enregistrés.`}
         </Callout>
       )}
       {error && (
-        <Callout tone="danger" title="Ça n’a pas marché" role="alert">
+        <Callout tone="danger" title={t`Ça n’a pas marché`} role="alert">
           {error}
         </Callout>
       )}
@@ -2551,7 +2582,7 @@ function DonePanel({
       {placed ? (
         <>
           <div {...stylex.props(styles.destination)}>
-            <span {...stylex.props(styles.destinationLead)}>Dans</span>
+            <span {...stylex.props(styles.destinationLead)}>{t({ message: "Dans", comment: "Followed by a folder: In Pictures" })}</span>
             <Destination path={placed.folder} />
           </div>
           <div {...stylex.props(styles.doneActions)}>
@@ -2562,10 +2593,10 @@ function DonePanel({
               icon="reveal"
               onClick={() => onReveal(placed.paths.length === 1 ? placed.paths[0] : placed.folder)}
             >
-              Afficher dans le dossier
+              {t`Afficher dans le dossier`}
             </Button>
             <Button size="lg" fullWidth onClick={onStartOver}>
-              Nouvelle conversion
+              {t`Nouvelle conversion`}
             </Button>
           </div>
         </>
@@ -2573,7 +2604,7 @@ function DonePanel({
         <>
           <div {...stylex.props(styles.placeChoices)}>
             <span {...stylex.props(styles.placeLead)}>
-              {report.converted > 1 ? `Où ranger les ${report.converted} fichiers ?` : "Où ranger le fichier ?"}
+              {plural(report.converted, { one: "Où ranger le fichier ?", other: "Où ranger les # fichiers ?" })}
             </span>
             <Button variant="primary" size="lg" fullWidth loading={placing} onClick={() => onPlace("side")}>
               {sideLabel}
@@ -2586,20 +2617,20 @@ function DonePanel({
             {confirming ? (
               <>
                 <p {...stylex.props(styles.placeNote)}>
-                  Les fichiers convertis seront effacés. Les originaux ne bougent pas.
+                  {t`Les fichiers convertis seront effacés. Les originaux ne bougent pas.`}
                 </p>
                 <Button size="lg" fullWidth onClick={onDiscard}>
-                  Effacer et recommencer
+                  {t`Effacer et recommencer`}
                 </Button>
                 <Button variant="ghost" size="lg" fullWidth onClick={() => setConfirming(false)}>
-                  Garder les fichiers
+                  {t`Garder les fichiers`}
                 </Button>
               </>
             ) : (
               <>
-                <p {...stylex.props(styles.placeNote)}>Tant qu’ils ne sont pas rangés, les fichiers attendent dans l’app.</p>
+                <p {...stylex.props(styles.placeNote)}>{t`Tant qu’ils ne sont pas rangés, les fichiers attendent dans l’app.`}</p>
                 <Button variant="ghost" size="lg" fullWidth onClick={() => setConfirming(true)}>
-                  Nouvelle conversion
+                  {t`Nouvelle conversion`}
                 </Button>
               </>
             )}

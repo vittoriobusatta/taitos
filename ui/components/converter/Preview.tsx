@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import * as stylex from "@stylexjs/stylex";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
@@ -92,8 +93,9 @@ export function thumbOf(path: string) {
 export function settingLabel(format: ImageFormat, image: ExportImage) {
   const label = FORMAT_LABEL[format];
   if (format === "png") return label;
-  if (format === "webp" && image.lossless) return `${label} · sans perte`;
-  return `${label} · q ${image.quality}`;
+  if (format === "webp" && image.lossless) return t`${label} · sans perte`;
+  const quality = image.quality;
+  return t({ message: `${label} · q ${quality}`, comment: "q stands for quality" });
 }
 
 const isTyping = (target: EventTarget | null) =>
@@ -244,11 +246,11 @@ export function Preview({ format, context, images, path, render, convert, onSele
   }
 
   return (
-    <section {...stylex.props(styles.root)} aria-label={`Aperçu de ${fileName(path)}`}>
+    <section {...stylex.props(styles.root)} aria-label={t`Aperçu de ${fileName(path)}`}>
       <header {...stylex.props(styles.head)}>
         <button type="button" onClick={onClose} {...stylex.props(styles.back)}>
           <Icon name="arrowLeft" size={14} />
-          Tous les fichiers
+          {t`Tous les fichiers`}
         </button>
         <div {...stylex.props(styles.title)}>
           <b {...stylex.props(styles.titleName)} title={path}>
@@ -270,7 +272,7 @@ export function Preview({ format, context, images, path, render, convert, onSele
                 </em>
               ) : null}
             </>
-          ) : loading ? "Calcul…" : "—"}
+          ) : loading ? t`Calcul…` : "—"}
           <small {...stylex.props(styles.numbersDims)}>
             {current ? `${current.width} × ${current.height} px` : width && height ? `${width} × ${height} px` : ""}
           </small>
@@ -283,11 +285,11 @@ export function Preview({ format, context, images, path, render, convert, onSele
             ref={setCompare}
             role="slider"
             tabIndex={0}
-            aria-label="Séparation avant / après"
+            aria-label={t`Séparation avant / après`}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(split)}
-            aria-valuetext={`${Math.round(split)} % d’original`}
+            aria-valuetext={t`${Math.round(split)} % d’original`}
             onPointerDown={(event) => {
               event.currentTarget.setPointerCapture(event.pointerId);
               moveSplit(event);
@@ -323,11 +325,11 @@ export function Preview({ format, context, images, path, render, convert, onSele
               </span>
             ) : held ? (
               <span {...stylex.props(styles.pendingCorner)}>
-                <Spinner label="Encodage de l’aperçu" />
+                <Spinner label={t`Encodage de l’aperçu`} />
               </span>
             ) : loading || !shown ? (
               <span {...stylex.props(styles.pending)}>
-                <Spinner label={shown ? "Mise à jour de l’aperçu" : "Encodage de l’aperçu"} />
+                <Spinner label={shown ? t`Mise à jour de l’aperçu` : t`Encodage de l’aperçu`} />
               </span>
             ) : null}
             <span {...stylex.props(styles.handle)} aria-hidden="true">
@@ -336,7 +338,7 @@ export function Preview({ format, context, images, path, render, convert, onSele
                 <Icon name="chevronRight" size={10} />
               </span>
             </span>
-            <span {...stylex.props(styles.tag, styles.tagStart)}>Original</span>
+            <span {...stylex.props(styles.tag, styles.tagStart)}>{t({ message: "Original", comment: "The image before conversion" })}</span>
             <span {...stylex.props(styles.tag, styles.tagEnd)}>{settingLabel(format, image)}</span>
           </div>
         </div>
@@ -346,7 +348,7 @@ export function Preview({ format, context, images, path, render, convert, onSele
         <div
           ref={strip}
           {...stylex.props(styles.strip)}
-          aria-label="Fichiers"
+          aria-label={t`Fichiers`}
           onKeyDown={(event) => {
             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
             event.preventDefault();

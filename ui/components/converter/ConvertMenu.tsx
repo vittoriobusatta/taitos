@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Menu } from "@base-ui/react/menu";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
@@ -52,10 +53,10 @@ export function ConvertMenu({ caption, group, options, value, onChange }: Conver
   return (
     <Menu.Root>
       <Menu.Trigger className={(state) => cx(styles.trigger, own && styles.triggerOwn, state.open && styles.triggerOpen)}>
-        <span {...stylex.props(styles.lead)}>Convertir en</span>
+        <span {...stylex.props(styles.lead)}>{t`Convertir en`}</span>
         <span {...stylex.props(styles.tile)}>{chosen.tile}</span>
         {chosen.label}
-        {group && !own ? <small {...stylex.props(styles.lead)}>comme le groupe</small> : null}
+        {group && !own ? <small {...stylex.props(styles.lead)}>{t`comme le groupe`}</small> : null}
         <Icon name="chevronDown" size={14} />
       </Menu.Trigger>
       <Menu.Portal>
@@ -65,7 +66,7 @@ export function ConvertMenu({ caption, group, options, value, onChange }: Conver
               {group ? (
                 <Menu.Group>
                   {caption ? <Menu.GroupLabel className={cx(styles.caption)}>{caption}</Menu.GroupLabel> : null}
-                  {item(group, "Comme le groupe")}
+                  {item(group, t`Comme le groupe`)}
                 </Menu.Group>
               ) : null}
               {group ? <Menu.Separator className={cx(styles.separator)} /> : null}

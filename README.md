@@ -30,6 +30,9 @@ Convert images, PDFs and videos on your own computer. Your files never leave it.
 - **Video:** convert to MP4 or WebM, make a lighter copy, a GIF or an animated
   WebP, or extract the sound; trim, and preview the result and its size. A
   video that re-encoding would make heavier is kept as it is.
+- **In your language:** French, English, Spanish, German and Portuguese
+  (Brazil). See [docs/translating.md](docs/translating.md) to fix a
+  translation or add a language.
 - **Command line:** the image and PDF tools are also a CLI.
 - **MCP server:** a local [Model Context Protocol](https://modelcontextprotocol.io)
   server gives AI agents (Claude, Cursor…) the image and PDF tools. See
@@ -79,7 +82,7 @@ cargo run --release --bin project_x -- --help  # every CLI option
 ```
 src/         conversion library, CLI and MCP server (Rust)
 src-tauri/   desktop app (Tauri), bundled FFmpeg and its notices
-ui/          interface (Astro and React)
+ui/          interface (Astro and React), translations in ui/locales
 docs/        documentation
 scripts/     FFmpeg download, source archive and license notices
 tests/       integration tests

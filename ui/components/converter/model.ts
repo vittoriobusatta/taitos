@@ -6,6 +6,8 @@
  * destination, the request sent to Rust — is derived from that choice.
  */
 
+import { i18n } from "@lingui/core";
+import { plural, t } from "@lingui/core/macro";
 import { bytesFactor, estimateInput, exportRequest, isImageFormat, type ExportContext } from "./export";
 import { VIDEO_EXTENSIONS, isVideoPath } from "./video";
 
@@ -30,26 +32,59 @@ export const EXTENSIONS = ["png", "jpg", "jpeg", "webp", "heic", "heif", "pdf", 
 
 export const FORMAT_LABEL: Record<Format, string> = { webp: "WebP", jpg: "JPEG", png: "PNG", pdf: "PDF" };
 
+// Labels are getters: they are read in the language the interface speaks at that moment.
 export const PRESETS: Record<Preset, { label: string; quality: number; factor: number; hint: string }> = {
   light: {
-    label: "Légère",
+    get label() {
+      return t({ message: "Légère", comment: "Quality preset" });
+    },
     quality: 55,
     factor: 0.6,
-    hint: "Pour envoyer par message. De petits défauts se voient en zoomant.",
+    get hint() {
+      return t`Pour envoyer par message. De petits défauts se voient en zoomant.`;
+    },
   },
   balanced: {
-    label: "Équilibrée",
+    get label() {
+      return t({ message: "Équilibrée", comment: "Quality preset" });
+    },
     quality: 75,
     factor: 1,
-    hint: "Aucune différence visible à l’écran. Le bon choix la plupart du temps.",
+    get hint() {
+      return t`Aucune différence visible à l’écran. Le bon choix la plupart du temps.`;
+    },
   },
-  max: { label: "Maximale", quality: 90, factor: 1.8, hint: "Pour imprimer ou retoucher ensuite." },
+  max: {
+    get label() {
+      return t({ message: "Maximale", comment: "Quality preset" });
+    },
+    quality: 90,
+    factor: 1.8,
+    get hint() {
+      return t`Pour imprimer ou retoucher ensuite.`;
+    },
+  },
 };
 
 export const LEVELS: Record<Level, { label: string; factor: number }> = {
-  light: { label: "Légère", factor: 0.7 },
-  balanced: { label: "Équilibrée", factor: 0.45 },
-  strong: { label: "Forte", factor: 0.3 },
+  light: {
+    get label() {
+      return t({ message: "Légère", comment: "PDF compression level" });
+    },
+    factor: 0.7,
+  },
+  balanced: {
+    get label() {
+      return t({ message: "Équilibrée", comment: "PDF compression level" });
+    },
+    factor: 0.45,
+  },
+  strong: {
+    get label() {
+      return t({ message: "Forte", comment: "PDF compression level" });
+    },
+    factor: 0.3,
+  },
 };
 
 // ---------------------------------------------------------------- paths
@@ -88,22 +123,43 @@ const SAME_EXTENSION: Record<Format, string[]> = {
 
 // ---------------------------------------------------------------- numbers
 
-const oneDecimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-export function sizeLabel(bytes: number) {
-  if (bytes < 100_000) return `${Math.round(bytes / 1000)} Ko`;
-  return `${oneDecimal.format(bytes / 1_000_000)} Mo`;
+type Formats = { decimal: Intl.NumberFormat; integer: Intl.NumberFormat; percent: Intl.NumberFormat };
+/** Number formats of the language the interface speaks, made once per language. */
+const formats = new Map<string, Formats>();
+function formatsOf(locale = i18n.locale || "fr"): Formats {
+  let found = formats.get(locale);
+  if (!found) {
+    found = {
+      decimal: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+      integer: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
+      percent: new Intl.NumberFormat(locale, { style: "percent", signDisplay: "exceptZero" }),
+    };
+    formats.set(locale, found);
+  }
+  return found;
 }
 
-/** `−78 %` with a real minus sign and a narrow no-break space, as in the mockup. */
+/** `3,9 Mo` in French, `3.9 MB` in English. */
+export function sizeLabel(bytes: number) {
+  if (bytes < 100_000) {
+    const kilobytes = formatsOf().integer.format(Math.round(bytes / 1000));
+    return t({ message: `${kilobytes} Ko`, comment: "File size in kilobytes (1,000 bytes), with a no-break space" });
+  }
+  const megabytes = formatsOf().decimal.format(bytes / 1_000_000);
+  return t({ message: `${megabytes} Mo`, comment: "File size in megabytes (1,000,000 bytes), with a no-break space" });
+}
+
+/** A number written the way the language does: `1 650` or `1,650`, `0,001` or `0.001`. */
+export const numberLabel = (value: number, digits = 0) =>
+  digits ? new Intl.NumberFormat(i18n.locale || "fr", { maximumFractionDigits: digits }).format(value) : formatsOf().integer.format(value);
+
+/** `−78 %` in French, `−78%` in English, with a real minus sign. */
 export function deltaLabel(before: number, after: number) {
   if (before <= 0) return "";
   const value = Math.round((after / before - 1) * 100);
   if (value === 0) return "=";
-  return `${value > 0 ? "+" : "−"}${Math.abs(value)} %`;
+  return formatsOf().percent.format(value / 100).replace("-", "−");
 }
-
-export const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`;
 
 /** Accepts "2,5" as well as "2.5". Returns NaN for anything else. */
 export const parseMegabytes = (text: string) => (text.trim() ? Number(text.trim().replace(",", ".")) : NaN);
@@ -272,25 +328,29 @@ export function planOf(inputs: Input[], settings: Settings): Plan {
     : estimates.reduce<number>((sum, value) => sum + (value ?? 0), 0);
 
   let problem = "";
-  if (inputs.length === 0) problem = "Choisis une image, un PDF ou un dossier.";
-  else if (kind === "merge" && hasFolder) problem = "Sélectionne les fichiers un par un pour créer un PDF.";
+  if (inputs.length === 0) problem = t`Choisis une image, un PDF ou un dossier.`;
+  else if (kind === "merge" && hasFolder) problem = t`Sélectionne les fichiers un par un pour créer un PDF.`;
   else if (kind === "organize" && settings.pageAction === "remove" && !settings.selection.trim()) {
-    problem = "Indique les pages à retirer.";
+    problem = t`Indique les pages à retirer.`;
   } else if (kind === "compress" && settings.target.trim() && !(targetMb >= 0.001)) {
-    problem = "Saisis une taille cible d’au moins 0,001 Mo.";
+    const minimum = numberLabel(0.001, 3);
+    problem = t`Saisis une taille cible d’au moins ${minimum} Mo.`;
   }
 
   const pages = settings.pageCount;
   const fileCount = inputs.reduce((sum, input) => sum + (input.directory ? input.items : 1), 0);
   const label = FORMAT_LABEL[format];
   const cta = {
-    batch: `Convertir ${plural(fileCount, "fichier", "fichiers")} en ${label}`,
-    single: `Convertir en ${label}`,
-    merge: "Créer le PDF",
-    compress: "Alléger le PDF",
-    organize: split ? "Séparer les pages" : "Enregistrer le PDF",
-    export: pages ? `Exporter ${plural(pages, "page", "pages")} en ${label}` : `Exporter les pages en ${label}`,
-  }[kind];
+    batch: () => plural(fileCount, { one: `Convertir # fichier en ${label}`, other: `Convertir # fichiers en ${label}` }),
+    single: () => t`Convertir en ${label}`,
+    merge: () => t`Créer le PDF`,
+    compress: () => t`Alléger le PDF`,
+    organize: () => (split ? t`Séparer les pages` : t`Enregistrer le PDF`),
+    export: () =>
+      pages
+        ? plural(pages, { one: `Exporter # page en ${label}`, other: `Exporter # pages en ${label}` })
+        : t`Exporter les pages en ${label}`,
+  }[kind]();
 
   const request = (output: string | null) => ({
     inputs: inputs.map((input) => input.path),
@@ -327,20 +387,23 @@ export function doneTitle(plan: Plan, report: Report, inputs: Input[], settings:
   switch (plan.kind) {
     case "batch":
     case "single":
-      return `${plural(report.converted, "fichier converti", "fichiers convertis")} en ${label}`;
+      return plural(report.converted, {
+        one: `# fichier converti en ${label}`,
+        other: `# fichiers convertis en ${label}`,
+      });
     case "merge":
       return inputs.some(isPdf)
-        ? `${inputs.length} fichiers fusionnés en un PDF`
-        : `PDF de ${plural(inputs.length, "page", "pages")} créé`;
+        ? plural(inputs.length, { one: "# fichier fusionné en un PDF", other: "# fichiers fusionnés en un PDF" })
+        : plural(inputs.length, { one: "PDF de # page créé", other: "PDF de # pages créé" });
     case "compress":
-      return "PDF allégé";
+      return t`PDF allégé`;
     case "organize":
       return settings.pageAction === "split"
-        ? `${plural(report.converted, "PDF créé", "PDF créés")}, un par page`
-        : `PDF de ${plural(report.converted, "page", "pages")} enregistré`;
+        ? plural(report.converted, { one: "# PDF créé, un par page", other: "# PDF créés, un par page" })
+        : plural(report.converted, { one: "PDF de # page enregistré", other: "PDF de # pages enregistré" });
     case "export":
       return settings.pageCount
-        ? `${plural(settings.pageCount, "page exportée", "pages exportées")} en ${label}`
-        : `Pages exportées en ${label}`;
+        ? plural(settings.pageCount, { one: `# page exportée en ${label}`, other: `# pages exportées en ${label}` })
+        : t`Pages exportées en ${label}`;
   }
 }
