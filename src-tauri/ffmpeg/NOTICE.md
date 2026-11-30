@@ -18,14 +18,17 @@ version 3 or later. The bundled copy is built without any GPL component
 ## Source code
 
 The complete source code of this copy (FFmpeg, each of the libraries it
-contains, the scripts that built it and its configure line) is provided with
-each version of the application, on the page
-https://github.com/vittoriobusatta/taitos/releases, in the archive for
-your system:
+contains, the scripts that built it and its configure line) is provided on the
+page https://github.com/vittoriobusatta/taitos/releases/tag/ffmpeg-sources, in
+the archive for this FFmpeg version (`<version>`, the number at the end of the `VERSION` file
+next to the program) and your system:
 
-- macOS (Apple Silicon): `taitos-ffmpeg-darwin-arm64-source.tar`;
-- macOS (Intel): `taitos-ffmpeg-darwin-x64-source.tar`;
-- Windows (x64): `taitos-ffmpeg-win32-x64-source.tar`.
+- macOS (Apple Silicon): `taitos-ffmpeg-<version>-darwin-arm64-source.tar`;
+- macOS (Intel): `taitos-ffmpeg-<version>-darwin-x64-source.tar`;
+- Windows (x64): `taitos-ffmpeg-<version>-win32-x64-source.tar`.
+
+Versions up to 0.2.0 carry the same archives on their own release page, as
+`taitos-ffmpeg-<system>-source.tar`.
 
 Its `SOURCES.md` file explains how to rebuild the program. The same code
 also remains available at its origin: on macOS, FFmpeg in the

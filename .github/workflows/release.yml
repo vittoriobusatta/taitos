@@ -3,8 +3,9 @@
 # - Called by release-please.yml when a release pull request is merged (the
 #   usual way): release-please has already tagged the version and created a
 #   draft release with the notes; this workflow adds the download table, builds
-#   every installer and attaches it to that draft, with the FFmpeg source
-#   archive of each system. Review the draft, then publish it by hand.
+#   every installer and attaches it to that draft. Review the draft, then
+#   publish it by hand. The FFmpeg source archives go to one separate release,
+#   ffmpeg-sources, once per FFmpeg version.
 # - Push a version tag by hand (`git tag v0.2.0 && git push origin v0.2.0`): every
 #   installer is built and attached to a draft GitHub Release, with the FFmpeg
 #   source archive of each system. Review the draft, then publish it by hand.
@@ -68,6 +69,7 @@ jobs:
       TAG: ${{ inputs.tag || github.ref_name }}
     outputs:
       release_id: ${{ steps.release.outputs.result }}
+      ffmpeg_release_id: ${{ steps.ffmpeg.outputs.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -99,12 +101,12 @@ jobs:
               "| --- | --- |",
               "| macOS, Apple Silicon (M1 and later) | `Taitos_*_aarch64.dmg` |",
               "| macOS, Intel | `Taitos_*_x64.dmg` |",
-              "| Windows | `Taitos_*_x64-setup.exe` (or the `.msi`) |",
-              "| Linux | `.AppImage`, `.deb` or `.rpm` (video needs the system `ffmpeg` package) |",
+              "| Windows | `Taitos_*_x64-setup.exe` |",
+              "| Linux | `Taitos_*_amd64.AppImage` (video needs the system `ffmpeg` package) |",
               "",
               "These builds are not signed yet. On macOS, the first time, right-click the app and choose **Open** (or allow it in System Settings → Privacy & Security). On Windows, SmartScreen may warn you: choose **More info → Run anyway**.",
               "",
-              "Each `taitos-ffmpeg-<system>-source.tar` archive is the complete source of the FFmpeg shipped in the app for that system (LGPL v3).",
+              `The complete source of the FFmpeg shipped in the app (LGPL v3) is on the [FFmpeg sources](https://github.com/${owner}/${repo}/releases/tag/ffmpeg-sources) page, one \`taitos-ffmpeg-<version>-<system>-source.tar\` archive per system.`,
             ].join("\n");
             // Drafts are not reachable by tag, so look through the latest releases.
             const { data: releases } = await github.rest.repos.listReleases({ owner, repo, per_page: 30 });
@@ -144,7 +146,42 @@ jobs:
             });
             return data.id;
 
-  # Runs first: the builds ship the library licenses this job gathers.
+      # One published pre-release holds the FFmpeg source archives of every
+      # version, so the installers' releases stay small. A pre-release is never
+      # "latest", so the updater (releases/latest/download/) never sees it.
+      - name: Make sure the FFmpeg sources release exists
+        id: ffmpeg
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const tag = "ffmpeg-sources";
+            try {
+              const { data } = await github.rest.repos.getReleaseByTag({ owner, repo, tag });
+              return data.id;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            const { data } = await github.rest.repos.createRelease({
+              owner,
+              repo,
+              tag_name: tag,
+              target_commitish: context.sha,
+              name: "FFmpeg sources",
+              prerelease: true,
+              make_latest: "false",
+              body: [
+                "The complete source code of the FFmpeg shipped in Taitos for macOS and Windows (LGPL v3): FFmpeg, each of the libraries it contains, the scripts that built it and its configure line. Linux versions use the FFmpeg of the system.",
+                "",
+                "One archive per FFmpeg version and system: `taitos-ffmpeg-<version>-<system>-source.tar`. The version is the one pinned in `scripts/fetch-ffmpeg.mjs` when the app was built; its `SOURCES.md` explains how to rebuild the program.",
+                "",
+                "This is not a version of Taitos: download the app from the other releases.",
+              ].join("\n"),
+            });
+            return data.id;
+
+  # Runs first: the builds ship the library licenses this job gathers. The
+  # source archives go to the ffmpeg-sources release, not to the version's own.
   ffmpeg-source:
     name: FFmpeg source (${{ matrix.platform }})
     needs: create-release
@@ -192,19 +229,24 @@ jobs:
           retention-days: 7
           compression-level: 0
 
-      - name: Upload the archive to the release
-        if: needs.create-release.outputs.release_id != ''
+      - name: Upload the archive to the FFmpeg sources release
+        if: needs.create-release.outputs.ffmpeg_release_id != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
+          RELEASE_ID: ${{ needs.create-release.outputs.ffmpeg_release_id }}
         run: |
           file="ffmpeg-source/taitos-ffmpeg-${{ matrix.platform }}-source.tar"
-          name="$(basename "$file")"
-          # A re-run replaces the archive an earlier run uploaded.
-          old="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets?per_page=100" --jq ".[] | select(.name == \"$name\") | .id")"
-          if [ -n "$old" ]; then
-            echo "Replacing the $name of an earlier run"
-            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/$old"
+          version="$(sed -n 's/^const VERSION = "\(.*\)";$/\1/p' scripts/fetch-ffmpeg.mjs)"
+          if [ -z "$version" ]; then
+            echo "::error::No FFmpeg version found in scripts/fetch-ffmpeg.mjs."
+            exit 1
+          fi
+          name="taitos-ffmpeg-${version}-${{ matrix.platform }}-source.tar"
+          # Each FFmpeg version is uploaded once: later releases that ship the
+          # same FFmpeg point to the same archive.
+          if gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets?per_page=100" --jq '.[].name' | grep -qxF "$name"; then
+            echo "$name is already on the FFmpeg sources release."
+            exit 0
           fi
           echo "Uploading $name ($(du -h "$file" | cut -f1))"
           curl --fail-with-body --silent --show-error --retry 3 \
@@ -230,6 +272,8 @@ jobs:
             runner: macos-latest
             target: aarch64-apple-darwin
             ffmpeg: darwin-arm64
+            # The .app is what the updater downloads (as .app.tar.gz).
+            bundles: app,dmg
           # Native Intel runner: the Apple Silicon pool (macos-latest) is
           # often short of machines, and two jobs waiting on it at once can
           # time out. GitHub keeps macos-15-intel until August 2027; then go
@@ -238,16 +282,19 @@ jobs:
             runner: macos-15-intel
             target: x86_64-apple-darwin
             ffmpeg: darwin-x64
+            bundles: app,dmg
           - name: Windows x64
             runner: windows-latest
             target: x86_64-pc-windows-msvc
             ffmpeg: win32-x64
+            bundles: nsis
           # 22.04 rather than latest: an older glibc lets the AppImage run on
           # more distributions (Tauri guide).
           - name: Linux x64
             runner: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             ffmpeg: linux-x64
+            bundles: appimage
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -334,7 +381,7 @@ jobs:
           # bundle.windows.signCommand in tauri.windows.conf.json, with the
           # credentials of the signing service as secrets here.
 
-          # Signs the updater files (.app.tar.gz, -setup.exe, .msi, .AppImage…)
+          # Signs the updater files (.app.tar.gz, -setup.exe, .AppImage)
           # and writes a .sig next to each one.
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -343,7 +390,8 @@ jobs:
           releaseId: ${{ needs.create-release.outputs.release_id }}
           # tauri.updater.conf.json turns on bundle.createUpdaterArtifacts for
           # these builds only, so local builds do not need the private key.
-          args: --target ${{ matrix.target }} --config src-tauri/tauri.updater.conf.json
+          # One installer per system (--bundles), to keep each release short.
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/tauri.updater.conf.json
           retryAttempts: 1
           # The four builds would each rewrite latest.json on the release at the
           # same time and can drop each other's entries; the updater-manifest
@@ -388,10 +436,7 @@ jobs:
               [/_aarch64\.app\.tar\.gz\.sig$/, ["darwin-aarch64", "darwin-aarch64-app"]],
               [/_x64\.app\.tar\.gz\.sig$/, ["darwin-x86_64", "darwin-x86_64-app"]],
               [/_x64-setup\.exe\.sig$/, ["windows-x86_64", "windows-x86_64-nsis"]],
-              [/_x64_[^_]+\.msi\.sig$/, ["windows-x86_64-msi"]],
               [/_amd64\.AppImage\.sig$/, ["linux-x86_64", "linux-x86_64-appimage"]],
-              [/_amd64\.deb\.sig$/, ["linux-x86_64-deb"]],
-              [/\.x86_64\.rpm\.sig$/, ["linux-x86_64-rpm"]],
             ];
             const platforms = {};
             for (const sig of assets.filter((asset) => asset.name.endsWith(".sig"))) {
