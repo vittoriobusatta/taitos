@@ -185,7 +185,12 @@ const NO_MESSAGE = () => "";
 
 const sizeOf = (inputs: Input[]) => inputs.reduce((sum, input) => sum + input.size, 0);
 
-export default function Converter() {
+export interface ConverterProps {
+  /** Told when a conversion starts and ends, so an update never restarts the app mid-way. */
+  onRunningChange?: (running: boolean) => void;
+}
+
+export default function Converter({ onRunningChange }: ConverterProps = {}) {
   // Every label is read again when the language changes.
   const { i18n } = useLingui();
   const [inputs, setInputs] = useState<Input[]>([]);
@@ -346,6 +351,7 @@ export default function Converter() {
   const exportPreviewSize = plan.kind === "single" && !extraGroups ? renderedPreview.current : null;
   const output = override ?? plan.defaultOutput;
   const running = phase === "running";
+  useEffect(() => onRunningChange?.(running), [running, onRunningChange]);
   const groupsReady =
     imageGroups.every((item) => !item.plan.problem) && videoGroups.every((item) => !item.plan.problem);
   const canRun =

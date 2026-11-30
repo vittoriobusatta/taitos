@@ -10,6 +10,8 @@ import { color, radius, shadow } from "../kit/tokens.stylex";
 
 /** Waits a moment after launch, so the check never slows the first screen. */
 const CHECK_DELAY_MS = 3000;
+/** Gives up on a slow network rather than keep a request open. */
+const CHECK_TIMEOUT_MS = 30_000;
 
 const styles = stylex.create({
   banner: {
@@ -48,8 +50,10 @@ type State =
  * `latest.json` (the `plugins.updater` endpoint in tauri.conf.json); no file and
  * nothing about the user is sent. Every download is checked against the public
  * key in tauri.conf.json before it is installed. Development builds never check.
+ *
+ * Installing restarts the app, so the card stays hidden while `converting`.
  */
-export default function UpdateBanner() {
+export default function UpdateBanner({ converting }: { converting: boolean }) {
   const [update, setUpdate] = useState<Update | null>(null);
   const [state, setState] = useState<State>({ step: "available" });
   const [dismissed, setDismissed] = useState(false);
@@ -59,7 +63,7 @@ export default function UpdateBanner() {
     const timer = window.setTimeout(async () => {
       try {
         if (await invoke<boolean>("is_dev_build")) return;
-        const found = await check();
+        const found = await check({ timeout: CHECK_TIMEOUT_MS });
         if (!cancelled && found) setUpdate(found);
       } catch {
         // Offline, GitHub unreachable, or outside the app (a browser): try again next launch.
@@ -71,7 +75,7 @@ export default function UpdateBanner() {
     };
   }, []);
 
-  if (!update || dismissed) return null;
+  if (!update || dismissed || (converting && (state.step === "available" || state.step === "failed"))) return null;
 
   const install = async () => {
     setState({ step: "downloading", percent: null });
@@ -113,7 +117,7 @@ export default function UpdateBanner() {
               : state.step === "installing"
                 ? t`Installation, Taitos va redémarrer…`
                 : state.step === "failed"
-                  ? t`Vérifie ta connexion, puis réessaie.`
+                  ? t`Réessaie, ou télécharge-la sur la page GitHub de Taitos.`
                   : t`Tes réglages sont conservés.`}
           </p>
         </div>
