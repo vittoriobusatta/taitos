@@ -86,7 +86,7 @@ export default function UpdateBanner({ converting }: { converting: boolean }) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const started = useRef(false);
   const updateRef = useRef<Update | null>(null);
-  /** Counts the checks, so only the latest one answers. */
+  /** Counts the checks asked from the menu, so only the latest one answers. */
   const lastCheck = useRef(0);
 
   useEffect(() => {
@@ -99,7 +99,9 @@ export default function UpdateBanner({ converting }: { converting: boolean }) {
         if (manual) setDismissed(false);
         return;
       }
-      const id = ++lastCheck.current;
+      // Only menu checks count: a background check that starts meanwhile must not
+      // silence the answer, or the card would keep saying "Checking…".
+      const id = manual ? ++lastCheck.current : lastCheck.current;
       const answer = (next: Notice | null) => {
         if (manual && mounted && id === lastCheck.current) setNotice(next);
       };
@@ -112,12 +114,12 @@ export default function UpdateBanner({ converting }: { converting: boolean }) {
           updateRef.current = found;
           setUpdate(found);
           setDismissed(false);
-          if (id === lastCheck.current) setNotice(null);
+          setNotice(null);
         } else {
           answer({ kind: "upToDate", version: await getVersion() });
         }
       } catch {
-        // Offline, GitHub unreachable, or outside the app (a browser): try again next launch.
+        // Offline, GitHub unreachable, or outside the app (a browser): try again at the next check.
         answer({ kind: "failed" });
       }
     };
