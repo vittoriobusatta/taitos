@@ -5512,7 +5512,7 @@ dependencies = [
 
 [[package]]
 name = "taitos"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "assert_cmd",
  "base64 0.22.1",
@@ -5536,7 +5536,7 @@ dependencies = [
 
 [[package]]
 name = "taitos-desktop"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
