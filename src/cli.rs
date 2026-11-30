@@ -43,8 +43,9 @@ pub(crate) struct OptionsArgs {
     #[arg(long, value_enum)]
     pub(crate) metadata: Option<Metadata>,
 
-    /// Names of batch outputs, without extension. Tokens: {nom}, {date}, {largeur},
-    /// {qualité}, and the position as n in braces.
+    /// Names of batch outputs, without extension. Tokens: {name}, {date}, {width},
+    /// {quality}, and the position as n in braces; the French {nom}, {largeur} and
+    /// {qualité} work too.
     #[arg(long, value_name = "PATTERN")]
     pub(crate) name: Option<String>,
 

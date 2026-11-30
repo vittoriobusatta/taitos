@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import stylex from "@stylexjs/unplugin";
+import { lingui } from "@lingui/vite-plugin";
 
 export default defineConfig({
   srcDir: "./ui",
@@ -11,6 +12,8 @@ export default defineConfig({
   build: { inlineStylesheets: "always" },
   vite: {
     plugins: [
+      // Compiles the Lingui macros (t, Trans, plural…) and the .po catalogs the UI imports.
+      lingui({ macroTransform: true }),
       stylex.vite({
         unstable_moduleResolution: { type: "commonJS", rootDir: process.cwd() },
       }),

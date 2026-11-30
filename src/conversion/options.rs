@@ -192,11 +192,12 @@ pub fn render_name(pattern: &str, parts: &NameParts) -> String {
             break;
         };
         match &token[1..end] {
-            "nom" => name.push_str(parts.stem),
+            // French tokens, and their English spelling for the other languages of the app.
+            "nom" | "name" => name.push_str(parts.stem),
             "n" => name.push_str(&format!("{:0digits$}", parts.index)),
             "date" => name.push_str(parts.date),
-            "largeur" => name.push_str(&parts.width.to_string()),
-            "qualité" | "qualite" => name.push_str(parts.quality),
+            "largeur" | "width" => name.push_str(&parts.width.to_string()),
+            "qualité" | "qualite" | "quality" => name.push_str(parts.quality),
             _ => name.push_str(&token[..=end]),
         }
         rest = &token[end + 1..];
@@ -967,6 +968,10 @@ mod tests {
         );
         assert_eq!(render_name("img-{n}", &parts("a", 7, 150)), "img-007");
         assert_eq!(render_name("{qualite}", &parts("a", 1, 1)), "75");
+        assert_eq!(
+            render_name("{name}-{n}-{width}-{quality}", &parts("photo", 2, 3)),
+            render_name("{nom}-{n}-{largeur}-{qualité}", &parts("photo", 2, 3)),
+        );
         // A stem that looks like a token is not expanded again.
         assert_eq!(render_name("{nom}-x", &parts("{n}", 1, 1)), "{n}-x");
         assert_eq!(render_name("{inconnu}-{nom", &parts("a", 1, 1)), "{inconnu}-{nom");

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import * as stylex from "@stylexjs/stylex";
 import { color, radius } from "./tokens.stylex";
 
@@ -36,6 +37,6 @@ export interface SpinnerProps {
   label?: string;
 }
 
-export function Spinner({ tone = "current", label = "En cours" }: SpinnerProps) {
+export function Spinner({ tone = "current", label = t`En cours` }: SpinnerProps) {
   return <span role="status" aria-label={label} {...stylex.props(styles.base, tone === "light" && styles.onLight)} />;
 }

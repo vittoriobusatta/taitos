@@ -1,0 +1,1609 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-11-30 12:56+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pt-BR\n"
+
+#. placeholder {0}: cleared.inputs.length
+#: ui/components/Converter.tsx:1396
+msgid "{0, plural, one {# élément retiré} other {# éléments retirés}}"
+msgstr "{0, plural, one {# item removido} other {# itens removidos}}"
+
+#. placeholder {0}: inputs.length
+#: ui/components/Converter.tsx:2029
+msgid "{0, plural, one {# élément} other {# éléments}}"
+msgstr "{0, plural, one {# item} other {# itens}}"
+
+#. placeholder {0}: report.converted
+#: ui/components/converter/model.ts:390
+msgid "{0, plural, one {# fichier converti en {label}} other {# fichiers convertis en {label}}}"
+msgstr "{0, plural, one {# arquivo convertido em {label}} other {# arquivos convertidos em {label}}}"
+
+#. placeholder {0}: report.converted
+#: ui/components/Converter.tsx:1267
+msgid "{0, plural, one {# fichier converti} other {# fichiers convertis}}"
+msgstr "{0, plural, one {# arquivo convertido} other {# arquivos convertidos}}"
+
+#. placeholder {0}: inputs.length
+#: ui/components/converter/model.ts:396
+msgid "{0, plural, one {# fichier fusionné en un PDF} other {# fichiers fusionnés en un PDF}}"
+msgstr "{0, plural, one {# arquivo juntado em um PDF} other {# arquivos juntados em um PDF}}"
+
+#. placeholder {0}: cleared.inputs.length
+#: ui/components/Converter.tsx:1397
+msgid "{0, plural, one {# fichier retiré} other {# fichiers retirés}}"
+msgstr "{0, plural, one {# arquivo removido} other {# arquivos removidos}}"
+
+#. placeholder {0}: groupFiles.length
+#. placeholder {0}: inputs.length
+#: ui/components/Converter.tsx:896
+#: ui/components/Converter.tsx:2030
+msgid "{0, plural, one {# fichier} other {# fichiers}}"
+msgstr "{0, plural, one {# arquivo} other {# arquivos}}"
+
+#. placeholder {0}: reasons.length
+#: ui/components/Converter.tsx:1806
+msgid "{0, plural, one {# image non convertie} other {# images non converties}}"
+msgstr "{0, plural, one {# imagem não convertida} other {# imagens não convertidas}}"
+
+#. placeholder {0}: settings.pageCount
+#: ui/components/Converter.tsx:2457
+msgid "{0, plural, one {# page au total} other {# pages au total}}"
+msgstr "{0, plural, one {# página no total} other {# páginas no total}}"
+
+#. placeholder {0}: settings.pageCount
+#: ui/components/converter/model.ts:406
+msgid "{0, plural, one {# page exportée en {label}} other {# pages exportées en {label}}}"
+msgstr "{0, plural, one {# página exportada em {label}} other {# páginas exportadas em {label}}}"
+
+#. placeholder {0}: report.converted
+#: ui/components/converter/model.ts:402
+msgid "{0, plural, one {# PDF créé, un par page} other {# PDF créés, un par page}}"
+msgstr "{0, plural, one {# PDF criado, um por página} other {# PDFs criados, um por página}}"
+
+#. placeholder {0}: groupVideos.length
+#: ui/components/Converter.tsx:1105
+msgid "{0, plural, one {# vidéo de côté} other {# vidéos de côté}}"
+msgstr "{0, plural, one {# vídeo deixado de lado} other {# vídeos deixados de lado}}"
+
+#. placeholder {0}: groupVideos.length
+#: ui/components/Converter.tsx:945
+msgid "{0, plural, one {# vidéo} other {# vidéos}}"
+msgstr "{0, plural, one {# vídeo} other {# vídeos}}"
+
+#. placeholder {0}: input.items
+#: ui/components/Converter.tsx:1802
+msgid "{0, plural, one {Dossier · {finished} sur # image} other {Dossier · {finished} sur # images}}"
+msgstr "{0, plural, one {Pasta · {finished} de # imagem} other {Pasta · {finished} de # imagens}}"
+
+#. placeholder {0}: input.items
+#: ui/components/Converter.tsx:1517
+msgid "{0, plural, one {Dossier · # image} other {Dossier · # images}}"
+msgstr "{0, plural, one {Pasta · # imagem} other {Pasta · # imagens}}"
+
+#. placeholder {0}: report.converted
+#: ui/components/Converter.tsx:2631
+msgid "{0, plural, one {Où ranger le fichier ?} other {Où ranger les # fichiers ?}}"
+msgstr "{0, plural, one {Onde salvar o arquivo?} other {Onde salvar os # arquivos?}}"
+
+#. placeholder {0}: inputs.length
+#: ui/components/converter/model.ts:397
+msgid "{0, plural, one {PDF de # page créé} other {PDF de # pages créé}}"
+msgstr "{0, plural, one {PDF de # página criado} other {PDF de # páginas criado}}"
+
+#. placeholder {0}: report.converted
+#: ui/components/converter/model.ts:403
+msgid "{0, plural, one {PDF de # page enregistré} other {PDF de # pages enregistré}}"
+msgstr "{0, plural, one {PDF de # página salvo} other {PDF de # páginas salvo}}"
+
+#. placeholder {0}: inputs.length
+#: ui/components/Converter.tsx:2155
+msgid "{0, plural, one {Un seul document de # page} other {Un seul document de # pages}}"
+msgstr "{0, plural, one {Um único documento de # página} other {Um único documento de # páginas}}"
+
+#. placeholder {0}: Math.round(split)
+#: ui/components/converter/Preview.tsx:292
+msgid "{0} % d’original"
+msgstr "{0}% original"
+
+#. placeholder {0}: sizeLabel(-saved)
+#: ui/components/Converter.tsx:2581
+msgid "{0} de plus"
+msgstr "{0} a mais"
+
+#. placeholder {0}: sizeLabel(saved)
+#: ui/components/Converter.tsx:2581
+msgid "{0} gagnés"
+msgstr "{0} economizados"
+
+#: ui/components/converter/video.ts:561
+msgid "{converted, plural, one {# GIF créé} other {# GIF créés}}"
+msgstr "{converted, plural, one {# GIF criado} other {# GIFs criados}}"
+
+#: ui/components/converter/video.ts:563
+msgid "{converted, plural, one {# piste son extraite} other {# pistes son extraites}}"
+msgstr "{converted, plural, one {# faixa de áudio extraída} other {# faixas de áudio extraídas}}"
+
+#: ui/components/converter/video.ts:559
+msgid "{converted, plural, one {# vidéo allégée} other {# vidéos allégées}}"
+msgstr "{converted, plural, one {# vídeo reduzido} other {# vídeos reduzidos}}"
+
+#: ui/components/converter/video.ts:558
+msgid "{converted, plural, one {# vidéo convertie en MP4} other {# vidéos converties en MP4}}"
+msgstr "{converted, plural, one {# vídeo convertido em MP4} other {# vídeos convertidos em MP4}}"
+
+#: ui/components/converter/video.ts:560
+msgid "{converted, plural, one {# vidéo convertie en WebM} other {# vidéos converties en WebM}}"
+msgstr "{converted, plural, one {# vídeo convertido em WebM} other {# vídeos convertidos em WebM}}"
+
+#: ui/components/converter/video.ts:562
+msgid "{converted, plural, one {# WebP animé créé} other {# WebP animés créés}}"
+msgstr "{converted, plural, one {# WebP animado criado} other {# WebPs animados criados}}"
+
+#: ui/components/Converter.tsx:1074
+msgid "{count, plural, one {# image} other {# images}}"
+msgstr "{count, plural, one {# imagem} other {# imagens}}"
+
+#: ui/components/Converter.tsx:1058
+msgid "{count, plural, one {# vidéo} other {# vidéos}}"
+msgstr "{count, plural, one {# vídeo} other {# vídeos}}"
+
+#: ui/components/converter/video.ts:519
+msgid "{count, plural, one {Alléger la vidéo} other {Alléger # vidéos}}"
+msgstr "{count, plural, one {Reduzir o vídeo} other {Reduzir # vídeos}}"
+
+#: ui/components/converter/video.ts:521
+msgid "{count, plural, one {Convertir en GIF} other {Convertir # vidéos en GIF}}"
+msgstr "{count, plural, one {Converter em GIF} other {Converter # vídeos em GIF}}"
+
+#: ui/components/converter/video.ts:518
+msgid "{count, plural, one {Convertir en MP4} other {Convertir # vidéos en MP4}}"
+msgstr "{count, plural, one {Converter em MP4} other {Converter # vídeos em MP4}}"
+
+#: ui/components/converter/video.ts:520
+msgid "{count, plural, one {Convertir en WebM} other {Convertir # vidéos en WebM}}"
+msgstr "{count, plural, one {Converter em WebM} other {Converter # vídeos em WebM}}"
+
+#: ui/components/converter/video.ts:522
+msgid "{count, plural, one {Convertir en WebP animé} other {Convertir # vidéos en WebP animé}}"
+msgstr "{count, plural, one {Converter em WebP animado} other {Converter # vídeos em WebP animado}}"
+
+#: ui/components/converter/video.ts:523
+msgid "{count, plural, one {Extraire le son} other {Extraire le son de # vidéos}}"
+msgstr "{count, plural, one {Extrair o áudio} other {Extrair o áudio de # vídeos}}"
+
+#. A duration in seconds
+#: ui/components/converter/video.ts:216
+msgid "{count} s"
+msgstr "{count} s"
+
+#: ui/components/converter/video.ts:536
+msgid "{definition} · qualité {quality}"
+msgstr "{definition} · qualidade {quality}"
+
+#: ui/components/Converter.tsx:860
+msgid "{done} sur {total}…"
+msgstr "{done} de {total}…"
+
+#: ui/components/Converter.tsx:2595
+msgid "{failures, plural, one {# fichier n’a pas été converti} other {# fichiers n’ont pas été convertis}}"
+msgstr "{failures, plural, one {# arquivo não foi convertido} other {# arquivos não foram convertidos}}"
+
+#: ui/components/converter/model.ts:344
+msgid "{fileCount, plural, one {Convertir # fichier en {label}} other {Convertir # fichiers en {label}}}"
+msgstr "{fileCount, plural, one {Converter # arquivo em {label}} other {Converter # arquivos em {label}}}"
+
+#: ui/components/Converter.tsx:1093
+msgid "{fileGroupCount} de côté"
+msgstr "{fileGroupCount} deixados de lado"
+
+#: ui/components/converter/VideoSettings.tsx:55
+msgid "{height}p · {fps} images/s"
+msgstr "{height}p · {fps} qps"
+
+#: ui/components/converter/video.ts:535
+msgid "{height}p max · {fps} images/s"
+msgstr "{height}p máx. · {fps} qps"
+
+#. A duration in hours and minutes: 1 h 20
+#: ui/components/converter/video.ts:222
+msgid "{hours} h {rest}"
+msgstr "{hours} h {rest} min"
+
+#: ui/components/Converter.tsx:895
+msgid "{imageCount, plural, one {# image} other {# images}}"
+msgstr "{imageCount, plural, one {# imagem} other {# imagens}}"
+
+#. File size in kilobytes (1,000 bytes), with a no-break space
+#: ui/components/converter/model.ts:146
+msgid "{kilobytes} Ko"
+msgstr "{kilobytes} KB"
+
+#. q stands for quality
+#: ui/components/converter/Preview.tsx:98
+msgid "{label} · q {quality}"
+msgstr "{label} · q {quality}"
+
+#: ui/components/converter/Preview.tsx:96
+msgid "{label} · sans perte"
+msgstr "{label} · sem perdas"
+
+#: ui/components/converter/video.ts:527
+msgid "{maxHeight}p max"
+msgstr "{maxHeight}p máx."
+
+#: ui/components/Converter.tsx:2218
+msgid "{maxSide} px max"
+msgstr "{maxSide} px máx."
+
+#. File size in megabytes (1,000,000 bytes), with a no-break space
+#: ui/components/converter/model.ts:149
+msgid "{megabytes} Mo"
+msgstr "{megabytes} MB"
+
+#. A duration in minutes
+#: ui/components/converter/video.ts:219
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: ui/components/converter/ExportSettings.tsx:323
+msgid "{more, plural, one {+ # autre} other {+ # autres}}"
+msgstr "{more, plural, one {+ # outro} other {+ # outros}}"
+
+#: ui/components/Converter.tsx:1519
+msgid "{pageCount, plural, one {{kind} · # page} other {{kind} · # pages}}"
+msgstr "{pageCount, plural, one {{kind} · # página} other {{kind} · # páginas}}"
+
+#: ui/components/Converter.tsx:2140
+msgid "{pages, plural, one {# image, une par page} other {# images, une par page}}"
+msgstr "{pages, plural, one {# imagem, uma por página} other {# imagens, uma por página}}"
+
+#: ui/components/Converter.tsx:2132
+msgid "{pages, plural, one {# page} other {# pages}}"
+msgstr "{pages, plural, one {# página} other {# páginas}}"
+
+#: ui/components/converter/model.ts:351
+msgid "{pages, plural, one {Exporter # page en {label}} other {Exporter # pages en {label}}}"
+msgstr "{pages, plural, one {Exportar # página em {label}} other {Exportar # páginas em {label}}}"
+
+#: ui/components/converter/ExportSettings.tsx:463
+msgid "{reduced, plural, one {# fichier sur {total} sera réduit.} other {# fichiers sur {total} seront réduits.}}"
+msgstr "{reduced, plural, one {# arquivo de {total} será reduzido.} other {# arquivos de {total} serão reduzidos.}}"
+
+#: ui/components/converter/VideoSettings.tsx:126
+msgid "{reduced, plural, one {# vidéo sur {total} sera réduite.} other {# vidéos sur {total} seront réduites.}}"
+msgstr "{reduced, plural, one {# vídeo de {total} será reduzido.} other {# vídeos de {total} serão reduzidos.}}"
+
+#: ui/components/converter/ExportSettings.tsx:466
+msgid "{rest, plural, one {L’autre est déjà plus petit.} other {Les # autres sont déjà plus petits.}}"
+msgstr "{rest, plural, one {O outro já é menor.} other {Os outros # já são menores.}}"
+
+#: ui/components/Converter.tsx:867
+msgid "{runCount, plural, one {Convertir # fichier} other {Convertir # fichiers}}"
+msgstr "{runCount, plural, one {Converter # arquivo} other {Converter # arquivos}}"
+
+#: ui/components/Converter.tsx:1728
+msgid "{size, plural, one {# fichier} other {# fichiers}}"
+msgstr "{size, plural, one {# arquivo} other {# arquivos}}"
+
+#: ui/components/Converter.tsx:1727
+msgid "{size, plural, one {# image} other {# images}}"
+msgstr "{size, plural, one {# imagem} other {# imagens}}"
+
+#: ui/components/Converter.tsx:1725
+msgid "{size, plural, one {# vidéo} other {# vidéos}}"
+msgstr "{size, plural, one {# vídeo} other {# vídeos}}"
+
+#: ui/components/Converter.tsx:1736
+msgid "{size, plural, one {laissé de côté} other {laissés de côté}}"
+msgstr "{size, plural, one {deixado de lado} other {deixados de lado}}"
+
+#: ui/components/Converter.tsx:1739
+msgid "{size, plural, one {laissée de côté} other {laissées de côté}}"
+msgstr "{size, plural, one {deixada de lado} other {deixadas de lado}}"
+
+#: ui/components/Converter.tsx:1738
+msgctxt "videos"
+msgid "{size, plural, one {laissée de côté} other {laissées de côté}}"
+msgstr "{size, plural, one {deixado de lado} other {deixados de lado}}"
+
+#. The part of a video kept, out of its whole length
+#: ui/components/converter/video.ts:261
+msgid "{start} → {end} · sur {total}"
+msgstr "{start} → {end} · de {total}"
+
+#: ui/components/converter/VideoSettings.tsx:208
+msgid "12 images par seconde suffisent pour un mouvement fluide."
+msgstr "12 quadros por segundo bastam para um movimento fluido."
+
+#: ui/components/Converter.tsx:1277
+msgid "À côté des originaux"
+msgstr "Ao lado dos originais"
+
+#: ui/components/Converter.tsx:2462
+msgid "Action sur les pages"
+msgstr "O que fazer com as páginas"
+
+#: ui/components/Converter.tsx:2620
+msgid "Afficher dans le dossier"
+msgstr "Mostrar na pasta"
+
+#: ui/i18n/errors.ts:58
+msgid "Ajoute au moins un fichier."
+msgstr "Adicione pelo menos um arquivo."
+
+#: ui/components/Converter.tsx:2094
+msgid "Ajouter des fichiers"
+msgstr "Adicionar arquivos"
+
+#: ui/components/converter/model.ts:347
+msgid "Alléger le PDF"
+msgstr "Reduzir o PDF"
+
+#: ui/components/Converter.tsx:2416
+msgid "Alléger les photos"
+msgstr "Reduzir as fotos"
+
+#: ui/components/Converter.tsx:1400
+msgid "Annuler"
+msgstr "Desfazer"
+
+#: ui/components/Converter.tsx:1399
+msgid "Annuler ({MOD}Z)"
+msgstr "Desfazer ({MOD}Z)"
+
+#. placeholder {0}: fileName(path)
+#: ui/components/converter/Preview.tsx:249
+#: ui/components/converter/VideoPreview.tsx:196
+msgid "Aperçu de {0}"
+msgstr "Prévia de {0}"
+
+#: ui/components/converter/ExportSettings.tsx:312
+msgid "Aperçu des noms"
+msgstr "Prévia dos nomes"
+
+#: ui/components/Converter.tsx:1370
+msgid "Arrêt…"
+msgstr "Parando…"
+
+#: ui/components/Converter.tsx:1370
+msgid "Arrêter"
+msgstr "Parar"
+
+#: ui/components/Converter.tsx:673
+msgid "Aucun fichier n’a été écrit."
+msgstr "Nenhum arquivo foi gravado."
+
+#. No rotation
+#: ui/components/Converter.tsx:2357
+msgid "Aucune"
+msgstr "Nenhuma"
+
+#: ui/components/converter/model.ts:54
+msgid "Aucune différence visible à l’écran. Le bon choix la plupart du temps."
+msgstr "Nenhuma diferença visível na tela. A melhor escolha na maioria das vezes."
+
+#: ui/i18n/errors.ts:24
+msgid "Aucune image n’a pu être lue dans cette vidéo."
+msgstr "Nenhum quadro pôde ser lido neste vídeo."
+
+#: ui/i18n/errors.ts:28
+msgid "Aucune image PNG, JPEG, WebP, HEIC ou HEIF trouvée."
+msgstr "Nenhuma imagem PNG, JPEG, WebP, HEIC ou HEIF encontrada."
+
+#: ui/i18n/errors.ts:18
+msgid "Aucune vidéo dans ce dossier."
+msgstr "Nenhum vídeo nesta pasta."
+
+#: ui/components/converter/ExportSettings.tsx:111
+msgid "Bon compromis entre taille et netteté."
+msgstr "Bom equilíbrio entre tamanho e nitidez."
+
+#: ui/components/Converter.tsx:2601
+msgid "Ça n’a pas marché"
+msgstr "Não deu certo"
+
+#: ui/components/converter/Preview.tsx:275
+msgid "Calcul…"
+msgstr "Calculando…"
+
+#: ui/i18n/errors.ts:52
+msgid "Ce dossier existe déjà : {path}"
+msgstr "Esta pasta já existe: {path}"
+
+#: ui/i18n/errors.ts:57
+msgid "Ce dossier temporaire est inconnu."
+msgstr "Pasta temporária desconhecida."
+
+#: ui/i18n/errors.ts:19
+msgid "Ce FFmpeg ne sait pas écrire du MP4."
+msgstr "Este FFmpeg não consegue gravar MP4."
+
+#: ui/i18n/errors.ts:20
+msgid "Ce FFmpeg ne sait pas écrire du WebM."
+msgstr "Este FFmpeg não consegue gravar WebM."
+
+#: ui/i18n/errors.ts:21
+msgid "Ce FFmpeg ne sait pas écrire du WebP animé."
+msgstr "Este FFmpeg não consegue gravar WebP animado."
+
+#: ui/components/converter/ExportSettings.tsx:453
+msgid "Ce fichier est déjà plus petit."
+msgstr "Este arquivo já é menor."
+
+#: ui/i18n/errors.ts:22
+#: ui/i18n/errors.ts:23
+msgid "Ce fichier est illisible ou abîmé."
+msgstr "Este arquivo está ilegível ou danificado."
+
+#: ui/i18n/errors.ts:51
+msgid "Ce fichier existe déjà : {path}"
+msgstr "Este arquivo já existe: {path}"
+
+#: ui/i18n/errors.ts:17
+msgid "Ce fichier ne contient pas de vidéo."
+msgstr "Este arquivo não contém vídeo."
+
+#: ui/components/converter/ExportSettings.tsx:450
+msgid "Ce fichier sera réduit s’il est plus grand."
+msgstr "Este arquivo será reduzido se for maior."
+
+#: ui/components/converter/ExportSettings.tsx:452
+msgid "Ce fichier sera réduit."
+msgstr "Este arquivo será reduzido."
+
+#: ui/i18n/errors.ts:36
+msgid "Ce PDF est abîmé : ses pages se citent en boucle."
+msgstr "Este PDF está danificado: suas páginas se referenciam em ciclo."
+
+#: ui/i18n/errors.ts:34
+msgid "Ce PDF est illisible."
+msgstr "Este PDF está ilegível."
+
+#: ui/i18n/errors.ts:35
+msgid "Ce PDF ne contient aucune page."
+msgstr "Este PDF não contém nenhuma página."
+
+#: ui/components/Converter.tsx:2327
+msgid "Ces vidéos n’ont pas de son"
+msgstr "Estes vídeos não têm áudio"
+
+#: ui/components/converter/video.ts:514
+msgid "Ces vidéos n’ont pas de son."
+msgstr "Estes vídeos não têm áudio."
+
+#: ui/components/Converter.tsx:2327
+msgid "Cette vidéo n’a pas de son"
+msgstr "Este vídeo não tem áudio"
+
+#: ui/components/converter/video.ts:514
+#: ui/i18n/errors.ts:16
+msgid "Cette vidéo n’a pas de son."
+msgstr "Este vídeo não tem áudio."
+
+#: ui/components/converter/VideoPreview.tsx:262
+msgid "Cette vidéo ne se lit pas ici. La découpe marche quand même : choisis la partie à garder avec la bande."
+msgstr "Este vídeo não pode ser reproduzido aqui. O corte funciona mesmo assim: escolha a parte a manter com a faixa."
+
+#: ui/components/Converter.tsx:2242
+msgid "Changer"
+msgstr "Alterar"
+
+#: ui/components/converter/VideoSettings.tsx:120
+msgid "Chaque vidéo garde sa définition."
+msgstr "Cada vídeo mantém sua resolução."
+
+#: ui/components/Converter.tsx:516
+#: ui/components/Converter.tsx:1458
+msgid "Choisir des fichiers"
+msgstr "Escolher arquivos"
+
+#: ui/components/Converter.tsx:728
+msgid "Choisir où ranger les fichiers"
+msgstr "Escolha onde salvar os arquivos"
+
+#: ui/components/Converter.tsx:516
+#: ui/components/Converter.tsx:1464
+msgid "Choisir un dossier"
+msgstr "Escolher uma pasta"
+
+#: ui/components/Converter.tsx:1278
+msgid "Choisir un dossier…"
+msgstr "Escolher uma pasta…"
+
+#: ui/components/Converter.tsx:872
+msgid "Choisis au moins un format"
+msgstr "Escolha pelo menos um formato"
+
+#: ui/i18n/errors.ts:56
+msgid "Choisis ce que tu veux faire de ce PDF."
+msgstr "Escolha o que fazer com este PDF."
+
+#: ui/i18n/errors.ts:53
+msgid "Choisis un autre emplacement que celui de l’original."
+msgstr "Escolha um local diferente do original."
+
+#: ui/i18n/errors.ts:54
+msgid "Choisis une destination."
+msgstr "Escolha um destino."
+
+#: ui/components/converter/model.ts:331
+msgid "Choisis une image, un PDF ou un dossier."
+msgstr "Escolha uma imagem, um PDF ou uma pasta."
+
+#: ui/components/Converter.tsx:498
+msgid "Choisis une image, un PDF, une vidéo ou un dossier."
+msgstr "Escolha uma imagem, um PDF, um vídeo ou uma pasta."
+
+#: ui/i18n/errors.ts:40
+msgid "Choisis une rotation de 0, 90, 180 ou 270 degrés."
+msgstr "Escolha uma rotação de 0, 90, 180 ou 270 graus."
+
+#: ui/components/converter/video.ts:511
+msgid "Choisis une vidéo."
+msgstr "Escolha um vídeo."
+
+#. Frames per second: the same as the source video
+#: ui/components/converter/video.ts:152
+msgid "Comme l’original"
+msgstr "Igual ao original"
+
+#: ui/components/converter/ConvertMenu.tsx:59
+msgid "comme le groupe"
+msgstr "como o grupo"
+
+#: ui/components/converter/ConvertMenu.tsx:69
+msgid "Comme le groupe"
+msgstr "Como o grupo"
+
+#: ui/components/converter/video.ts:108
+msgid "Comme un GIF, bien plus léger"
+msgstr "Como um GIF, muito mais leve"
+
+#: ui/components/Converter.tsx:2148
+msgid "Compatible avec tous les logiciels"
+msgstr "Compatível com todos os programas"
+
+#: ui/components/Converter.tsx:2427
+#: ui/components/Converter.tsx:2429
+msgid "Compression"
+msgstr "Compressão"
+
+#: ui/components/Converter.tsx:1340
+msgid "Conversion arrêtée"
+msgstr "Conversão interrompida"
+
+#: ui/components/Converter.tsx:1359
+msgid "Conversion en cours"
+msgstr "Convertendo"
+
+#: ui/components/Converter.tsx:1382
+msgid "Conversion…"
+msgstr "Convertendo…"
+
+#: ui/components/converter/ConvertMenu.tsx:56
+msgid "Convertir en"
+msgstr "Converter em"
+
+#: ui/components/converter/model.ts:345
+msgid "Convertir en {label}"
+msgstr "Converter em {label}"
+
+#: ui/components/converter/ExportSettings.tsx:472
+msgid "Côté le plus long"
+msgstr "Lado mais longo"
+
+#: ui/components/converter/model.ts:346
+msgid "Créer le PDF"
+msgstr "Criar o PDF"
+
+#. Followed by a folder: In Pictures
+#: ui/components/Converter.tsx:2609
+msgid "Dans"
+msgstr "Em"
+
+#. placeholder {0}: fileName(sideFolder)
+#: ui/components/Converter.tsx:1277
+msgid "Dans {0}"
+msgstr "Em {0}"
+
+#: ui/components/Converter.tsx:2367
+msgid "Dans l’ordre où tu les écris."
+msgstr "Na ordem em que você as escrever."
+
+#: ui/components/Converter.tsx:1097
+#: ui/components/Converter.tsx:1109
+msgid "Dans la liste, sans conversion"
+msgstr "Na lista, sem conversão"
+
+#: ui/components/converter/VideoSettings.tsx:139
+msgid "Définition"
+msgstr "Resolução"
+
+#: ui/components/converter/video.ts:527
+#: ui/components/converter/VideoSettings.tsx:58
+msgid "définition d’origine"
+msgstr "resolução original"
+
+#: ui/components/Converter.tsx:1983
+msgid "déjà compressée"
+msgstr "já comprimido"
+
+#: ui/components/Converter.tsx:1922
+msgid "Déjà compressée : gardée telle quelle"
+msgstr "Já comprimido: mantido como está"
+
+#: ui/components/Converter.tsx:1408
+msgid "Dépose pour ajouter"
+msgstr "Solte para adicionar"
+
+#: ui/components/Converter.tsx:1451
+msgid "Dépose tes fichiers"
+msgstr "Solte seus arquivos"
+
+#. placeholder {0}: fileName(input.path)
+#: ui/components/Converter.tsx:1887
+msgid "Descendre {0}"
+msgstr "Mover {0} para baixo"
+
+#. Settings tab
+#: ui/components/converter/ExportSettings.tsx:51
+msgid "Dimensions"
+msgstr "Dimensões"
+
+#. A folder
+#: ui/kit/file-kinds.ts:37
+msgid "Dossier"
+msgstr "Pasta"
+
+#: ui/components/Converter.tsx:1352
+msgid "Durée"
+msgstr "Duração"
+
+#: ui/kit/StatusIcon.tsx:39
+msgid "Échec"
+msgstr "Falhou"
+
+#. placeholder {0}: reasons[0]
+#: ui/components/Converter.tsx:1872
+#: ui/components/Converter.tsx:2001
+msgid "Échec : {0}"
+msgstr "Falhou: {0}"
+
+#: ui/i18n/errors.ts:47
+msgid "Écris des numéros de page, par exemple 2, 5-7."
+msgstr "Digite números de página, por exemplo 2, 5-7."
+
+#: ui/i18n/errors.ts:46
+msgid "Écris les plages dans l’ordre croissant, par exemple 2-5."
+msgstr "Escreva os intervalos em ordem crescente, por exemplo 2-5."
+
+#: ui/components/Converter.tsx:2647
+msgid "Effacer et recommencer"
+msgstr "Apagar e recomeçar"
+
+#: ui/components/converter/ExportSettings.tsx:411
+msgid "Effort"
+msgstr "Esforço"
+
+#: ui/components/converter/ExportSettings.tsx:63
+msgid "effort {effort}"
+msgstr "esforço {effort}"
+
+#: ui/components/converter/ExportSettings.tsx:410
+msgid "Effort d’encodage"
+msgstr "Esforço de codificação"
+
+#: ui/components/converter/VideoSettings.tsx:238
+msgid "Égaliser le volume"
+msgstr "Equalizar o volume"
+
+#: ui/components/Converter.tsx:1982
+msgid "Elle ne gagnerait rien : l’original est gardé tel quel."
+msgstr "Não ganharia nada: o original é mantido como está."
+
+#: ui/components/Converter.tsx:2006
+#: ui/kit/StatusIcon.tsx:36
+msgid "En attente"
+msgstr "Aguardando"
+
+#: ui/kit/Spinner.tsx:40
+#: ui/kit/StatusIcon.tsx:37
+msgid "En cours"
+msgstr "Em andamento"
+
+#: ui/components/Converter.tsx:853
+#: ui/components/Converter.tsx:860
+msgid "En cours…"
+msgstr "Em andamento…"
+
+#: ui/components/converter/Preview.tsx:328
+#: ui/components/converter/Preview.tsx:332
+msgid "Encodage de l’aperçu"
+msgstr "Codificando a prévia"
+
+#: ui/components/converter/model.ts:348
+msgid "Enregistrer le PDF"
+msgstr "Salvar o PDF"
+
+#: ui/components/Converter.tsx:720
+msgid "Enregistrer le résultat"
+msgstr "Salvar o resultado"
+
+#: ui/components/Converter.tsx:1278
+msgid "Enregistrer sous…"
+msgstr "Salvar como…"
+
+#. PDF compression level
+#. Quality preset
+#. Quality preset
+#. Quality preset
+#: ui/components/converter/export.ts:61
+#: ui/components/converter/model.ts:49
+#: ui/components/converter/model.ts:78
+#: ui/components/converter/video.ts:124
+msgid "Équilibrée"
+msgstr "Equilibrada"
+
+#: ui/components/Converter.tsx:2059
+msgid "Estimé"
+msgstr "Estimado"
+
+#: ui/components/Converter.tsx:2061
+msgid "État"
+msgstr "Status"
+
+#: ui/components/Converter.tsx:2439
+msgid "Ex. 2"
+msgstr "Ex. 2"
+
+#: ui/components/Converter.tsx:2369
+msgid "Ex. 2, 5-7"
+msgstr "Ex. 2, 5-7"
+
+#: ui/components/Converter.tsx:2273
+msgid "Exporter en"
+msgstr "Exportar em"
+
+#: ui/components/Converter.tsx:2273
+msgid "Exporter le lot en"
+msgstr "Exportar o lote em"
+
+#: ui/components/converter/model.ts:352
+msgid "Exporter les pages en {label}"
+msgstr "Exportar as páginas em {label}"
+
+#. PDF pages: keep only some pages
+#: ui/components/Converter.tsx:2351
+msgid "Extraire"
+msgstr "Extrair"
+
+#: ui/components/Converter.tsx:1292
+msgid "FFmpeg est introuvable"
+msgstr "FFmpeg não encontrado"
+
+#: ui/components/converter/video.ts:512
+msgid "FFmpeg est introuvable : les vidéos en ont besoin."
+msgstr "FFmpeg não encontrado: os vídeos precisam dele."
+
+#: ui/i18n/errors.ts:15
+msgid "FFmpeg est introuvable sur cet ordinateur."
+msgstr "O FFmpeg não foi encontrado neste computador."
+
+#. A file of another kind
+#. Settings tab: output file names and metadata
+#. Settings tab: output file names and metadata
+#: ui/components/converter/ExportSettings.tsx:52
+#: ui/components/converter/VideoSettings.tsx:42
+#: ui/kit/file-kinds.ts:46
+msgid "Fichier"
+msgstr "Arquivo"
+
+#: ui/components/converter/VideoPreview.tsx:251
+msgid "Fichier créé"
+msgstr "Arquivo criado"
+
+#: ui/components/converter/Preview.tsx:351
+msgid "Fichiers"
+msgstr "Arquivos"
+
+#: ui/components/Converter.tsx:891
+msgid "Fichiers en"
+msgstr "Arquivos em"
+
+#: ui/components/converter/ExportSettings.tsx:110
+msgid "Fichiers les plus petits."
+msgstr "Os menores arquivos."
+
+#. PDF compression level
+#: ui/components/converter/model.ts:84
+msgid "Forte"
+msgstr "Forte"
+
+#: ui/i18n/errors.ts:39
+msgid "Garde au moins une page."
+msgstr "Mantenha pelo menos uma página."
+
+#: ui/components/converter/video.ts:111
+msgid "Garde la piste son en M4A"
+msgstr "Mantém a faixa de áudio em M4A"
+
+#: ui/components/converter/VideoPreview.tsx:210
+msgid "gardée telle quelle"
+msgstr "mantido como está"
+
+#. Sound track: keep it as it is
+#: ui/components/converter/video.ts:176
+msgid "Garder"
+msgstr "Manter"
+
+#: ui/components/converter/VideoPreview.tsx:316
+msgid "Garder {SHORT_GIF} s"
+msgstr "Manter {SHORT_GIF} s"
+
+#. Image metadata
+#: ui/components/converter/export.ts:95
+msgid "Garder date et orientation"
+msgstr "Manter data e orientação"
+
+#: ui/components/converter/VideoSettings.tsx:269
+msgid "Garder la date de tournage"
+msgstr "Manter a data de gravação"
+
+#: ui/components/Converter.tsx:2650
+msgid "Garder les fichiers"
+msgstr "Manter os arquivos"
+
+#: ui/components/Converter.tsx:2130
+msgid "Garder, retirer, tourner ou séparer des pages"
+msgstr "Manter, remover, girar ou separar páginas"
+
+#: ui/components/converter/video.ts:84
+msgid "GIF animé"
+msgstr "GIF animado"
+
+#. When the output file already exists
+#: ui/components/converter/export.ts:110
+msgid "Ignorer"
+msgstr "Ignorar"
+
+#. Settings tab
+#: ui/components/converter/ExportSettings.tsx:50
+msgid "Image"
+msgstr "Imagem"
+
+#: ui/components/Converter.tsx:888
+#: ui/components/Converter.tsx:1072
+msgid "Image en"
+msgstr "Imagem em"
+
+#: ui/components/Converter.tsx:2184
+msgid "Image en {label}"
+msgstr "Imagem em {label}"
+
+#. placeholder {0}: FORMAT_LABEL[choice]
+#: ui/components/Converter.tsx:2138
+msgid "Images {0}"
+msgstr "Imagens {0}"
+
+#: ui/components/Converter.tsx:887
+#: ui/components/Converter.tsx:1072
+msgid "Images en"
+msgstr "Imagens em"
+
+#: ui/components/Converter.tsx:2184
+msgid "Images en {label}"
+msgstr "Imagens em {label}"
+
+#: ui/components/converter/VideoSettings.tsx:154
+#: ui/components/converter/VideoSettings.tsx:156
+#: ui/components/converter/VideoSettings.tsx:198
+#: ui/components/converter/VideoSettings.tsx:200
+msgid "Images par seconde"
+msgstr "Quadros por segundo"
+
+#: ui/components/Converter.tsx:519
+msgid "Images, PDF et vidéos"
+msgstr "Imagens, PDFs e vídeos"
+
+#: ui/i18n/errors.ts:37
+msgid "Impossible d’afficher cette page."
+msgstr "Não foi possível exibir esta página."
+
+#: ui/i18n/errors.ts:30
+msgid "Impossible d’écrire cette image en WebP."
+msgstr "Não foi possível gravar esta imagem em WebP."
+
+#: ui/i18n/errors.ts:29
+msgid "Impossible de lire cette photo HEIC ou HEIF."
+msgstr "Não foi possível ler esta foto HEIC ou HEIF."
+
+#: ui/components/converter/model.ts:334
+#: ui/i18n/errors.ts:38
+msgid "Indique les pages à retirer."
+msgstr "Indique as páginas a remover."
+
+#: ui/components/Converter.tsx:1361
+msgid "La conversion n’a pas abouti"
+msgstr "A conversão não foi concluída"
+
+#: ui/i18n/errors.ts:45
+msgid "La page {page} est indiquée deux fois."
+msgstr "A página {page} aparece duas vezes."
+
+#: ui/i18n/errors.ts:43
+msgid "La page {page} n’existe pas : ce PDF va de 1 à {total}."
+msgstr "A página {page} não existe: este PDF vai de 1 a {total}."
+
+#: ui/components/Converter.tsx:2597
+msgid "La raison est indiquée sur sa ligne. Les autres fichiers sont bien enregistrés."
+msgstr "O motivo aparece na linha dele. Os outros arquivos foram salvos."
+
+#: ui/components/converter/VideoSettings.tsx:122
+msgid "La vidéo est déjà plus petite : elle garde sa taille."
+msgstr "O vídeo já é menor: ele mantém seu tamanho."
+
+#: ui/components/converter/VideoSettings.tsx:120
+msgid "La vidéo garde sa définition."
+msgstr "O vídeo mantém sua resolução."
+
+#: ui/components/converter/VideoSettings.tsx:231
+msgid "La vidéo sera muette. Pratique pour un fond d’écran ou une boucle."
+msgstr "O vídeo ficará mudo. Prático para um plano de fundo ou um loop."
+
+#: ui/components/converter/VideoSettings.tsx:122
+msgid "La vidéo sera réduite."
+msgstr "O vídeo será reduzido."
+
+#: ui/components/Converter.tsx:1451
+msgid "Lâche pour ajouter"
+msgstr "Solte para adicionar"
+
+#: ui/components/Converter.tsx:2171
+msgid "Laisser de côté"
+msgstr "Deixar de lado"
+
+#: ui/components/Converter.tsx:1485
+msgid "Langue"
+msgstr "Idioma"
+
+#: ui/components/Converter.tsx:1502
+msgid "Langue du système"
+msgstr "Idioma do sistema"
+
+#: ui/components/Converter.tsx:2121
+msgid "Le même document, en plus léger"
+msgstr "O mesmo documento, mais leve"
+
+#: ui/components/Converter.tsx:2589
+msgid "Le PDF a été allégé autant que possible sans rendre les pages illisibles."
+msgstr "O PDF foi reduzido o máximo possível sem deixar as páginas ilegíveis."
+
+#: ui/components/converter/video.ts:102
+msgid "Le plus léger pour un site web, plus lent à créer"
+msgstr "O mais leve para um site, mais lento de criar"
+
+#: ui/components/Converter.tsx:2147
+msgid "Le plus léger, s’ouvre partout"
+msgstr "O mais leve, abre em qualquer lugar"
+
+#: ui/components/converter/VideoSettings.tsx:232
+msgid "Le son est gardé tel qu’on l’entend."
+msgstr "O áudio é mantido como está."
+
+#: ui/components/converter/VideoSettings.tsx:229
+msgid "Le son passe à 96 kb/s. Sur un téléphone, personne ne fait la différence."
+msgstr "O áudio passa para 96 kb/s. No celular, ninguém percebe a diferença."
+
+#: ui/components/converter/VideoPreview.tsx:287
+msgid "Lecture"
+msgstr "Reproduzir"
+
+#: ui/components/converter/VideoPreview.tsx:288
+msgid "Lecture (espace)"
+msgstr "Reproduzir (espaço)"
+
+#. PDF compression level
+#. Quality preset
+#. Quality preset
+#. Quality preset
+#: ui/components/converter/export.ts:55
+#: ui/components/converter/model.ts:39
+#: ui/components/converter/model.ts:72
+#: ui/components/converter/video.ts:118
+msgid "Légère"
+msgstr "Leve"
+
+#: ui/components/converter/VideoSettings.tsx:127
+msgid "Les autres gardent leur taille."
+msgstr "Os outros mantêm seu tamanho."
+
+#: ui/components/Converter.tsx:2369
+msgid "Les autres pages restent."
+msgstr "As outras páginas continuam."
+
+#: ui/components/Converter.tsx:2644
+msgid "Les fichiers convertis seront effacés. Les originaux ne bougent pas."
+msgstr "Os arquivos convertidos serão apagados. Os originais não mudam."
+
+#: ui/components/converter/VideoSettings.tsx:270
+msgid "Les galeries photo rangent la vidéo au bon jour."
+msgstr "As galerias de fotos colocam o vídeo no dia certo."
+
+#: ui/components/converter/ExportSettings.tsx:446
+msgid "Les images gardent leur taille d’origine."
+msgstr "As imagens mantêm seu tamanho original."
+
+#: ui/components/converter/ExportSettings.tsx:460
+msgid "Les images plus grandes seront réduites."
+msgstr "Imagens maiores serão reduzidas."
+
+#. placeholder {0}: FORMAT_LABEL[imageFormat]
+#: ui/components/Converter.tsx:1178
+msgid "Les images sortent en {0}"
+msgstr "As imagens saem em {0}"
+
+#: ui/i18n/errors.ts:33
+msgid "Les PDF protégés par un mot de passe ne sont pas pris en charge."
+msgstr "PDFs protegidos por senha não são compatíveis."
+
+#: ui/i18n/errors.ts:25
+msgid "Les photos HEIC et HEIF sont lues par FFmpeg, introuvable sur cet ordinateur."
+msgstr "As fotos HEIC e HEIF são lidas pelo FFmpeg, que não foi encontrado neste computador."
+
+#: ui/components/Converter.tsx:1293
+msgid "Les vidéos en ont besoin. Installe FFmpeg sur cet ordinateur, puis relance l’app."
+msgstr "Os vídeos precisam dele. Instale o FFmpeg neste computador e reabra o app."
+
+#: ui/components/converter/VideoSettings.tsx:121
+msgid "Les vidéos plus grandes seront réduites."
+msgstr "Vídeos maiores serão reduzidos."
+
+#. placeholder {0}: VIDEO_LABEL[video.choice]
+#: ui/components/Converter.tsx:1152
+msgid "Les vidéos sortent en {0}"
+msgstr "Os vídeos saem em {0}"
+
+#. Quality preset
+#. Quality preset
+#. Quality preset
+#: ui/components/converter/export.ts:67
+#: ui/components/converter/model.ts:59
+#: ui/components/converter/video.ts:130
+msgid "Maximale"
+msgstr "Máxima"
+
+#: ui/components/converter/video.ts:99
+msgid "Même format, bien plus léger"
+msgstr "Mesmo formato, muito mais leve"
+
+#: ui/components/converter/ExportSettings.tsx:552
+#: ui/components/converter/ExportSettings.tsx:554
+msgid "Métadonnées"
+msgstr "Metadados"
+
+#: ui/components/converter/Preview.tsx:332
+msgid "Mise à jour de l’aperçu"
+msgstr "Atualizando a prévia"
+
+#. Megabytes, after a number
+#: ui/components/Converter.tsx:2440
+msgid "Mo"
+msgstr "MB"
+
+#: ui/components/Converter.tsx:1355
+msgid "mode rapide"
+msgstr "modo rápido"
+
+#: ui/components/Converter.tsx:1330
+msgid "Mode rapide"
+msgstr "Modo rápido"
+
+#: ui/components/converter/ExportSettings.tsx:218
+msgid "Modifié"
+msgstr "Alterado"
+
+#. placeholder {0}: fileName(input.path)
+#: ui/components/Converter.tsx:1880
+msgid "Monter {0}"
+msgstr "Mover {0} para cima"
+
+#: ui/components/Converter.tsx:2057
+msgid "Nom"
+msgstr "Nome"
+
+#: ui/components/converter/ExportSettings.tsx:303
+msgid "Nom des fichiers"
+msgstr "Nome dos arquivos"
+
+#: ui/components/Converter.tsx:2623
+#: ui/components/Converter.tsx:2657
+msgid "Nouvelle conversion"
+msgstr "Nova conversão"
+
+#: ui/components/converter/ExportSettings.tsx:166
+msgid "Options avancées"
+msgstr "Opções avançadas"
+
+#: ui/components/Converter.tsx:2129
+#: ui/components/Converter.tsx:2178
+msgid "Organiser les pages"
+msgstr "Organizar as páginas"
+
+#. Image size: the one it already has
+#. Image size: the one it already has
+#. The image before conversion
+#: ui/components/converter/export.ts:76
+#: ui/components/converter/ExportSettings.tsx:496
+#: ui/components/converter/Preview.tsx:341
+msgid "Original"
+msgstr "Original"
+
+#. Video definition: the one the video already has
+#: ui/components/converter/video.ts:139
+msgid "Originale"
+msgstr "Original"
+
+#: ui/components/Converter.tsx:2096
+msgid "ou glisse-les ici"
+msgstr "ou arraste-os para cá"
+
+#: ui/components/Converter.tsx:1816
+msgid "Ouvrir l’aperçu"
+msgstr "Abrir a prévia"
+
+#: ui/components/Converter.tsx:1940
+msgid "Ouvrir pour lire et couper"
+msgstr "Abrir para reproduzir e cortar"
+
+#: ui/components/Converter.tsx:2056
+msgid "Page"
+msgstr "Página"
+
+#: ui/components/Converter.tsx:2454
+msgid "Pages"
+msgstr "Páginas"
+
+#: ui/components/Converter.tsx:2365
+msgid "Pages à garder"
+msgstr "Páginas a manter"
+
+#: ui/components/Converter.tsx:2369
+msgid "Pages à retirer"
+msgstr "Páginas a remover"
+
+#: ui/components/Converter.tsx:2371
+msgid "Pages à séparer"
+msgstr "Páginas a separar"
+
+#: ui/components/Converter.tsx:2480
+msgid "Pages à tourner"
+msgstr "Páginas a girar"
+
+#: ui/components/converter/model.ts:407
+msgid "Pages exportées en {label}"
+msgstr "Páginas exportadas em {label}"
+
+#. placeholder {0}: clockLabel(range.start)
+#. placeholder {1}: clockLabel(range.end)
+#: ui/components/converter/VideoPreview.tsx:339
+msgid "Partie gardée : {0} à {1}"
+msgstr "Parte mantida: {0} a {1}"
+
+#: ui/components/converter/VideoPreview.tsx:287
+msgid "Pause"
+msgstr "Pausar"
+
+#: ui/components/converter/VideoPreview.tsx:288
+msgid "Pause (espace)"
+msgstr "Pausar (espaço)"
+
+#: ui/components/Converter.tsx:2120
+#: ui/components/Converter.tsx:2177
+#: ui/components/converter/model.ts:399
+msgid "PDF allégé"
+msgstr "PDF reduzido"
+
+#: ui/components/Converter.tsx:1453
+msgid "Photos, PDF ou vidéos. Le format se choisit ensuite, selon ce que tu as déposé."
+msgstr "Fotos, PDFs ou vídeos. O formato é escolhido depois, de acordo com o que você soltou."
+
+#: ui/components/converter/VideoSettings.tsx:220
+#: ui/components/converter/VideoSettings.tsx:222
+msgid "Piste son"
+msgstr "Faixa de áudio"
+
+#: ui/components/converter/ExportSettings.tsx:421
+msgid "Pixels identiques. Bien pour du texte net."
+msgstr "Pixels idênticos. Bom para texto nítido."
+
+#. Sound track: make it lighter
+#: ui/components/converter/video.ts:182
+msgid "Plus léger"
+msgstr "Mais leve"
+
+#: ui/components/converter/ExportSettings.tsx:414
+msgid "Plus petit, plus lent"
+msgstr "Menor, mais lento"
+
+#: ui/components/converter/model.ts:44
+msgid "Pour envoyer par message. De petits défauts se voient en zoomant."
+msgstr "Para enviar por mensagem. Pequenos defeitos aparecem ao dar zoom."
+
+#: ui/components/converter/model.ts:64
+msgid "Pour imprimer ou retoucher ensuite."
+msgstr "Para imprimir ou editar depois."
+
+#: ui/components/converter/ExportSettings.tsx:112
+msgid "Presque aucune perte visible."
+msgstr "Quase nenhuma perda visível."
+
+#: ui/components/Converter.tsx:2402
+#: ui/components/Converter.tsx:2404
+#: ui/components/converter/ExportSettings.tsx:129
+#: ui/components/converter/ExportSettings.tsx:398
+#: ui/components/converter/ExportSettings.tsx:400
+#: ui/components/converter/VideoSettings.tsx:134
+#: ui/components/converter/VideoSettings.tsx:135
+msgid "Qualité"
+msgstr "Qualidade"
+
+#: ui/components/Converter.tsx:2217
+#: ui/components/converter/ExportSettings.tsx:62
+#: ui/components/converter/VideoSettings.tsx:53
+msgid "qualité {quality}"
+msgstr "qualidade {quality}"
+
+#: ui/components/Converter.tsx:1081
+msgid "Qualité, dimensions et nom suivent les réglages des autres images."
+msgstr "Qualidade, dimensões e nome seguem as configurações das outras imagens."
+
+#: ui/components/Converter.tsx:890
+#: ui/components/Converter.tsx:2273
+msgid "Que faire de ce PDF ?"
+msgstr "O que fazer com este PDF?"
+
+#: ui/components/Converter.tsx:2315
+msgid "Que faire de ces vidéos ?"
+msgstr "O que fazer com estes vídeos?"
+
+#: ui/components/Converter.tsx:2315
+msgid "Que faire de cette vidéo ?"
+msgstr "O que fazer com este vídeo?"
+
+#: ui/components/converter/ExportSettings.tsx:413
+msgid "Rapide"
+msgstr "Rápido"
+
+#: ui/components/Converter.tsx:2417
+msgid "Recompresse les images placées dans le PDF."
+msgstr "Recomprime as imagens colocadas no PDF."
+
+#: ui/components/converter/ExportSettings.tsx:145
+msgid "Réglage personnalisé"
+msgstr "Ajuste personalizado"
+
+#: ui/components/Converter.tsx:1262
+#: ui/components/Converter.tsx:1759
+msgid "Réglages"
+msgstr "Configurações"
+
+#: ui/components/converter/ExportSettings.tsx:80
+msgid "Réglages d’export"
+msgstr "Configurações de exportação"
+
+#: ui/components/converter/VideoSettings.tsx:77
+msgid "Réglages des vidéos"
+msgstr "Configurações dos vídeos"
+
+#. When the output file already exists
+#: ui/components/converter/export.ts:107
+msgid "Remplacer"
+msgstr "Substituir"
+
+#. When the output file already exists
+#: ui/components/converter/export.ts:104
+msgid "Renommer"
+msgstr "Renomear"
+
+#: ui/components/Converter.tsx:2172
+msgid "Reste dans la liste, sans conversion"
+msgstr "Fica na lista, sem conversão"
+
+#: ui/components/Converter.tsx:2172
+msgid "Restent dans la liste, sans conversion"
+msgstr "Ficam na lista, sem conversão"
+
+#: ui/components/Converter.tsx:2059
+msgid "Résultat"
+msgstr "Resultado"
+
+#. Sound track: remove it
+#: ui/components/converter/video.ts:188
+msgid "Retirer"
+msgstr "Remover"
+
+#. placeholder {0}: fileName(input.path)
+#: ui/components/Converter.tsx:1784
+msgid "Retirer {0}"
+msgstr "Remover {0}"
+
+#: ui/components/Converter.tsx:2045
+msgid "Retirer tous les fichiers de la liste ({MOD}⌫)"
+msgstr "Remover todos os arquivos da lista ({MOD}⌫)"
+
+#: ui/components/Converter.tsx:2476
+#: ui/components/Converter.tsx:2477
+msgid "Rotation"
+msgstr "Rotação"
+
+#: ui/components/converter/model.ts:337
+msgid "Saisis une taille cible d’au moins {minimum} Mo."
+msgstr "Digite um tamanho-alvo de pelo menos {minimum} MB."
+
+#: ui/components/Converter.tsx:2216
+#: ui/components/converter/ExportSettings.tsx:62
+msgid "sans perte"
+msgstr "sem perdas"
+
+#: ui/components/converter/ExportSettings.tsx:420
+msgid "Sans perte"
+msgstr "Sem perdas"
+
+#: ui/components/Converter.tsx:2149
+msgid "Sans perte, plus lourd que tes photos"
+msgstr "Sem perdas, mais pesado que suas fotos"
+
+#: ui/components/Converter.tsx:1916
+#: ui/components/converter/VideoSettings.tsx:63
+msgid "sans son"
+msgstr "sem áudio"
+
+#: ui/components/converter/video.ts:105
+msgid "Sans son, lourd au-delà de 10 secondes"
+msgstr "Sem áudio, pesado após 10 segundos"
+
+#: ui/components/converter/video.ts:96
+msgid "Se lit partout, téléphone comme ordinateur"
+msgstr "Reproduz em qualquer lugar, no celular ou no computador"
+
+#: ui/components/Converter.tsx:2152
+msgid "Sélectionne les fichiers un par un pour créer un PDF"
+msgstr "Selecione os arquivos um a um para criar um PDF"
+
+#: ui/components/converter/model.ts:332
+#: ui/i18n/errors.ts:48
+msgid "Sélectionne les fichiers un par un pour créer un PDF."
+msgstr "Selecione os arquivos um a um para criar um PDF."
+
+#: ui/i18n/errors.ts:55
+msgid "Sélectionne un seul PDF."
+msgstr "Selecione um único PDF."
+
+#: ui/components/converter/Preview.tsx:288
+msgid "Séparation avant / après"
+msgstr "Divisor antes / depois"
+
+#. PDF pages: one PDF per page
+#: ui/components/Converter.tsx:2353
+msgid "Séparer"
+msgstr "Separar"
+
+#: ui/components/converter/model.ts:348
+msgid "Séparer les pages"
+msgstr "Separar as páginas"
+
+#: ui/components/converter/ExportSettings.tsx:539
+#: ui/components/converter/ExportSettings.tsx:541
+#: ui/components/converter/VideoSettings.tsx:274
+#: ui/components/converter/VideoSettings.tsx:276
+msgid "Si le fichier existe déjà"
+msgstr "Se o arquivo já existir"
+
+#. A sound file
+#. Settings tab: the sound track
+#: ui/components/converter/VideoSettings.tsx:40
+#: ui/kit/file-kinds.ts:68
+msgid "Son"
+msgstr "Áudio"
+
+#: ui/components/Converter.tsx:2206
+msgid "Son de la vidéo"
+msgstr "Áudio do vídeo"
+
+#: ui/components/Converter.tsx:2206
+msgid "Son des vidéos"
+msgstr "Áudio dos vídeos"
+
+#: ui/components/converter/VideoSettings.tsx:64
+msgid "son plus léger"
+msgstr "áudio mais leve"
+
+#: ui/components/converter/video.ts:90
+msgid "Son seul"
+msgstr "Só áudio"
+
+#. PDF pages: remove some pages
+#: ui/components/Converter.tsx:2352
+msgid "Supprimer"
+msgstr "Excluir"
+
+#: ui/components/Converter.tsx:2058
+#: ui/components/converter/VideoSettings.tsx:184
+msgid "Taille"
+msgstr "Tamanho"
+
+#: ui/components/converter/ExportSettings.tsx:64
+msgid "taille d’origine"
+msgstr "tamanho original"
+
+#: ui/components/Converter.tsx:2436
+msgid "Taille maximale (facultatif)"
+msgstr "Tamanho máximo (opcional)"
+
+#: ui/components/Converter.tsx:2588
+msgid "Taille maximale non atteinte"
+msgstr "Tamanho máximo não atingido"
+
+#: ui/components/converter/ExportSettings.tsx:494
+msgid "Taille précise"
+msgstr "Tamanho exato"
+
+#: ui/components/Converter.tsx:2655
+msgid "Tant qu’ils ne sont pas rangés, les fichiers attendent dans l’app."
+msgstr "Enquanto não forem salvos, os arquivos esperam no app."
+
+#: ui/kit/StatusIcon.tsx:38
+msgid "Terminé"
+msgstr "Concluído"
+
+#: ui/components/Converter.tsx:1348
+msgid "Total estimé"
+msgstr "Total estimado"
+
+#: ui/components/Converter.tsx:1348
+msgid "Total mesuré"
+msgstr "Total medido"
+
+#: ui/components/converter/Preview.tsx:253
+#: ui/components/converter/VideoPreview.tsx:200
+msgid "Tous les fichiers"
+msgstr "Todos os arquivos"
+
+#: ui/components/Converter.tsx:2154
+msgid "Tous les fichiers réunis dans un seul PDF"
+msgstr "Todos os arquivos reunidos em um único PDF"
+
+#: ui/components/Converter.tsx:2049
+msgid "Tout effacer"
+msgstr "Limpar tudo"
+
+#. Image metadata
+#: ui/components/converter/export.ts:98
+#: ui/components/converter/VideoPreview.tsx:319
+#: ui/components/converter/VideoPreview.tsx:332
+msgid "Tout garder"
+msgstr "Manter tudo"
+
+#: ui/components/Converter.tsx:1474
+msgid "Tout reste sur ton ordinateur. Rien n’est envoyé en ligne."
+msgstr "Tudo fica no seu computador. Nada é enviado para a internet."
+
+#. Image metadata
+#: ui/components/converter/export.ts:92
+msgid "Tout retirer"
+msgstr "Remover tudo"
+
+#: ui/components/converter/ExportSettings.tsx:462
+msgid "Toutes les images sont déjà plus petites : elles gardent leur taille."
+msgstr "Todas as imagens já são menores: elas mantêm seu tamanho."
+
+#: ui/components/Converter.tsx:2372
+#: ui/components/Converter.tsx:2483
+msgid "Toutes les pages, ou 1, 3-5"
+msgstr "Todas as páginas, ou 1, 3-5"
+
+#: ui/components/Converter.tsx:2366
+msgid "Toutes les pages, ou 3, 1-2"
+msgstr "Todas as páginas, ou 3, 1-2"
+
+#: ui/components/converter/VideoSettings.tsx:123
+msgid "Toutes les vidéos sont déjà plus petites : elles gardent leur taille."
+msgstr "Todos os vídeos já são menores: eles mantêm seu tamanho."
+
+#: ui/components/Converter.tsx:1300
+msgid "Tu as déposé des images et des vidéos. Choisis un format pour chaque groupe."
+msgstr "Você soltou imagens e vídeos. Escolha um formato para cada grupo."
+
+#: ui/components/converter/VideoSettings.tsx:207
+msgid "Un {name} est fait pour quelques secondes : coupe la vidéo depuis son aperçu pour l’alléger."
+msgstr "Um {name} é feito para poucos segundos: corte o vídeo pela prévia para deixá-lo mais leve."
+
+#: ui/components/converter/VideoSettings.tsx:196
+msgid "Un {name} plus petit pèse bien moins lourd, et se partage partout."
+msgstr "Um {name} menor pesa bem menos e pode ser compartilhado em qualquer lugar."
+
+#. placeholder {0}: clockLabel(keptSeconds)
+#. placeholder {1}: sizeLabel(estimate)
+#: ui/components/converter/VideoPreview.tsx:304
+msgid "Un GIF de {0} pèserait ≈ {1}. Les GIF sont faits pour quelques secondes."
+msgstr "Um GIF de {0} pesaria ≈ {1}. GIFs são feitos para poucos segundos."
+
+#. placeholder {0}: clockLabel(keptSeconds)
+#: ui/components/converter/VideoPreview.tsx:305
+msgid "Un GIF de {0} serait très lourd. Les GIF sont faits pour quelques secondes."
+msgstr "Um GIF de {0} seria muito pesado. GIFs são feitos para poucos segundos."
+
+#: ui/components/Converter.tsx:2373
+msgid "Un PDF par page, dans un dossier."
+msgstr "Um PDF por página, em uma pasta."
+
+#: ui/components/Converter.tsx:2141
+msgid "Une image par page"
+msgstr "Uma imagem por página"
+
+#: ui/components/converter/VideoSettings.tsx:239
+msgid "Utile pour des vidéos filmées à des moments différents."
+msgstr "Útil para vídeos gravados em momentos diferentes."
+
+#: ui/components/Converter.tsx:2443
+msgid "Utile pour un formulaire qui limite la taille des pièces jointes."
+msgstr "Útil para um formulário que limita o tamanho dos anexos."
+
+#: ui/components/Converter.tsx:1331
+msgid "Utilise tous les cœurs et convertit plus de fichiers à la fois."
+msgstr "Usa todos os núcleos e converte mais arquivos ao mesmo tempo."
+
+#. A video in another format (MKV, AVI)
+#. Settings tab
+#: ui/components/converter/VideoSettings.tsx:38
+#: ui/kit/file-kinds.ts:58
+msgid "Vidéo"
+msgstr "Vídeo"
+
+#: ui/components/Converter.tsx:857
+msgid "Vidéo {current} sur {total}…"
+msgstr "Vídeo {current} de {total}…"
+
+#: ui/components/Converter.tsx:2204
+#: ui/components/converter/video.ts:80
+msgid "Vidéo allégée"
+msgstr "Vídeo reduzido"
+
+#: ui/components/Converter.tsx:944
+#: ui/components/Converter.tsx:1057
+msgid "Vidéo en"
+msgstr "Vídeo em"
+
+#: ui/components/Converter.tsx:2208
+msgid "Vidéo en {label}"
+msgstr "Vídeo em {label}"
+
+#: ui/components/converter/VideoPreview.tsx:389
+msgid "Vidéos"
+msgstr "Vídeos"
+
+#: ui/components/Converter.tsx:2204
+msgid "Vidéos allégées"
+msgstr "Vídeos reduzidos"
+
+#: ui/components/Converter.tsx:944
+#: ui/components/Converter.tsx:1057
+msgid "Vidéos en"
+msgstr "Vídeos em"
+
+#: ui/components/Converter.tsx:2208
+msgid "Vidéos en {label}"
+msgstr "Vídeos em {label}"
+
+#. Image size: a small thumbnail, 640 px
+#: ui/components/converter/export.ts:84
+msgid "Vignette"
+msgstr "Miniatura"
+
+#: ui/components/converter/video.ts:87
+msgid "WebP animé"
+msgstr "WebP animado"

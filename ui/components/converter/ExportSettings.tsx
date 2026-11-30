@@ -1,3 +1,4 @@
+import { plural, t } from "@lingui/core/macro";
 import * as stylex from "@stylexjs/stylex";
 import { useId, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Icon, Section, SegmentedControl, Switch, TextField } from "../../kit";
@@ -5,11 +6,12 @@ import { color, font, motion, radius, shadow } from "../../kit/tokens.stylex";
 import {
   COLLISION_LABEL,
   METADATA_LABEL,
-  NAME_TOKENS,
   QUALITY_CHIPS,
   SIZE_CHIPS,
   featuresOf,
   isDefaultSize,
+  nameToken,
+  nameTokens,
   previewNames,
   reducedCount,
   scaleOf,
@@ -45,9 +47,9 @@ export function ExportSettings({
 }: ExportSettingsProps) {
   const features = featuresOf(format);
   const tabs: { value: Tab; label: string }[] = [
-    ...(features.quality ? [{ value: "image" as const, label: "Image" }] : []),
-    { value: "size", label: "Dimensions" },
-    { value: "file", label: "Fichier" },
+    ...(features.quality ? [{ value: "image" as const, label: t({ message: "Image", comment: "Settings tab" }) }] : []),
+    { value: "size", label: t({ message: "Dimensions", comment: "Settings tab" }) },
+    { value: "file", label: t({ message: "Fichier", comment: "Settings tab: output file names and metadata" }) },
   ];
   const [wanted, setWanted] = useState<Tab>("image");
   const tab = tabs.some((item) => item.value === wanted) ? wanted : tabs[0].value;
@@ -55,10 +57,11 @@ export function ExportSettings({
   const image = context.image;
   const setImage = (patch: Partial<ExportImage>) => onImageChange({ ...image, ...patch });
   const lossless = features.lossless && image.lossless;
+  const { quality, effort, maxSide } = image;
   const summary = [
-    lossless ? "sans perte" : features.quality ? `qualité ${image.quality}` : "",
-    features.effort ? `effort ${image.effort}` : "",
-    image.maxSide === 0 ? "taille d'origine" : `${image.maxSide} px`,
+    lossless ? t`sans perte` : features.quality ? t`qualité ${quality}` : "",
+    features.effort ? t`effort ${effort}` : "",
+    maxSide === 0 ? t`taille d’origine` : `${maxSide} px`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -74,7 +77,7 @@ export function ExportSettings({
       ) : null}
       <Advanced summary={summary}>
       <Tabs
-        label="Réglages d'export"
+        label={t`Réglages d’export`}
         prefix="export"
         tabs={tabs}
         value={tab}
@@ -103,7 +106,11 @@ export function ExportSettings({
   );
 }
 
-const PRESET_HINTS = ["Fichiers les plus petits.", "Bon compromis entre taille et netteté.", "Presque aucune perte visible."];
+const PRESET_HINTS = () => [
+  t`Fichiers les plus petits.`,
+  t`Bon compromis entre taille et netteté.`,
+  t`Presque aucune perte visible.`,
+];
 
 /** Three quality presets, like a segmented control; none is pressed when the quality was set by hand. */
 export function Presets({
@@ -119,7 +126,7 @@ export function Presets({
   const index = chips.findIndex((chip) => chip.quality === value);
   return (
     <div {...stylex.props(styles.presets)}>
-      <div role="group" aria-label="Qualité" {...stylex.props(styles.presetTrack)}>
+      <div role="group" aria-label={t`Qualité`} {...stylex.props(styles.presetTrack)}>
         {chips.map((chip) => {
           const pressed = chip.quality === value;
           return (
@@ -135,7 +142,7 @@ export function Presets({
           );
         })}
       </div>
-      <p {...stylex.props(styles.presetHint)}>{index >= 0 ? PRESET_HINTS[index] : "Réglage personnalisé"}</p>
+      <p {...stylex.props(styles.presetHint)}>{index >= 0 ? PRESET_HINTS()[index] : t`Réglage personnalisé`}</p>
     </div>
   );
 }
@@ -156,7 +163,7 @@ export function Advanced({ summary, children }: { summary?: ReactNode; children:
         <span {...stylex.props(styles.chevron, open && styles.chevronOpen)}>
           <Icon name="chevronRight" size={14} />
         </span>
-        <span {...stylex.props(styles.advancedLabel)}>Options avancées</span>
+        <span {...stylex.props(styles.advancedLabel)}>{t`Options avancées`}</span>
         {summary ? <span {...stylex.props(styles.advancedSummary)}>{summary}</span> : null}
       </button>
       <div id={id} {...stylex.props(styles.advancedBody, !open && styles.advancedClosed)}>
@@ -208,7 +215,7 @@ export function Tabs<T extends string>({
           {...stylex.props(styles.tab, value === item.value && styles.tabSelected)}
         >
           {item.label}
-          {dotted?.(item.value) ? <span title="Modifié" {...stylex.props(styles.dot)} /> : null}
+          {dotted?.(item.value) ? <span title={t`Modifié`} {...stylex.props(styles.dot)} /> : null}
         </button>
       ))}
     </div>
@@ -293,16 +300,16 @@ export function NamePattern({
   const addToken = (token: string) => onChange(pattern + (pattern && !pattern.endsWith("-") ? "-" : "") + token);
   return (
     <div {...stylex.props(styles.group)}>
-      <TextField label="Nom des fichiers" value={pattern} placeholder="{nom}" mono onValueChange={onChange} />
+      <TextField label={t`Nom des fichiers`} value={pattern} placeholder={nameToken()} mono onValueChange={onChange} />
       <div {...stylex.props(styles.chips)}>
-        {NAME_TOKENS.map((token) => (
+        {nameTokens().map((token) => (
           <button key={token} type="button" onClick={() => addToken(token)} {...stylex.props(styles.token)}>
             {token}
           </button>
         ))}
       </div>
       {names.length ? (
-        <div aria-label="Aperçu des noms" {...stylex.props(styles.names)}>
+        <div aria-label={t`Aperçu des noms`} {...stylex.props(styles.names)}>
           {names.map((name, index) => {
             const dot = name.lastIndexOf(".");
             return (
@@ -313,9 +320,7 @@ export function NamePattern({
             );
           })}
           {more > 0 ? (
-            <div>
-              + {more} autre{more > 1 ? "s" : ""}
-            </div>
+            <div>{plural(more, { one: "+ # autre", other: "+ # autres" })}</div>
           ) : null}
         </div>
       ) : null}
@@ -390,9 +395,9 @@ function ImageTab({
   return (
     <>
       <div {...stylex.props(styles.group)}>
-        <Label value={lossless ? "—" : image.quality}>Qualité</Label>
+        <Label value={lossless ? "—" : image.quality}>{t`Qualité`}</Label>
         <Range
-          label="Qualité"
+          label={t`Qualité`}
           min={1}
           max={100}
           value={image.quality}
@@ -402,18 +407,18 @@ function ImageTab({
       </div>
       {features.effort ? (
         <div {...stylex.props(styles.group)}>
-          <Label value={`${image.effort} / 6`}>Effort d'encodage</Label>
-          <Range label="Effort" min={0} max={6} value={image.effort} onChange={(effort) => onChange({ effort })} />
+          <Label value={`${image.effort} / 6`}>{t`Effort d’encodage`}</Label>
+          <Range label={t`Effort`} min={0} max={6} value={image.effort} onChange={(effort) => onChange({ effort })} />
           <div {...stylex.props(styles.scale)}>
-            <span>Rapide</span>
-            <span>Plus petit, plus lent</span>
+            <span>{t`Rapide`}</span>
+            <span>{t`Plus petit, plus lent`}</span>
           </div>
         </div>
       ) : null}
       {features.lossless ? (
         <SwitchRow
-          label="Sans perte"
-          description="Pixels identiques. Bien pour du texte net."
+          label={t`Sans perte`}
+          description={t`Pixels identiques. Bien pour du texte net.`}
           checked={image.lossless}
           onCheckedChange={(next) => onChange({ lossless: next })}
         />
@@ -438,29 +443,33 @@ function SizeTab({
   const images = context.images;
 
   let hint: string;
-  if (!image.maxSide) hint = "Les images gardent leur taille d'origine.";
+  if (!image.maxSide) hint = t`Les images gardent leur taille d’origine.`;
   else if (!batch) {
     const info = images[0];
     hint = !info?.width
-      ? "Ce fichier sera réduit s'il est plus grand."
+      ? t`Ce fichier sera réduit s’il est plus grand.`
       : scaleOf(image, info.width, info.height) < 1
-        ? "Ce fichier sera réduit."
-        : "Ce fichier est déjà plus petit.";
+        ? t`Ce fichier sera réduit.`
+        : t`Ce fichier est déjà plus petit.`;
   } else {
     const total = images.length;
     const reduced = reducedCount(image, images);
     const rest = total - reduced;
     hint =
       total === 0
-        ? "Les images plus grandes seront réduites."
-        : `${reduced} fichier${reduced > 1 ? "s" : ""} sur ${total} ser${reduced > 1 ? "ont" : "a"} réduit${reduced > 1 ? "s" : ""}.` +
-          (rest && reduced ? ` Les ${rest} autres sont déjà plus petits.` : rest ? " Ils sont déjà plus petits." : "");
+        ? t`Les images plus grandes seront réduites.`
+        : reduced === 0
+          ? t`Toutes les images sont déjà plus petites : elles gardent leur taille.`
+          : plural(reduced, {
+              one: `# fichier sur ${total} sera réduit.`,
+              other: `# fichiers sur ${total} seront réduits.`,
+            }) + (rest ? " " + plural(rest, { one: "L’autre est déjà plus petit.", other: "Les # autres sont déjà plus petits." }) : "");
   }
 
   return (
     <>
       <div {...stylex.props(styles.group)}>
-        <Label>Côté le plus long</Label>
+        <Label>{t`Côté le plus long`}</Label>
         <div {...stylex.props(styles.chips)}>
           {SIZE_CHIPS.map((chip) => (
             <Chip
@@ -482,9 +491,9 @@ function SizeTab({
         </div>
       </div>
       <TextField
-        label="Taille précise"
+        label={t`Taille précise`}
         value={shown}
-        placeholder="Original"
+        placeholder={t({ message: "Original", comment: "Image size: the one it already has" })}
         inputMode="numeric"
         mono
         suffix="px"
@@ -527,9 +536,9 @@ function FileTab({
             names={names}
             more={more}
           />
-          <Section label="Si le fichier existe déjà">
+          <Section label={t`Si le fichier existe déjà`}>
             <SegmentedControl<Collision>
-              aria-label="Si le fichier existe déjà"
+              aria-label={t`Si le fichier existe déjà`}
               value={context.file.collision}
               onValueChange={(collision) => onFile({ ...context.file, collision })}
               options={(Object.keys(COLLISION_LABEL) as Collision[]).map((value) => ({
@@ -540,9 +549,9 @@ function FileTab({
           </Section>
         </>
       ) : null}
-      <Section label="Métadonnées">
+      <Section label={t`Métadonnées`}>
         <select
-          aria-label="Métadonnées"
+          aria-label={t`Métadonnées`}
           value={image.metadata}
           onChange={(event) => onImage({ metadata: event.currentTarget.value as Metadata })}
           {...stylex.props(styles.select)}
