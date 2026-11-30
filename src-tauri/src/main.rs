@@ -1085,9 +1085,42 @@ const FFMPEG_CREDIT: &str = concat!(
 const FFMPEG_CREDIT: &str = "Uses the system's FFmpeg for video. Licenses of the app's \
 components: licenses/THIRD-PARTY-NOTICES.md, in its resources.";
 
-/// Tauri's default menu, with the FFmpeg credit in the About window: in the app
-/// menu on macOS (as credits), in the Help menu elsewhere (as comments). Both
-/// hold the About item first.
+/// The languages of the interface, each in its own words, as in `ui/i18n`.
+const LANGUAGES: [(&str, &str); 5] = [
+    ("fr", "Français"),
+    ("en", "English"),
+    ("es", "Español"),
+    ("de", "Deutsch"),
+    ("pt-BR", "Português (Brasil)"),
+];
+/// The menu ids of the language choices: `language:fr`, `language:system`…
+const LANGUAGE_ID: &str = "language:";
+
+/// The Language menu, kept to show the interface's choice in it.
+struct LanguageMenu(tauri::menu::Submenu<tauri::Wry>);
+
+/// The Language menu: the system's language, then each language of the app. Its
+/// labels are in English until the interface, once it knows its language,
+/// writes them in it (see `show_language`).
+fn language_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Submenu<tauri::Wry>> {
+    use tauri::menu::{CheckMenuItem, PredefinedMenuItem, Submenu};
+    let submenu = Submenu::with_id(app, "language", "Language", true)?;
+    let choice = |code: &str, name: &str| {
+        let id = format!("{LANGUAGE_ID}{code}");
+        CheckMenuItem::with_id(app, id, name, true, false, None::<&str>)
+    };
+    submenu.append(&choice("system", "System language")?)?;
+    submenu.append(&PredefinedMenuItem::separator(app)?)?;
+    for (code, name) in LANGUAGES {
+        submenu.append(&choice(code, name)?)?;
+    }
+    Ok(submenu)
+}
+
+/// Tauri's default menu, with the FFmpeg credit in the About window and a
+/// Language menu. On macOS both are in the app menu, the credit as credits; on
+/// other systems the credit is in the Help menu, as comments, and Language is a
+/// menu of its own before Help.
 fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{AboutMetadata, Menu, PredefinedMenuItem};
     let menu = Menu::default(app)?;
@@ -1104,6 +1137,7 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
             ..Default::default()
         }),
     )?;
+    let languages = language_menu(app)?;
     #[cfg(target_os = "macos")]
     let submenu = menu.items()?.into_iter().next();
     #[cfg(not(target_os = "macos"))]
@@ -1111,13 +1145,51 @@ fn app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     if let Some(submenu) = submenu.as_ref().and_then(|item| item.as_submenu()) {
         submenu.remove_at(0)?;
         submenu.insert(&about, 0)?;
+        // After About and its separator.
+        #[cfg(target_os = "macos")]
+        submenu.insert_items(&[&languages, &PredefinedMenuItem::separator(app)?], 2)?;
     }
+    #[cfg(not(target_os = "macos"))]
+    menu.insert(&languages, menu.items()?.len().saturating_sub(1))?;
+    app.manage(LanguageMenu(languages));
     Ok(menu)
+}
+
+/// Shows the interface's language in the Language menu, in that language:
+/// `choice` is a language code, or `system` when the app follows the system.
+#[tauri::command]
+fn show_language(
+    menu: tauri::State<LanguageMenu>,
+    choice: String,
+    title: String,
+    system: String,
+) -> Result<(), String> {
+    let show = || -> tauri::Result<()> {
+        menu.0.set_text(&title)?;
+        for item in menu.0.items()? {
+            let Some(check) = item.as_check_menuitem() else {
+                continue;
+            };
+            let id = check.id().as_ref().trim_start_matches(LANGUAGE_ID);
+            if id == "system" {
+                check.set_text(&system)?;
+            }
+            check.set_checked(id == choice)?;
+        }
+        Ok(())
+    };
+    show().map_err(|error| error.to_string())
 }
 
 fn main() {
     tauri::Builder::default()
         .menu(app_menu)
+        // The interface switches language, then shows it in the menu again.
+        .on_menu_event(|app, event| {
+            if let Some(choice) = event.id().as_ref().strip_prefix(LANGUAGE_ID) {
+                let _ = app.emit("language-chosen", choice);
+            }
+        })
         .plugin(tauri_plugin_dialog::init())
         .register_asynchronous_uri_scheme_protocol("media", |context, request, responder| {
             let app = context.app_handle().clone();
@@ -1146,6 +1218,7 @@ fn main() {
             prefetch_preview,
             reveal_in_folder,
             run_conversion,
+            show_language,
             staging_folder,
             thumbnail,
             video_frames,

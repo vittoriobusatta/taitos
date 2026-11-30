@@ -2,8 +2,10 @@
 
 The interface speaks French, English, Spanish, German and Portuguese (Brazil).
 It follows the system's language, falls back to English when the system speaks
-none of them, and the home screen has a menu to pick another one; the choice is
-remembered on that computer.
+none of them, and the Language menu of the menu bar (in the app menu on macOS)
+picks another one; the choice is remembered on that computer. Rust builds that
+menu with English labels, and the interface rewrites them in its language
+(`ui/i18n/menu.ts`).
 
 Translations use [Lingui](https://lingui.dev). The interface is written in
 French: French strings are the message ids, and each language has a catalog in

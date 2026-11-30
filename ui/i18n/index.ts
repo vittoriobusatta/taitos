@@ -5,7 +5,7 @@
  * Lingui: strings are marked with the `t`, `plural` and `Trans` macros, and
  * `npm run i18n:extract` collects them into `ui/locales/*.po`.
  *
- * The app follows the system's language; a choice made on the home screen
+ * The app follows the system's language; a choice made in the Language menu
  * replaces it and is remembered on this computer.
  */
 

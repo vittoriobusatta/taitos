@@ -40,7 +40,7 @@ import {
   type Status,
 } from "../kit";
 import { color, fileColor, font, motion, radius } from "../kit/tokens.stylex";
-import { LOCALES, LOCALE_NAMES, chooseLocale, currentLocale, savedLocale, systemLocale, type Locale } from "../i18n";
+import { currentLocale } from "../i18n";
 import { errorMessage } from "../i18n/errors";
 import {
   CHOICES,
@@ -1474,40 +1474,7 @@ function EmptyState({
           {t`Tout reste sur ton ordinateur. Rien n’est envoyé en ligne.`}
         </p>
       </div>
-      <LanguageMenu />
     </main>
-  );
-}
-
-/** The language of the interface: the system's, or one picked by hand. */
-function LanguageMenu() {
-  const [picked, setPicked] = useState<Locale | null>(savedLocale);
-  const label = t`Langue`;
-  return (
-    <label {...stylex.props(styles.language)}>
-      <Icon name="globe" size={13} />
-      <span {...stylex.props(styles.srOnly)}>{label}</span>
-      <select
-        aria-label={label}
-        value={picked ?? "system"}
-        onChange={(event) => {
-          const value = event.currentTarget.value;
-          const next = value === "system" ? null : (value as Locale);
-          setPicked(next);
-          void chooseLocale(next);
-        }}
-        {...stylex.props(styles.languageSelect)}
-      >
-        <option value="system">
-          {t`Langue du système`} ({LOCALE_NAMES[systemLocale()]})
-        </option>
-        {LOCALES.map((locale) => (
-          <option key={locale} value={locale} lang={locale}>
-            {LOCALE_NAMES[locale]}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 
@@ -2894,7 +2861,7 @@ const styles = stylex.create({
   placeNote: { margin: 0, fontSize: 12, color: color.textSecondary },
   doneActions: { marginTop: "auto", display: "flex", flexDirection: "column", gap: 8 },
 
-  emptyRoot: { position: "relative", height: "100vh", padding: 16, display: "flex", backgroundColor: color.bg },
+  emptyRoot: { height: "100vh", padding: 16, display: "flex", backgroundColor: color.bg },
   dropZone: {
     flexGrow: 1,
     display: "flex",
@@ -2924,28 +2891,6 @@ const styles = stylex.create({
   emptyTitle: { margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.15 },
   emptySubtitle: { margin: 0, fontSize: 14, color: color.textSecondary },
   emptyActions: { display: "flex", gap: 8 },
-  /** The language menu, in the bottom corner of the home screen. */
-  language: {
-    position: "absolute",
-    insetInlineEnd: 32,
-    bottom: 28,
-    display: "flex",
-    alignItems: "center",
-    gap: 6,
-    color: color.textMuted,
-  },
-  languageSelect: {
-    appearance: "none",
-    paddingBlock: 2,
-    paddingInline: 4,
-    borderWidth: 0,
-    borderRadius: radius.xs,
-    backgroundColor: { default: "transparent", ":hover": color.bgHover },
-    color: { default: color.textMuted, ":hover": color.text },
-    font: "inherit",
-    fontSize: 12,
-    cursor: "pointer",
-  },
   privacy: {
     margin: 0,
     display: "flex",
